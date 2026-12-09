@@ -5,3 +5,7 @@
 backend/target/
 .idea/
 *.iml
+
+node_modules.nosync/
+frontend/node_modules
+frontend/.next.nosync
