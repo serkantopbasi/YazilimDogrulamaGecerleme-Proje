@@ -31,6 +31,20 @@ class AnalizSayfasi {
         return this;
     }
 
+    /** Örnek mesaj butonuna tıklar (id: odul, baglanti, zararsiz). Mesaj kutusunu doldurur. */
+    AnalizSayfasi ornekSec(String id) {
+        driver.findElement(By.cssSelector("[data-testid=example-" + id + "]")).click();
+        return this;
+    }
+
+    String mesajKutusu() {
+        return driver.findElement(By.cssSelector("[data-testid=message-input]")).getDomProperty("value");
+    }
+
+    String karakterSayaci() {
+        return metin("char-count");
+    }
+
     AnalizSayfasi analizEt() {
         driver.findElement(By.cssSelector("[data-testid=analyze-button]")).click();
         return this;

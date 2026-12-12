@@ -120,6 +120,30 @@ class GuvenliNetE2EIT {
         assertEquals("0/100", sayfa.puan());
     }
 
+    @Test
+    @Order(7)
+    @DisplayName("Örnek mesaj butonu mesaj kutusunu doldurur ve analiz sonucu doğru gelir")
+    void ornekMesajButonuKutuyuDoldurur() {
+        sayfa.ornekSec("odul");
+
+        assertTrue(sayfa.mesajKutusu().startsWith("Tebrikler! 50.000 TL kazandınız"));
+        assertFalse(sayfa.sonucGorunuyor(), "Örnek seçmek tek başına analiz başlatmamalı");
+
+        sayfa.analizEt();
+        assertEquals("80/100", sayfa.puan());
+    }
+
+    @Test
+    @Order(8)
+    @DisplayName("Karakter sayacı yazılan metne göre güncellenir")
+    void karakterSayaciGuncellenir() {
+        assertEquals("0 karakter", sayfa.karakterSayaci());
+
+        sayfa.mesajYaz("hemen");
+
+        assertEquals("5 karakter", sayfa.karakterSayaci());
+    }
+
     /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */
     @Test
     @Order(99)
