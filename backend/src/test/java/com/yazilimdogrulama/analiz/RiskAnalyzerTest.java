@@ -50,8 +50,16 @@ class RiskAnalyzerTest {
 
     @Test
     void ozelKuralListesiKullanilabilir() {
-        RiskAnalyzer custom = new RiskAnalyzer(List.of(new KeywordRule(40, "Test", List.of("abc"))));
+        RiskAnalyzer custom = new RiskAnalyzer(List.of(new KeywordRule("T1", 40, "Test", List.of("abc"))));
         assertEquals(RiskLevel.ORTA, custom.analyze("xabcx").level());
+    }
+
+    @Test
+    void sinyallerKuralKimligiGerekceVePuaniIcerir() {
+        AnalysisResult r = analyzer.analyze("Ödül kazandınız, hemen girin");
+        assertEquals(List.of(new Signal("R1", "Ödül kazandığınız iddiası", 30),
+                new Signal("R3", "Acele ettirme", 15)), r.signals());
+        assertEquals(r.score(), r.signals().stream().mapToInt(Signal::points).sum());
     }
 
     @Test

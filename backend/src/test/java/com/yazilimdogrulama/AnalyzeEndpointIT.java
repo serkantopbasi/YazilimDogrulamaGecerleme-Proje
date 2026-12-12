@@ -59,6 +59,9 @@ class AnalyzeEndpointIT {
         assertEquals(80, body.get("score").asInt());
         assertEquals("YUKSEK", body.get("level").asText());
         assertEquals(3, body.get("reasons").size());
+        assertEquals(3, body.get("signals").size());
+        assertEquals("R1", body.get("signals").get(0).get("id").asText());
+        assertEquals(30, body.get("signals").get(0).get("points").asInt());
     }
 
     @Test

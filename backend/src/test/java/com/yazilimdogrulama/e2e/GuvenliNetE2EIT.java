@@ -86,6 +86,15 @@ class GuvenliNetE2EIT {
         assertEquals("80/100", sayfa.puan());
         assertEquals(List.of("Ödül kazandığınız iddiası", "Banka veya kart bilgisi isteme", "Acele ettirme"),
                 sayfa.gerekceler());
+        assertEquals(List.of("R1", "R2", "R3"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+30", "+35", "+15"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
+    @Order(9)
+    @DisplayName("Analiz motoru çevrimiçiyken sağ üstte 'Analiz motoru çevrimiçi' yazar")
+    void motorDurumuCevrimiciGosterilir() {
+        assertEquals("Analiz motoru çevrimiçi", sayfa.motorDurumu("Analiz motoru çevrimiçi"));
     }
 
     @Test
@@ -154,5 +163,6 @@ class GuvenliNetE2EIT {
         sayfa.mesajYaz("Merhaba").analizEt();
 
         assertEquals("Sunucuya ulaşılamadı", sayfa.hataMesaji());
+        assertEquals("Analiz motoru çevrimdışı", sayfa.motorDurumu("Analiz motoru çevrimdışı"));
     }
 }

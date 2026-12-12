@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /** Şüpheli bağlantı: riskli alan adı uzantısı, kısaltılmış bağlantı veya IP adresi. */
-public record SuspiciousLinkRule(int points, String reason) implements Rule {
+public record SuspiciousLinkRule(String id, int points, String reason) implements Rule {
 
     private static final Pattern URL = Pattern.compile("(https?://|www\\.)[^\\s]+");
     private static final List<String> RISKY_TLDS = List.of(".xyz", ".top", ".click", ".icu", ".tk");
@@ -12,7 +12,7 @@ public record SuspiciousLinkRule(int points, String reason) implements Rule {
     private static final Pattern IP_HOST = Pattern.compile("https?://\\d{1,3}(\\.\\d{1,3}){3}");
 
     public SuspiciousLinkRule() {
-        this(25, "Şüpheli bağlantı");
+        this("R4", 25, "Şüpheli bağlantı");
     }
 
     @Override

@@ -17,11 +17,11 @@ public class RiskAnalyzer {
 
     public static RiskAnalyzer withDefaultRules() {
         return new RiskAnalyzer(List.of(
-                new KeywordRule(30, "Ödül kazandığınız iddiası",
+                new KeywordRule("R1", 30, "Ödül kazandığınız iddiası",
                         List.of("kazandınız", "ödül", "çekiliş", "hediye")),
-                new KeywordRule(35, "Banka veya kart bilgisi isteme",
+                new KeywordRule("R2", 35, "Banka veya kart bilgisi isteme",
                         List.of("banka bilgi", "kart numara", "kart bilgi", "şifreniz", "cvv", "doğrulama kodu", "tc kimlik")),
-                new KeywordRule(15, "Acele ettirme",
+                new KeywordRule("R3", 15, "Acele ettirme",
                         List.of("hemen", "acil", "son dakika", "askıya", "24 saat")),
                 new SuspiciousLinkRule()));
     }
@@ -33,13 +33,15 @@ public class RiskAnalyzer {
         String normalized = text.toLowerCase(TR);
         int total = 0;
         List<String> reasons = new ArrayList<>();
+        List<Signal> signals = new ArrayList<>();
         for (Rule rule : rules) {
             if (rule.matches(normalized)) {
                 total += rule.points();
                 reasons.add(rule.reason());
+                signals.add(new Signal(rule.id(), rule.reason(), rule.points()));
             }
         }
         int score = Math.min(total, 100);
-        return new AnalysisResult(score, RiskLevel.fromScore(score), reasons);
+        return new AnalysisResult(score, RiskLevel.fromScore(score), reasons, signals);
     }
 }

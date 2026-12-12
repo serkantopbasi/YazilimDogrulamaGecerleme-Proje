@@ -2,28 +2,41 @@ import type { RiskLevel } from "./analyze";
 
 export const RISK_INFO: Record<
   RiskLevel,
-  { label: string; hint: string; text: string; bar: string; card: string }
+  { label: string; hint: string; color: string; text: string; badge: string; actions: string[] }
 > = {
   DUSUK: {
     label: "Düşük risk",
-    hint: "Belirgin bir dolandırıcılık işareti bulunamadı. Yine de temkinli ol.",
-    text: "text-emerald-700 dark:text-emerald-400",
-    bar: "bg-emerald-500",
-    card: "border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40",
+    hint: "Belirgin bir dolandırıcılık işareti bulunamadı.",
+    color: "#34d399",
+    text: "text-emerald-400",
+    badge: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+    actions: [
+      "Göndereni tanıyorsan mesaj büyük olasılıkla güvenli.",
+      "Beklenmedik bağlantılara yine de dikkat et.",
+    ],
   },
   ORTA: {
     label: "Orta risk",
-    hint: "Bazı şüpheli işaretler var. Bağlantıya tıklamadan önce göndereni doğrula.",
-    text: "text-amber-700 dark:text-amber-400",
-    bar: "bg-amber-500",
-    card: "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40",
+    hint: "Bazı şüpheli işaretler tespit edildi.",
+    color: "#fbbf24",
+    text: "text-amber-400",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    actions: [
+      "Bağlantıya tıklamadan önce göndereni başka bir kanaldan doğrula.",
+      "Kişisel bilgi ve ödeme bilgisi paylaşma.",
+    ],
   },
   YUKSEK: {
     label: "Yüksek risk",
-    hint: "Dolandırıcılık olma ihtimali yüksek. Bağlantıya tıklama, bilgi paylaşma.",
-    text: "text-red-700 dark:text-red-400",
-    bar: "bg-red-500",
-    card: "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40",
+    hint: "Dolandırıcılık olma ihtimali yüksek.",
+    color: "#f87171",
+    text: "text-red-400",
+    badge: "border-red-500/40 bg-red-500/10 text-red-300",
+    actions: [
+      "Bağlantıya tıklama ve mesaja yanıt verme.",
+      "Banka bilgisi, şifre veya doğrulama kodu paylaşma.",
+      "Mesajı engelle ve ilgili kuruma bildir.",
+    ],
   },
 };
 

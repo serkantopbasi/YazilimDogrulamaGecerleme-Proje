@@ -16,7 +16,8 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - 0-29 DUSUK, 30-59 ORTA, 60-100 YUKSEK.
 
 ## API
-- POST /analyze, gövde: {"text": "..."} -> 200 {score, level, reasons}
+- POST /analyze, gövde: {"text": "..."} -> 200 {score, level, reasons, signals}
+  signals her eşleşen kural için {id, reason, points} içerir; points toplamı (100 sınırı öncesi) puanı verir.
 - Metin boş, eksik veya JSON geçersizse 400 ve {"error": "..."}.
 - GET /analyze -> 405.
 - GET /health -> 200 {"status":"UP"}.

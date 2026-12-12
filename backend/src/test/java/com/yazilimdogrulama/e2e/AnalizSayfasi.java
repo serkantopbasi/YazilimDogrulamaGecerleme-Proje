@@ -64,7 +64,28 @@ class AnalizSayfasi {
 
     List<String> gerekceler() {
         bekleyici.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-testid=result]")));
-        return driver.findElements(By.cssSelector("[data-testid=reasons] li")).stream()
+        return driver.findElements(By.cssSelector("[data-testid=reason-text]")).stream()
+                .map(e -> e.getText()).toList();
+    }
+
+    /** Sinyal satırlarındaki kural kimlikleri, örn. [R1, R2, R3]. */
+    List<String> sinyalKimlikleri() {
+        return metinler("signal-id");
+    }
+
+    /** Sinyal satırlarındaki puan katkıları, örn. [+30, +35, +15]. */
+    List<String> sinyalPuanlari() {
+        return metinler("signal-points");
+    }
+
+    /** Sağ üstteki motor durumu yazısı. Sayfa yüklenince sağlık kontrolü bitene kadar bekler. */
+    String motorDurumu(String beklenen) {
+        bekleyici.until(ExpectedConditions.textToBe(By.cssSelector("[data-testid=engine-status]"), beklenen));
+        return metin("engine-status");
+    }
+
+    private List<String> metinler(String testId) {
+        return driver.findElements(By.cssSelector("[data-testid=" + testId + "]")).stream()
                 .map(e -> e.getText()).toList();
     }
 
