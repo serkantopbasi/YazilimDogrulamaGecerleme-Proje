@@ -53,9 +53,32 @@ jobs:
       - run: npm run build
         working-directory: frontend
 
+  e2e-test:
+    name: E2E Test (Selenium)
+    needs: [integration-test, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend derle
+        run: npm ci && npm run build
+        working-directory: frontend
+      - name: Selenium E2E testleri (Chrome headless)
+        run: mvn -B verify -Pe2e -DskipUnitTests=true
+        working-directory: backend
+
   ai-agent-test:
     name: AI Agent Test
-    needs: integration-test
+    needs: e2e-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,5 +101,5 @@ jobs:
           name: ai-agent-report
           path: backend/target/ai-agent-report.md
 
-  # Sonraki aşamalar (eklenecek): e2e-test -> deploy
+  # Sonraki aşama (eklenecek): deploy (needs: ai-agent-test)
   # Her biri bir öncekine "needs" ile bağlanacak, biri başarısız olursa deploy edilmez.

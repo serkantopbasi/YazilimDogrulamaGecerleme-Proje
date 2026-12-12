@@ -16,6 +16,9 @@
     <selenium.version>4.27.0</selenium.version>
     <jackson.version>2.18.2</jackson.version>
     <skipUnitTests>false</skipUnitTests>
+    <!-- E2E (Selenium) testleri varsayilan olarak kosmaz; 'mvn verify -Pe2e' ile kosar -->
+    <it.groups></it.groups>
+    <it.excludedGroups>e2e</it.excludedGroups>
   </properties>
 
   <dependencies>
@@ -54,6 +57,10 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
         <version>3.5.2</version>
+        <configuration>
+          <groups>${it.groups}</groups>
+          <excludedGroups>${it.excludedGroups}</excludedGroups>
+        </configuration>
         <executions>
           <execution>
             <goals>
@@ -77,4 +84,14 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>e2e</id>
+      <properties>
+        <it.groups>e2e</it.groups>
+        <it.excludedGroups></it.excludedGroups>
+      </properties>
+    </profile>
+  </profiles>
 </project>

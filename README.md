@@ -23,6 +23,6 @@ cd frontend && npm install && npm run dev
 cd backend
 mvn test                          # unit testler
 mvn verify -DskipUnitTests=true   # integration testler
+mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && npm run build)
 ```
 
-> Not: Masaüstü iCloud ile senkronsa `frontend/node_modules` klasörü `node_modules.nosync` içine kurulup symlink ile bağlanmalı, aksi halde araçlar çok yavaşlar.
