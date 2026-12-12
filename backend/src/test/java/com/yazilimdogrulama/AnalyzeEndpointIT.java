@@ -48,6 +48,7 @@ class AnalyzeEndpointIT {
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(200, res.statusCode());
         assertEquals("UP", JSON.readTree(res.body()).get("status").asText());
+        assertTrue(JSON.readTree(res.body()).hasNonNull("version"), "health yanitinda surum olmali");
     }
 
     @Test

@@ -1,0 +1,27 @@
+# Render Blueprint: iki ücretsiz servis. Deploy'u GitHub Actions tetikler (Deploy Hook),
+# böylece sadece tüm testler yeşilse yayına çıkar. Otomatik deploy kapalı.
+services:
+  - type: web
+    name: guvenlinet-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: false
+
+  - type: web
+    name: guvenlinet-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://guvenlinet-api.onrender.com

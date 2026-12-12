@@ -111,5 +111,33 @@ jobs:
           name: ai-agent-report
           path: backend/target/ai-agent-report.md
 
-  # Sonraki aşama (eklenecek): deploy (needs: ai-agent-test)
-  # Her biri bir öncekine "needs" ile bağlanacak, biri başarısız olursa deploy edilmez.
+  deploy:
+    name: Deploy (Render)
+    needs: ai-agent-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      API_URL: https://guvenlinet-api.onrender.com
+      WEB_URL: https://guvenlinet-web.onrender.com
+    steps:
+      - name: Render deploy hook'larini tetikle
+        run: |
+          curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_API }}"
+          curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_WEB }}"
+      - name: Backend yeni surume gecti mi? (/health surumu = bu commit)
+        run: |
+          for i in $(seq 1 60); do
+            v=$(curl -fsS -m 20 "$API_URL/health" 2>/dev/null | jq -r '.version // empty' || true)
+            echo "deneme $i: canlidaki surum='$v' beklenen='$GITHUB_SHA'"
+            [ "$v" = "$GITHUB_SHA" ] && exit 0
+            sleep 10
+          done
+          echo "Backend deploy dogrulanamadi"; exit 1
+      - name: Frontend yayinda mi?
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS -m 20 "$WEB_URL" 2>/dev/null | grep -q "GüvenliNet"; then echo "Frontend yayinda"; exit 0; fi
+            echo "deneme $i: frontend henuz hazir degil"; sleep 10
+          done
+          echo "Frontend deploy dogrulanamadi"; exit 1
+
