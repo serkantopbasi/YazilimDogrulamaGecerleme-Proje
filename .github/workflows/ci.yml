@@ -5,6 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+# Maven Central bazen GitHub sunucularina 429 (Too Many Requests) donuyor.
+# Indirmeleri 429/503'te otomatik yeniden dene.
+env:
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=5000
+    -Daether.connector.http.retryHandler.intervalMax=60000
+    -Daether.connector.http.retryHandler.serviceUnavailable=429,503
+    -Dmaven.wagon.http.retryHandler.count=8
+
 jobs:
   unit-test:
     name: Unit Test
