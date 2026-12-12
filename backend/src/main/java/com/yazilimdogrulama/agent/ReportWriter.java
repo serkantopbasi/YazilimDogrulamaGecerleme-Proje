@@ -1,0 +1,32 @@
+package com.yazilimdogrulama.agent;
+
+import java.util.List;
+
+/** Sonuçları Markdown rapora çevirir. */
+public class ReportWriter {
+
+    public static String toMarkdown(List<ScenarioResult> results, String analysis) {
+        long passed = results.stream().filter(ScenarioResult::passed).count();
+        StringBuilder sb = new StringBuilder();
+        sb.append("# AI Agent Test Raporu\n\n");
+        sb.append("Toplam: ").append(results.size()).append(" | Gecen: ").append(passed)
+                .append(" | Kalan: ").append(results.size() - passed).append("\n\n");
+        sb.append("| # | Senaryo | Beklenen | Gerceklesen | Sonuc |\n|---|---|---|---|---|\n");
+        int i = 1;
+        for (ScenarioResult r : results) {
+            String expected = r.scenario().expectedLevel()
+                    + (r.scenario().expectedScore() != null ? " (" + r.scenario().expectedScore() + ")" : "");
+            sb.append("| ").append(i++).append(" | ").append(escape(r.scenario().name())).append(" | ")
+                    .append(expected).append(" | ").append(r.actualLevel()).append(" (").append(r.actualScore())
+                    .append(") | ").append(r.passed() ? "GECTI" : "KALDI").append(" |\n");
+        }
+        if (analysis != null && !analysis.isBlank()) {
+            sb.append("\n## LLM Analizi\n\n").append(analysis.trim()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    private static String escape(String s) {
+        return s.replace("|", "\\|").replace("\n", " ");
+    }
+}
