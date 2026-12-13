@@ -52,6 +52,21 @@ export const EXAMPLES = [
     text: "Hesabınız askıya alınacak, hemen giriş yapın: http://paypal-giris.xyz/dogrula",
   },
   {
+    id: "kargo",
+    title: "Sahte kargo",
+    text: "Kargonuz teslim edilemedi. Adres bilginizi hemen güncelleyin: http://kargo-takip.xyz/adres",
+  },
+  {
+    id: "yatirim",
+    title: "Kolay para vaadi",
+    text: "Garantili kazanç fırsatı: yatırım yap, paranı ikiye katla. Hesabına yatırmamız için IBAN bilgini gönder.",
+  },
+  {
+    id: "marka",
+    title: "Marka taklidi",
+    text: "Garanti hesabınızda işlem var, doğrulayın: http://garanti-giris.com/onay",
+  },
+  {
     id: "zararsiz",
     title: "Zararsız mesaj",
     text: "Merhaba, yarın saat 5'te toplantımız var, görüşürüz.",

@@ -23,7 +23,26 @@ public class RiskAnalyzer {
                         List.of("banka bilgi", "kart numara", "kart bilgi", "şifreniz", "cvv", "doğrulama kodu", "tc kimlik")),
                 new KeywordRule("R3", 15, "Acele ettirme",
                         List.of("hemen", "acil", "son dakika", "askıya", "24 saat")),
-                new SuspiciousLinkRule()));
+                new SuspiciousLinkRule(),
+                new KeywordGroupRule("R5", 30, "IBAN veya hesap numarası isteme", List.of(
+                        List.of("iban", "ıban", "hesap numara", "hesap no"),
+                        List.of("gönder", "paylaş", "girin", "yazın", "bildir", "iletin", "doğrula", "güncelle"))),
+                new KeywordGroupRule("R6", 20, "Sahte kargo bildirimi", List.of(
+                        List.of("kargo", "paket", "gönderi", "kurye"),
+                        List.of("teslim edilemedi", "teslim edilemeyen", "adres güncelle", "adres bilgi",
+                                "gümrük", "ek ücret"),
+                        List.of("http://", "https://", "www."))),
+                new KeywordGroupRule("R7", 25, "Sahte kiralık veya satılık ilan", List.of(
+                        List.of("kiralık", "satılık"),
+                        List.of("kapora", "ön ödeme", "depozito", "peşin", "havale"))),
+                new KeywordGroupRule("R8", 25, "Sahte iş ilanı", List.of(
+                        List.of("iş ilanı", "iş fırsatı", "evden çalış", "ek gelir", "part time", "işe alım"),
+                        List.of("günlük kazanç", "kayıt ücreti", "başlangıç ücreti", "evrak ücreti",
+                                "ön ödeme", "kapora"))),
+                new KeywordRule("R9", 30, "Yatırım ve kolay para vaadi",
+                        List.of("garantili kazanç", "garantili getiri", "garantili kâr", "kesin kazanç",
+                                "kolay para", "hızlı para", "katlayın", "kat kazan", "risksiz", "yatırım yap")),
+                new BrandImpersonationRule()));
     }
 
     public AnalysisResult analyze(String text) {

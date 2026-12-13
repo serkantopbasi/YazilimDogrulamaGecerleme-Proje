@@ -143,6 +143,41 @@ class GuvenliNetE2EIT {
     }
 
     @Test
+    @Order(10)
+    @DisplayName("Sahte kargo örneği: Yüksek risk, 60/100, R3 + R4 + R6 kuralları ve puanları")
+    void sahteKargoOrnegiYuksekRisk() {
+        sayfa.ornekSec("kargo").analizEt();
+
+        assertEquals("Yüksek risk", sayfa.riskSeviyesi());
+        assertEquals("60/100", sayfa.puan());
+        assertEquals(List.of("R3", "R4", "R6"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+15", "+25", "+20"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
+    @Order(11)
+    @DisplayName("Marka taklidi örneği: Orta risk, 30/100, yalnızca R10")
+    void markaTaklidiOrnegiOrtaRisk() {
+        sayfa.ornekSec("marka").analizEt();
+
+        assertEquals("Orta risk", sayfa.riskSeviyesi());
+        assertEquals("30/100", sayfa.puan());
+        assertEquals(List.of("R10"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+30"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
+    @Order(12)
+    @DisplayName("Kolay para vaadi örneği: Yüksek risk, 60/100, R5 + R9")
+    void yatirimOrnegiYuksekRisk() {
+        sayfa.ornekSec("yatirim").analizEt();
+
+        assertEquals("60/100", sayfa.puan());
+        assertEquals(List.of("R5", "R9"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+30", "+30"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
     @Order(8)
     @DisplayName("Karakter sayacı yazılan metne göre güncellenir")
     void karakterSayaciGuncellenir() {
