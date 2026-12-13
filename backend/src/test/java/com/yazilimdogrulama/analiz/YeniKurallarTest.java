@@ -25,11 +25,11 @@ class YeniKurallarTest {
     }
 
     @Test
-    @DisplayName("En az 8 varsayılan kural vardır ve kimlikleri R1-R10'dur")
+    @DisplayName("En az 8 varsayılan kural vardır ve kimlikleri R1-R11'dir")
     void varsayilanKuralSayisi() {
-        String hepsi = "kazandınız banka bilgi hemen http://x.xyz iban gönder kargo teslim edilemedi "
+        String hepsi = "kazandınız banka bilgi hemen http://x.xyz http://bit.ly/a iban gönder kargo teslim edilemedi "
                 + "kiralık kapora iş ilanı kayıt ücreti garantili kazanç http://garanti-giris.com";
-        assertEquals(List.of("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"), kimlikler(hepsi));
+        assertEquals(List.of("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"), kimlikler(hepsi));
     }
 
     // ---- R5 IBAN / hesap numarası isteme ----
@@ -153,6 +153,46 @@ class YeniKurallarTest {
     void r10Puani() {
         AnalysisResult r = analyzer.analyze("Giriş yapın: http://paypa1.com/login");
         assertEquals(List.of(new Signal("R10", "Marka taklidi yapan alan adı", 30)), r.signals());
+    }
+
+    // ---- R11 Kısaltılmış bağlantı + acele ----
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Hemen tıkla: https://bit.ly/abc123",
+            "ACİL! http://tinyurl.com/x",
+            "Hesabınız askıya alınacak https://cutt.ly/y",
+            "24 SAAT içinde: www.t.co/z"})
+    @DisplayName("R11: kısaltılmış bağlantı ve acele ifadesi birlikte olunca tetiklenir")
+    void r11Pozitif(String metin) {
+        assertTrue(tetiklenir("R11", metin), metin);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Tıkla: https://bit.ly/abc123",
+            "Hemen gel",
+            "Hemen tıkla: https://www.turkiye.gov.tr/giris",
+            "Hemen tıkla: http://x.xyz/odeme",
+            "hemen bit.ly yaz"})
+    @DisplayName("R11: yalnız kısaltma, yalnız acele, kısaltılmamış bağlantı ya da bağlantısız metinde tetiklenmez")
+    void r11Negatif(String metin) {
+        assertFalse(tetiklenir("R11", metin), metin);
+    }
+
+    @Test
+    @DisplayName("Kısaltılmış bağlantı + acele: R3 + R4 + R11 = 60, sınırda YÜKSEK")
+    void kisaltilmisBaglantiVeAceleYuksek() {
+        AnalysisResult r = analyzer.analyze("Hesabınız kapanacak, hemen tıklayın: https://bit.ly/abc123");
+        assertEquals(60, r.score());
+        assertEquals(RiskLevel.YUKSEK, r.level());
+        assertEquals(List.of("R3", "R4", "R11"), r.signals().stream().map(Signal::id).toList());
+    }
+
+    @Test
+    @DisplayName("Kısaltılmış bağlantı acelesiz yalnızca R4 ile 25 puan, DÜŞÜK kalır")
+    void kisaltilmisBaglantiAcelesizDusuk() {
+        assertEquals(25, analyzer.analyze("Fotoğraflar: https://bit.ly/abc123").score());
     }
 
     // ---- Puan dengesi ----

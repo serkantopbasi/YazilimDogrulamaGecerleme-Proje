@@ -178,6 +178,42 @@ class GuvenliNetE2EIT {
     }
 
     @Test
+    @Order(13)
+    @DisplayName("Sahte kiralık ilan örneği: Orta risk, 50/100, R4 + R7")
+    void sahteKiralikIlanOrtaRisk() {
+        sayfa.ornekSec("kira").analizEt();
+
+        assertEquals("Orta risk", sayfa.riskSeviyesi());
+        assertEquals("50/100", sayfa.puan());
+        assertEquals(List.of("R4", "R7"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+25", "+25"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
+    @Order(14)
+    @DisplayName("Sahte iş ilanı örneği: Orta risk, 40/100, R3 + R8")
+    void sahteIsIlaniOrtaRisk() {
+        sayfa.ornekSec("is").analizEt();
+
+        assertEquals("Orta risk", sayfa.riskSeviyesi());
+        assertEquals("40/100", sayfa.puan());
+        assertEquals(List.of("R3", "R8"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+15", "+25"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
+    @Order(15)
+    @DisplayName("Kısaltılmış bağlantı + acele: Yüksek risk, 60/100, R3 + R4 + R11")
+    void kisaltilmisBaglantiVeAceleYuksekRisk() {
+        sayfa.mesajYaz("Hesabınız kapanacak, hemen tıklayın: https://bit.ly/abc123").analizEt();
+
+        assertEquals("Yüksek risk", sayfa.riskSeviyesi());
+        assertEquals("60/100", sayfa.puan());
+        assertEquals(List.of("R3", "R4", "R11"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+15", "+25", "+20"), sayfa.sinyalPuanlari());
+    }
+
+    @Test
     @Order(8)
     @DisplayName("Karakter sayacı yazılan metne göre güncellenir")
     void karakterSayaciGuncellenir() {

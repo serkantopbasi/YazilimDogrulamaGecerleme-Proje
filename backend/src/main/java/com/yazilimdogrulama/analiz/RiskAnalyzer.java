@@ -42,7 +42,8 @@ public class RiskAnalyzer {
                 new KeywordRule("R9", 30, "Yatırım ve kolay para vaadi",
                         List.of("garantili kazanç", "garantili getiri", "garantili kâr", "kesin kazanç",
                                 "kolay para", "hızlı para", "katlayın", "kat kazan", "risksiz", "yatırım yap")),
-                new BrandImpersonationRule()));
+                new BrandImpersonationRule(),
+                new ShortLinkUrgencyRule()));
     }
 
     public AnalysisResult analyze(String text) {

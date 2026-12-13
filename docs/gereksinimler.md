@@ -23,7 +23,9 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
   ya da (b) bir Türk banka/e-devlet marka adı (garanti, akbank, ziraat, isbank, yapikredi, e-devlet, edevlet) içerip markanın
   gerçek alan adı olmazsa (garanti-giris.com eşleşir; garantibbva.com.tr ve turkiye.gov.tr eşleşmez). PayPal gibi yabancı
   markalarda yalnızca (a) denetlenir; bu yüzden "paypal-giris.xyz" yalnızca R4 ile eşleşir.
-- Kurallar R1-R10 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
+- R11 Kısaltılmış bağlantı + acele birleşimi (+20): metinde kısaltılmış bağlantı (bit.ly, tinyurl.com, t.co, cutt.ly) VE
+  R3'teki acele ifadelerinden biri varsa. R4 ve R3 ayrıca puan verdiği için bit.ly + "hemen" toplam 15+25+20 = 60 (YUKSEK) olur.
+- Kurallar R1-R11 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
   yani tek bir işaret YUKSEK seviyeye ulaşmaz (YUKSEK için en az iki işaret gerekir).
 - Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
 - Toplam puan en fazla 100 olur.

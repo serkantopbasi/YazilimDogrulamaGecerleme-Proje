@@ -31,7 +31,7 @@ class AnalizSayfasi {
         return this;
     }
 
-    /** Örnek mesaj butonuna tıklar (id: odul, baglanti, kargo, yatirim, marka, zararsiz). Mesaj kutusunu doldurur. */
+    /** Örnek mesaj butonuna tıklar (id: odul, baglanti, kargo, yatirim, marka, kira, is, zararsiz). Mesaj kutusunu doldurur. */
     AnalizSayfasi ornekSec(String id) {
         driver.findElement(By.cssSelector("[data-testid=example-" + id + "]")).click();
         return this;

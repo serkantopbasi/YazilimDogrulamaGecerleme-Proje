@@ -67,6 +67,16 @@ export const EXAMPLES = [
     text: "Garanti hesabınızda işlem var, doğrulayın: http://garanti-giris.com/onay",
   },
   {
+    id: "kira",
+    title: "Sahte kiralık ilan",
+    text: "Kiralık daire, aylık 5.000 TL. Fotoğraflar: https://bit.ly/kiralik-daire Kapora gönderirseniz anahtarı postalarız.",
+  },
+  {
+    id: "is",
+    title: "Sahte iş ilanı",
+    text: "Evden çalışma fırsatı: günlük kazanç 3.000 TL! Başlamak için 500 TL kayıt ücreti yatırın, kontenjan 24 saat içinde dolacak.",
+  },
+  {
     id: "zararsiz",
     title: "Zararsız mesaj",
     text: "Merhaba, yarın saat 5'te toplantımız var, görüşürüz.",
