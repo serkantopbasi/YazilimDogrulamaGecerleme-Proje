@@ -60,7 +60,7 @@ class GuvenliNetE2EIT {
     @Order(1)
     @DisplayName("Ana sayfa açılır: başlık, mesaj kutusu ve buton görünür, henüz sonuç yok")
     void anaSayfaAcilir() {
-        assertEquals("GüvenliNet", sayfa.baslik());
+        assertEquals("Tehdit analiz konsolu", sayfa.baslik());
         assertFalse(sayfa.sonucGorunuyor(), "Analiz yapılmadan sonuç görünmemeli");
     }
 

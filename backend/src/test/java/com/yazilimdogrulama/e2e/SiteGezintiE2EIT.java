@@ -1,0 +1,188 @@
+package com.yazilimdogrulama.e2e;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+/**
+ * Çok sayfalı site testleri: menü, alt bilgi, her sayfanın içeriği, 404 ve analiz geçmişi.
+ * Çalıştırma: mvn verify -Pe2e   (önce frontend'i derleyin: cd frontend && npm run build)
+ */
+@Tag("e2e")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class SiteGezintiE2EIT {
+
+    private static final TestOrtami ORTAM = new TestOrtami();
+    private static final List<String> MENU = List.of("Analiz", "Geçmiş", "Nasıl çalışır", "Proje");
+
+    private WebDriver driver;
+
+    @BeforeAll
+    static void ortamiBaslat() throws Exception {
+        ORTAM.baslat();
+    }
+
+    @AfterAll
+    static void ortamiDurdur() {
+        ORTAM.durdur();
+    }
+
+    @BeforeEach
+    void tarayiciyiAc() {
+        ChromeOptions secenekler = new ChromeOptions();
+        secenekler.addArguments("--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1280,900");
+        driver = new ChromeDriver(secenekler);
+    }
+
+    @AfterEach
+    void tarayiciyiKapat() {
+        if (driver != null) driver.quit();
+    }
+
+    private void baslikBekle(String beklenen) {
+        new WebDriverWait(driver, java.time.Duration.ofSeconds(10)).until(
+                ExpectedConditions.textToBe(org.openqa.selenium.By.tagName("h1"), beklenen));
+    }
+
+    @Test
+    @Order(1)
+    @DisplayName("Menü ve alt bilgi her sayfada görünür; aktif öğe açık sayfayı gösterir")
+    void menuVeAltBilgiHerSayfadaGorunur() {
+        menuVeAltBilgiDogrula(new AnalizSayfasi(driver).ac(), "Analiz");
+        menuVeAltBilgiDogrula(new GecmisSayfasi(driver).ac(), "Geçmiş");
+        menuVeAltBilgiDogrula(new NasilCalisirSayfasi(driver).ac(), "Nasıl çalışır");
+        menuVeAltBilgiDogrula(new ProjeSayfasi(driver).ac(), "Proje");
+    }
+
+    private static void menuVeAltBilgiDogrula(SiteSayfasi sayfa, String aktif) {
+        assertEquals(MENU, sayfa.menuOgeleri());
+        assertEquals(aktif, sayfa.aktifMenuOgesi());
+        assertTrue(sayfa.altBilgiGorunuyor(), "Alt bilgi " + aktif + " sayfasında görünmeli");
+    }
+
+    @Test
+    @Order(2)
+    @DisplayName("Menüden tıklayarak tüm sayfalar gezilebilir")
+    void menuyleSayfalarArasindaGezilir() {
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+
+        analiz.menudenGit("gecmis");
+        baslikBekle("Analiz geçmişi");
+        analiz.menudenGit("nasil-calisir");
+        baslikBekle("Nasıl çalışır");
+        analiz.menudenGit("proje");
+        baslikBekle("Proje ve pipeline");
+        analiz.menudenGit("analiz");
+        baslikBekle("Tehdit analiz konsolu");
+    }
+
+    @Test
+    @Order(3)
+    @DisplayName("Marka (logo) bağlantısı ana sayfaya götürür")
+    void markaAnaSayfayaGoturur() {
+        ProjeSayfasi proje = new ProjeSayfasi(driver).ac();
+
+        proje.markayaTikla();
+
+        baslikBekle("Tehdit analiz konsolu");
+    }
+
+    @Test
+    @Order(4)
+    @DisplayName("Nasıl çalışır: R1-R11 kuralları puanlarıyla ve 3 risk seviyesi listelenir")
+    void nasilCalisirKurallariListeler() {
+        NasilCalisirSayfasi sayfa = new NasilCalisirSayfasi(driver).ac();
+
+        assertEquals("Nasıl çalışır", sayfa.baslik());
+        assertEquals(List.of("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"), sayfa.kuralKimlikleri());
+        assertEquals(List.of("+30", "+35", "+15", "+25", "+30", "+20", "+25", "+25", "+30", "+30", "+20"),
+                sayfa.kuralPuanlari());
+        assertEquals(3, sayfa.seviyeKartiSayisi());
+    }
+
+    @Test
+    @Order(5)
+    @DisplayName("Proje: CI/CD akışı Commit'ten Deploy'a 7 adımı sırayla gösterir")
+    void projeSayfasiPipelineGosterir() {
+        ProjeSayfasi sayfa = new ProjeSayfasi(driver).ac();
+
+        assertEquals("Proje ve pipeline", sayfa.baslik());
+        assertEquals(List.of("Commit", "Unit Test", "Integration Test", "Frontend Build", "E2E Test", "AI Agent", "Deploy"),
+                sayfa.adimlar());
+    }
+
+    @Test
+    @Order(6)
+    @DisplayName("Var olmayan adres: 404 sayfası görünür ve ana sayfaya dönülebilir")
+    void olmayanAdres404Gosterir() {
+        BulunamadiSayfasi sayfa = new BulunamadiSayfasi(driver, "/olmayan-sayfa").ac();
+
+        assertEquals("404", sayfa.kod());
+        assertEquals("Sayfa bulunamadı", sayfa.baslik());
+        assertEquals(MENU, sayfa.menuOgeleri(), "404 sayfasında da menü olmalı");
+
+        sayfa.anaSayfayaDon();
+        baslikBekle("Tehdit analiz konsolu");
+    }
+
+    @Test
+    @Order(7)
+    @DisplayName("Geçmiş temizlenince boş durum mesajı görünür")
+    void gecmisTemizlenincebosGorunur() {
+        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac();
+
+        gecmis.temizle();
+
+        assertTrue(gecmis.bosDurumGorunuyor());
+        assertEquals(0, gecmis.kayitSayisi());
+    }
+
+    @Test
+    @Order(8)
+    @DisplayName("Analiz yapılınca Geçmiş sayfasında özet, puan ve seviye görünür; temizleyince silinir")
+    void analizGecmiseDuser() {
+        (new GecmisSayfasi(driver).ac()).temizle();
+
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+        analiz.mesajYaz("hemen").analizEt();
+        assertEquals("15/100", analiz.puan());
+        analiz.menudenGit("gecmis");
+        baslikBekle("Analiz geçmişi");
+
+        GecmisSayfasi gecmis = new GecmisSayfasi(driver);
+        assertEquals(List.of("hemen"), gecmis.ozetler());
+        assertEquals(List.of("15/100"), gecmis.puanlar());
+        assertEquals(List.of("Düşük risk"), gecmis.seviyeler());
+
+        gecmis.temizle();
+        assertTrue(gecmis.bosDurumGorunuyor());
+    }
+
+    /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */
+    @Test
+    @Order(99)
+    @DisplayName("Sunucu kapalıyken Geçmiş sayfası 'Sunucuya ulaşılamadı' uyarısı verir")
+    void sunucuKapaliykenGecmisUyariGosterir() {
+        ORTAM.backendiDurdur();
+
+        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac();
+
+        assertEquals("Sunucuya ulaşılamadı", gecmis.hataMesaji());
+    }
+}

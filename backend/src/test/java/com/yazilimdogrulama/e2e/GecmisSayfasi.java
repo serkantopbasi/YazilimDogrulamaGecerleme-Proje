@@ -1,0 +1,75 @@
+package com.yazilimdogrulama.e2e;
+
+import java.util.List;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+/** Page Object: /gecmis (analiz geçmişi). */
+class GecmisSayfasi extends SiteSayfasi {
+
+    GecmisSayfasi(WebDriver driver) {
+        super(driver);
+    }
+
+    @Override
+    GecmisSayfasi ac() {
+        super.ac();
+        return this;
+    }
+
+    @Override
+    protected String yol() {
+        return "/gecmis";
+    }
+
+    @Override
+    protected By yuklenmeGostergesi() {
+        return By.tagName("h1");
+    }
+
+    /** Yükleme bitene kadar bekler: ya liste ya boş durum ya da hata görünür. */
+    GecmisSayfasi yuklenmeyiBekle() {
+        bekleyici.until(d -> d.findElements(By.cssSelector("[data-testid=history-loading]")).isEmpty());
+        return this;
+    }
+
+    boolean bosDurumGorunuyor() {
+        yuklenmeyiBekle();
+        return !driver.findElements(By.cssSelector("[data-testid=history-empty]")).isEmpty();
+    }
+
+    int kayitSayisi() {
+        yuklenmeyiBekle();
+        return driver.findElements(By.cssSelector("[data-testid=history-row]")).size();
+    }
+
+    List<String> ozetler() {
+        yuklenmeyiBekle();
+        return metinler("history-summary");
+    }
+
+    List<String> puanlar() {
+        return metinler("history-score");
+    }
+
+    List<String> seviyeler() {
+        return metinler("history-level");
+    }
+
+    /** Kayıt varsa temizler; boşsa buton kapalı olduğundan bir şey yapmaz. */
+    GecmisSayfasi temizle() {
+        yuklenmeyiBekle();
+        var buton = driver.findElement(By.cssSelector("[data-testid=history-clear]"));
+        if (buton.isEnabled()) {
+            buton.click();
+            bekleyici.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-testid=history-empty]")));
+        }
+        return this;
+    }
+
+    String hataMesaji() {
+        return bekleyici.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("[data-testid=error]"))).getText();
+    }
+}

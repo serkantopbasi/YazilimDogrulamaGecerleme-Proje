@@ -54,20 +54,9 @@ export default function Home() {
     <div className="console-bg flex-1">
       <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:py-12">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div
-              aria-hidden
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/40 bg-blue-500/10 text-blue-400"
-            >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" strokeLinejoin="round" />
-                <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">GüvenliNet</h1>
-              <p className="text-xs text-slate-400">Dolandırıcılık tehdit analiz konsolu</p>
-            </div>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Tehdit analiz konsolu</h1>
+            <p className="text-xs text-slate-400">Şüpheli mesajı veya bağlantıyı yapıştır, risk puanını gör</p>
           </div>
           <div
             data-testid="engine-status"
@@ -159,10 +148,6 @@ export default function Home() {
             </div>
           </section>
         </div>
-
-        <p className="mt-8 text-center text-xs text-slate-600">
-          Risk puanı tek başına dolandırıcılık kanıtı değildir. Bu bir eğitim projesidir.
-        </p>
       </main>
     </div>
   );
