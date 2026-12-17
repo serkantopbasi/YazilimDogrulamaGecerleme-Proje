@@ -6,9 +6,15 @@ import java.util.List;
 public class ReportWriter {
 
     public static String toMarkdown(List<ScenarioResult> results, String analysis) {
+        return toMarkdown(results, analysis, null);
+    }
+
+    /** Üç bölümlü rapor: senaryo sonuçları, eksik test önerileri, hata nedeni analizi. */
+    public static String toMarkdown(List<ScenarioResult> results, String analysis, String missingTests) {
         long passed = results.stream().filter(ScenarioResult::passed).count();
         StringBuilder sb = new StringBuilder();
         sb.append("# AI Agent Test Raporu\n\n");
+        sb.append("## Senaryo Sonuclari\n\n");
         sb.append("Toplam: ").append(results.size()).append(" | Gecen: ").append(passed)
                 .append(" | Kalan: ").append(results.size() - passed).append("\n\n");
         sb.append("| # | Senaryo | Beklenen | Gerceklesen | Sonuc |\n|---|---|---|---|---|\n");
@@ -20,8 +26,11 @@ public class ReportWriter {
                     .append(expected).append(" | ").append(r.actualLevel()).append(" (").append(r.actualScore())
                     .append(") | ").append(r.passed() ? "GECTI" : "KALDI").append(" |\n");
         }
+        sb.append("\n## Eksik Test Onerileri\n\n")
+                .append(missingTests == null || missingTests.isBlank() ? "Oneri uretilmedi." : missingTests.trim())
+                .append("\n");
         if (analysis != null && !analysis.isBlank()) {
-            sb.append("\n## LLM Analizi\n\n").append(analysis.trim()).append("\n");
+            sb.append("\n## Hata Nedeni Analizi\n\n").append(analysis.trim()).append("\n");
         }
         return sb.toString();
     }

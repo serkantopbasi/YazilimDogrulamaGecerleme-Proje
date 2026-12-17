@@ -53,4 +53,12 @@ class ScenarioRunnerIT {
         assertEquals(1, res.size());
         assertTrue(res.get(0).passed());
     }
+
+    @Test
+    void calistirmaGunluguHerIstegiKaydeder() throws Exception {
+        ScenarioRunner r = new ScenarioRunner("http://localhost:" + server.getAddress().getPort());
+        r.run(new Scenario("gunluk", "hemen", "DUSUK", 15));
+        assertEquals(1, r.executionLog().size());
+        assertTrue(r.executionLog().get(0).contains("[gunluk]") && r.executionLog().get(0).contains("sure="));
+    }
 }

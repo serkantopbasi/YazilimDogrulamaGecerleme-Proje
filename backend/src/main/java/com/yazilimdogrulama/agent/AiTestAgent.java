@@ -46,6 +46,12 @@ public class AiTestAgent {
     /** Başarısız senaryolar için olası neden analizi ister. Hepsi geçtiyse LLM çağrılmaz. */
     public String analyzeFailures(String requirements, List<ScenarioResult> results)
             throws IOException, InterruptedException {
+        return analyzeFailures(requirements, results, List.of());
+    }
+
+    /** Aynı analiz; çalıştırma günlüğü (istek/yanıt/süre satırları) de LLM'e bağlam olarak verilir. */
+    public String analyzeFailures(String requirements, List<ScenarioResult> results, List<String> executionLog)
+            throws IOException, InterruptedException {
         List<ScenarioResult> failed = results.stream().filter(r -> !r.passed()).toList();
         if (failed.isEmpty()) {
             return "Tum senaryolar gecti.";
@@ -54,9 +60,24 @@ public class AiTestAgent {
                 + r.scenario().expectedLevel() + "/" + r.scenario().expectedScore() + " gerceklesen: "
                 + r.actualLevel() + "/" + r.actualScore() + " gerekceler: " + r.actualReasons())
                 .collect(Collectors.joining("\n"));
-        String user = "Gereksinimler:\n" + requirements + "\n\nBasarisiz senaryolar:\n" + details
+        String logText = executionLog.isEmpty() ? "" : "\n\nCalistirma gunlugu:\n" + String.join("\n", executionLog);
+        String user = "Gereksinimler:\n" + requirements + "\n\nBasarisiz senaryolar:\n" + details + logText
                 + "\n\nHer biri icin kisaca belirt: hata uygulamada mi, yoksa beklentinin yanlis uretilmesinde mi? "
                 + "Turkce, kisa maddelerle yaz.";
         return llm.complete("Sen deneyimli bir yazilim test analistisin.", user);
+    }
+
+    /**
+     * Mevcut test kodunu gereksinimlerle karşılaştırıp eksik test durumlarını önerir.
+     * Öneriler rapora yazılır; çıktıyı doğrulamaz, bu yüzden yalnızca bilgi amaçlıdır.
+     */
+    public String suggestMissingTests(String requirements, String testSources) throws IOException, InterruptedException {
+        if (testSources == null || testSources.isBlank()) {
+            return "Test kaynagi bulunamadi, oneri uretilmedi.";
+        }
+        String user = "Gereksinimler:\n" + requirements + "\n\nMevcut test kodu:\n" + testSources
+                + "\n\nGereksinimlerde olup bu testlerde kapsanmayan durumlari bul. En fazla 8 madde yaz; her madde "
+                + "icin kural kimligini, ornek girdiyi ve neden eksik oldugunu belirt. Turkce, kisa maddelerle yaz.";
+        return llm.complete("Sen deneyimli bir yazilim test danismanisin.", user);
     }
 }

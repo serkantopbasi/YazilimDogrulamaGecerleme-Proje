@@ -58,4 +58,48 @@ class AiTestAgentTest {
         assertTrue(md.contains("GECTI") && md.contains("KALDI"));
         assertTrue(md.contains("kalan\\|boru"));
     }
+
+    @Test
+    void eksikTestOnerisiLlmdenGelir() throws Exception {
+        AiTestAgent agent = new AiTestAgent(fake("R7 icin sinir deger testi eksik."), null);
+        assertEquals("R7 icin sinir deger testi eksik.",
+                agent.suggestMissingTests("gereksinim", "void test() {}"));
+    }
+
+    @Test
+    void testKaynagiYoksaLlmCagrilmaz() throws Exception {
+        LlmClient failing = (s, u) -> { throw new IOException("cagrilmamali"); };
+        AiTestAgent agent = new AiTestAgent(failing, null);
+        assertTrue(agent.suggestMissingTests("g", "  ").contains("bulunamadi"));
+    }
+
+    @Test
+    void calistirmaGunlugu_llmIstemineEklenir() throws Exception {
+        StringBuilder gorulen = new StringBuilder();
+        AiTestAgent agent = new AiTestAgent((s, u) -> { gorulen.append(u); return "tamam"; }, null);
+        Scenario sc = new Scenario("a", "x", "YUKSEK", 90);
+        agent.analyzeFailures("g", List.of(new ScenarioResult(sc, 0, "DUSUK", List.of(), false)),
+                List.of("[a] sure=912ms"));
+        assertTrue(gorulen.toString().contains("[a] sure=912ms"));
+    }
+
+    @Test
+    void raporUcBolumIcerir() {
+        Scenario sc = new Scenario("a", "x", "DUSUK", 0);
+        String md = ReportWriter.toMarkdown(List.of(new ScenarioResult(sc, 0, "DUSUK", List.of(), true)),
+                "hepsi gecti", "R7 eksik");
+        assertTrue(md.contains("## Senaryo Sonuclari"));
+        assertTrue(md.contains("## Eksik Test Onerileri") && md.contains("R7 eksik"));
+        assertTrue(md.contains("## Hata Nedeni Analizi") && md.contains("hepsi gecti"));
+    }
+
+    @Test
+    void testKaynakOkuyucuYontemAdlariniAlir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Files.writeString(dir.resolve("OrnekTest.java"),
+                "import x;\nclass OrnekTest {\n  @DisplayName(\"ozel ad\")\n  void bir() {\n    int a = 1;\n  }\n}\n");
+        String s = TestSourceReader.read(dir, 1000);
+        assertTrue(s.contains("OrnekTest.java") && s.contains("ozel ad") && s.contains("void bir()"));
+        assertTrue(!s.contains("int a = 1"));
+        assertEquals("", TestSourceReader.read(dir.resolve("yok"), 1000));
+    }
 }

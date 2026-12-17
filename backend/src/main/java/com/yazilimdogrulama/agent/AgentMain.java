@@ -13,6 +13,10 @@ import java.util.List;
  */
 public class AgentMain {
 
+    private static List<String> runnerLog(ScenarioRunner runner) {
+        return runner.executionLog();
+    }
+
     public static void main(String[] args) throws Exception {
         Path requirementsFile = Path.of(args.length > 0 ? args[0] : "../docs/gereksinimler.md");
         Path reportFile = Path.of(args.length > 1 ? args[1] : "target/ai-agent-report.md");
@@ -29,12 +33,26 @@ public class AgentMain {
         }
 
         try {
-            AiTestAgent agent = new AiTestAgent(GroqClient.fromEnv(), new ScenarioRunner(baseUrl));
+            ScenarioRunner agentRunner = new ScenarioRunner(baseUrl);
+            AiTestAgent agent = new AiTestAgent(GroqClient.fromEnv(), agentRunner);
             List<Scenario> scenarios = agent.generateScenarios(requirements, count);
             List<ScenarioResult> results = agent.execute(scenarios);
-            String analysis = agent.analyzeFailures(requirements, results);
+            String analysis = agent.analyzeFailures(requirements, results, runnerLog(agentRunner));
+            String missing;
+            try {
+                String sources = TestSourceReader.read(
+                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")), 12000);
+                missing = agent.suggestMissingTests(requirements, sources);
+            } catch (Exception e) {
+                missing = "Oneri uretilemedi: " + e.getMessage();
+            }
 
-            String report = ReportWriter.toMarkdown(results, analysis);
+            String report = ReportWriter.toMarkdown(results, analysis, missing);
+            String summaryFile = System.getenv("GITHUB_STEP_SUMMARY");
+            if (summaryFile != null && !summaryFile.isBlank()) {
+                Files.writeString(Path.of(summaryFile), report, java.nio.file.StandardOpenOption.APPEND,
+                        java.nio.file.StandardOpenOption.CREATE);
+            }
             Files.createDirectories(reportFile.toAbsolutePath().getParent());
             Files.writeString(reportFile, report);
             System.out.println(report);

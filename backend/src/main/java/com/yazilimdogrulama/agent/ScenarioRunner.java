@@ -16,12 +16,32 @@ public class ScenarioRunner {
     private static final ObjectMapper JSON = new ObjectMapper();
     private final HttpClient http = HttpClient.newHttpClient();
     private final String baseUrl;
+    private final List<String> log = new ArrayList<>();
 
     public ScenarioRunner(String baseUrl) {
         this.baseUrl = baseUrl;
     }
 
+    /** Çalıştırılan her istek için bir satır: girdi, HTTP durumu, süre ve yanıt. Hata nedeni analizine girdi olur. */
+    public List<String> executionLog() {
+        return List.copyOf(log);
+    }
+
     public ScenarioResult run(Scenario s) throws IOException, InterruptedException {
+        long start = System.nanoTime();
+        ScenarioResult result = runRequest(s);
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        log.add("[" + s.name() + "] girdi=\"" + shorten(s.input()) + "\" sure=" + ms + "ms sonuc="
+                + result.actualLevel() + "/" + result.actualScore() + " gerekce=" + result.actualReasons());
+        return result;
+    }
+
+    private static String shorten(String text) {
+        String flat = text.replace("\n", " ");
+        return flat.length() <= 120 ? flat : flat.substring(0, 120) + "...";
+    }
+
+    private ScenarioResult runRequest(Scenario s) throws IOException, InterruptedException {
         String body = JSON.writeValueAsString(java.util.Map.of("text", s.input()));
         HttpResponse<String> res = http.send(
                 HttpRequest.newBuilder(URI.create(baseUrl + "/analyze"))
