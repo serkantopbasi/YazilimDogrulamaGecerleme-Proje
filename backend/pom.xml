@@ -14,7 +14,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.11.4</junit.version>
     <selenium.version>4.27.0</selenium.version>
-    <jackson.version>2.18.2</jackson.version>
+    <jackson.version>2.23.1</jackson.version>
     <h2.version>2.3.232</h2.version>
     <skipUnitTests>false</skipUnitTests>
     <!-- E2E (Selenium) testleri varsayilan olarak kosmaz; 'mvn verify -Pe2e' ile kosar -->
