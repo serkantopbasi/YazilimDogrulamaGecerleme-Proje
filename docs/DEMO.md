@@ -1,0 +1,12 @@
+# Sunum demo senaryosu
+
+Süre: yaklaşık 5 dakika. Canlı adres: `https://guvenlinet-web.onrender.com` (ücretsiz plan ilk istekte uyanması için ~30 sn gerekebilir; sunumdan önce bir kez aç).
+
+1. **Pipeline (1 dk):** GitHub Actions sayfasında yeşil zinciri göster: Unit → Integration → E2E → AI Agent → Deploy. AI Agent job'ının Summary sayfasında 3 bölümlü raporu aç.
+2. **Analiz sayfası (1 dk):** "Ödül mesajı" örneğini seç, Analiz et. Beklenen: 80/100, Yüksek risk, R1 + R2 + R3.
+3. **Kural çeşitliliği (1 dk):** "Marka taklidi" (30, Orta, R10) ve "Sahte kargo" (60, Yüksek, R3 + R4 + R6) örneklerini dene. "Zararsız mesaj" 0/100 verir.
+4. **Geçmiş (30 sn):** Geçmiş sayfasında yapılan analizleri göster; mesajın yalnızca ilk 80 karakterinin saklandığını anlat. Temizle butonunu göster.
+5. **Nasıl çalışır / Proje (30 sn):** Kural tablosunu ve CI/CD akışını göster.
+6. **Test piramidi (1 dk):** 133 unit, 17 integration, 25 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
+
+Ekran görüntüleri sunumdan hemen önce canlı siteden alınmalı.

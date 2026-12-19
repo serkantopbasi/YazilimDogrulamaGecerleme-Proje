@@ -1,5 +1,7 @@
 # GüvenliNet
 
+[![CI/CD](https://github.com/serkantopbasi/YazilimDogrulamaGecerleme-Proje/actions/workflows/ci.yml/badge.svg)](https://github.com/serkantopbasi/YazilimDogrulamaGecerleme-Proje/actions/workflows/ci.yml)
+
 Şüpheli mesaj veya bağlantıyı analiz edip risk puanı (0-100) ve gerekçeleri gösteren web uygulaması.
 Yazılım Doğrulama ve Geçerleme dersi projesi. Eğitim amaçlıdır, kesin dolandırıcılık kararı vermez.
 
@@ -26,6 +28,27 @@ mvn verify -DskipUnitTests=true   # integration testler
 mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && npm run build)
 ```
 
+Kod kapsama raporu (JaCoCo): `mvn verify` sonrası `backend/target/site/jacoco/index.html` (unit) ve
+`backend/target/site/jacoco-it/index.html` (integration). CI'da `jacoco-unit` ve `jacoco-integration` artifact'ları olarak yüklenir.
+Son yerel ölçüm: unit testlerle satır kapsama %58, dal kapsama %61 (`Main`, Groq istemcisi ve `AgentMain` unit testlerde çalışmaz;
+integration ve E2E bunları kapsar).
+
+## Mimari
+
+```mermaid
+flowchart LR
+    K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Proje"]
+    F -- "POST /analyze" --> B["Java backend (HttpServer)"]
+    F -- "GET/DELETE /history" --> B
+    B --> R["RiskAnalyzer<br/>kurallar R1-R11"]
+    B --> H[("H2 veritabanı<br/>analyses")]
+    A["AI Agent (Groq LLM)"] -- "senaryo üretir, çalıştırır" --> B
+```
+
+## CI/CD akışı
+
+Commit → Unit → Integration + Frontend Build → E2E (Selenium) → AI Agent → Deploy (Render).
+Bağımlılıklar Dependabot ile haftalık güncellenir (`.github/dependabot.yml`).
 
 ## Canlıya alma (Render)
 
