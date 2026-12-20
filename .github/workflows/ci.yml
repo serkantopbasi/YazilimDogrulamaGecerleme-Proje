@@ -101,6 +101,8 @@ jobs:
   ai-agent-test:
     name: AI Agent Test
     needs: e2e-test
+    # Dependabot PR'larina GitHub repo secret'larini (GROQ_API_KEY) vermez; bu job orada atlanir.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
