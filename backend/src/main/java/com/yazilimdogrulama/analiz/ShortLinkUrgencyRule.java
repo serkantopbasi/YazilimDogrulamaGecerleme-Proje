@@ -18,11 +18,7 @@ public record ShortLinkUrgencyRule(String id, int points, String reason) impleme
     public boolean matches(String text) {
         boolean urgent = URGENCY.stream().anyMatch(text::contains);
         if (!urgent) return false;
-        var m = SuspiciousLinkRule.URL.matcher(text);
-        while (m.find()) {
-            String url = m.group();
-            if (SuspiciousLinkRule.SHORTENERS.stream().anyMatch(url::contains)) return true;
-        }
-        return false;
+        return LinkFinder.links(text).stream()
+                .anyMatch(url -> LinkFinder.isShortener(url, SuspiciousLinkRule.SHORTENERS));
     }
 }

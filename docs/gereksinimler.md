@@ -8,7 +8,9 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - R2 Banka/kart bilgisi isteme (+35): "banka bilgi", "kart numara", "kart bilgi", "şifreniz", "cvv", "doğrulama kodu" veya "tc kimlik" geçerse.
 - R3 Acele ettirme (+15): "hemen", "acil", "son dakika", "askıya" veya "24 saat" geçerse.
 - R4 Şüpheli bağlantı (+25): riskli uzantılı alan adı (.xyz, .top, .click, .icu, .tk), kısaltılmış bağlantı
-  (bit.ly, tinyurl.com, t.co, cutt.ly) veya IP adresli bağlantı varsa.
+  (bit.ly, tinyurl.com, t.co, cutt.ly) veya IP adresli bağlantı varsa. Bağlantı `http://`, `https://` veya `www.` ile
+  başlamasa da tanınır ("paypal-giris.xyz", "bit.ly/abc123"). Şemasız kısa bağlantı için yol da gerekir: tek başına
+  "bit.ly" sözü bağlantı sayılmaz. E-posta adresleri ("ali@bit.ly") bağlantı sayılmaz.
 - R5 IBAN/hesap numarası isteme (+30): "iban", "hesap numara" veya "hesap no" geçer VE bir talep fiili
   ("gönder", "paylaş", "girin", "yazın", "bildir", "iletin", "doğrula", "güncelle") geçerse. IBAN'ı yalnızca paylaşan metin eşleşmez.
 - R6 Sahte kargo bildirimi (+20): üç grubun her birinden en az biri geçerse: kargo kelimesi ("kargo", "paket", "gönderi", "kurye"),
@@ -21,7 +23,7 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
   "hızlı para", "katlayın", "kat kazan", "risksiz" veya "yatırım yap" geçerse.
 - R10 Marka taklidi alan adı (+30): bağlantının alan adı (a) rakamla taklit edilmiş bir marka içerirse (paypa1, g00gle, garant1, 1sbank)
   ya da (b) bir Türk banka/e-devlet marka adı (garanti, akbank, ziraat, isbank, yapikredi, e-devlet, edevlet) içerip markanın
-  gerçek alan adı olmazsa (garanti-giris.com eşleşir; garantibbva.com.tr ve turkiye.gov.tr eşleşmez). PayPal gibi yabancı
+  gerçek alan adı olmazsa (garanti-giris.com, şemasız yazılsa da eşleşir; garantibbva.com.tr ve turkiye.gov.tr eşleşmez). PayPal gibi yabancı
   markalarda yalnızca (a) denetlenir; bu yüzden "paypal-giris.xyz" yalnızca R4 ile eşleşir.
 - R11 Kısaltılmış bağlantı + acele birleşimi (+20): metinde kısaltılmış bağlantı (bit.ly, tinyurl.com, t.co, cutt.ly) VE
   R3'teki acele ifadelerinden biri varsa. R4 ve R3 ayrıca puan verdiği için bit.ly + "hemen" toplam 15+25+20 = 60 (YUKSEK) olur.

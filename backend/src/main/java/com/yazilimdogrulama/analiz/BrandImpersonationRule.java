@@ -2,7 +2,6 @@ package com.yazilimdogrulama.analiz;
 
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * Marka taklidi alan adı. Metindeki bağlantının alan adı ya
@@ -11,8 +10,6 @@ import java.util.regex.Pattern;
  * PayPal gibi yabancı markalar için yalnızca (a) denetlenir.
  */
 public record BrandImpersonationRule(String id, int points, String reason) implements Rule {
-
-    private static final Pattern URL = Pattern.compile("(https?://|www\\.)[^\\s]+");
 
     /** Marka adı -> gerçek alan adları. */
     private static final Map<String, List<String>> BRANDS = Map.ofEntries(
@@ -38,18 +35,7 @@ public record BrandImpersonationRule(String id, int points, String reason) imple
 
     @Override
     public boolean matches(String text) {
-        var m = URL.matcher(text);
-        while (m.find()) {
-            if (impersonates(host(m.group()))) return true;
-        }
-        return false;
-    }
-
-    private static String host(String url) {
-        String h = url.replaceFirst("^(https?://)?", "").split("[/?#]")[0];
-        h = h.substring(h.lastIndexOf('@') + 1);
-        int port = h.indexOf(':');
-        return port >= 0 ? h.substring(0, port) : h;
+        return LinkFinder.links(text).stream().anyMatch(link -> impersonates(LinkFinder.host(link)));
     }
 
     private static boolean impersonates(String host) {

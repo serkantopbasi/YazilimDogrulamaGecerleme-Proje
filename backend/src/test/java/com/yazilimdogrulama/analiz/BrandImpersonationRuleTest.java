@@ -18,6 +18,7 @@ class BrandImpersonationRuleTest {
             "https://g00gle.com.tr/hesap",
             "http://garant1-giris.com/onay",
             "http://garanti-giris.com/onay",
+            "dogrula: garanti-giris.com/onay",
             "https://www.e-devlet-giris.xyz",
             "http://edevlet-sorgu.net/tc",
             "http://akbank-mobil.com.tr",

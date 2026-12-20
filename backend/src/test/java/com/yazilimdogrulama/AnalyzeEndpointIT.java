@@ -92,4 +92,21 @@ class AnalyzeEndpointIT {
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(405, res.statusCode());
     }
+
+    @Test
+    void semasizKisaBaglantiVeAceleYuksekRiskVerir() throws Exception {
+        JsonNode r = JSON.readTree(post("/analyze", "{\"text\":\"Hemen tıklayın: bit.ly/abc123\"}").body());
+        assertEquals(60, r.get("score").asInt());
+        assertEquals("YUKSEK", r.get("level").asText());
+        assertEquals("R3", r.get("signals").get(0).get("id").asText());
+        assertEquals("R4", r.get("signals").get(1).get("id").asText());
+        assertEquals("R11", r.get("signals").get(2).get("id").asText());
+    }
+
+    @Test
+    void semasizRiskliAlanAdiYakalanir() throws Exception {
+        JsonNode r = JSON.readTree(post("/analyze", "{\"text\":\"paypal-giris.xyz\"}").body());
+        assertEquals(25, r.get("score").asInt());
+        assertEquals("R4", r.get("signals").get(0).get("id").asText());
+    }
 }
