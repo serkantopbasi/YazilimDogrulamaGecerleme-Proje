@@ -68,6 +68,12 @@ class GecmisSayfasi extends SiteSayfasi {
         return this;
     }
 
+    /** Özet kutusunun değeri (stat-total, stat-average, stat-high). */
+    String ozet(String testId) {
+        return bekleyici.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("[data-testid=" + testId + "]"))).getText();
+    }
+
     String hataMesaji() {
         return bekleyici.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("[data-testid=error]"))).getText();

@@ -174,6 +174,42 @@ class SiteGezintiE2EIT {
         assertTrue(gecmis.bosDurumGorunuyor());
     }
 
+    @Test
+    @Order(9)
+    @DisplayName("Tema seçilince uygulanır ve sayfa yenilenip başka sayfaya geçilince korunur")
+    void temaSecimiKorunur() {
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+        analiz.temaSec("orman");
+        new WebDriverWait(driver, java.time.Duration.ofSeconds(5)).until(d -> "orman".equals(analiz.aktifTema()));
+
+        driver.navigate().refresh();
+        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac();
+
+        assertEquals("orman", gecmis.aktifTema());
+    }
+
+    @Test
+    @Order(10)
+    @DisplayName("Geçmiş sayfası özet kutularını gösterir: toplam, ortalama ve yüksek riskli sayısı")
+    void gecmisOzetKutulariniGosterir() {
+        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac().temizle();
+        assertEquals("0", gecmis.ozet("stat-total"));
+        assertEquals("0/100", gecmis.ozet("stat-average"));
+
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+        analiz.mesajYaz("hemen").analizEt();
+        analiz.puan();
+        analiz.mesajYaz("Hemen tıklayın: bit.ly/abc123").analizEt();
+        assertEquals("60/100", analiz.puan());
+        analiz.menudenGit("gecmis");
+        baslikBekle("Analiz geçmişi");
+
+        assertEquals("2", gecmis.ozet("stat-total"));
+        assertEquals("38/100", gecmis.ozet("stat-average"));
+        assertEquals("1", gecmis.ozet("stat-high"));
+        gecmis.temizle();
+    }
+
     /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */
     @Test
     @Order(99)

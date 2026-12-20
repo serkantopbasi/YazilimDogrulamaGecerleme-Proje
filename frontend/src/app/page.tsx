@@ -5,6 +5,8 @@ import { RiskGauge } from "@/components/RiskGauge";
 import { RiskResult } from "@/components/RiskResult";
 import { analyzeText, checkHealth, type AnalysisResult } from "@/lib/analyze";
 import { EXAMPLES } from "@/lib/risk";
+import { StatCard } from "@/components/StatCard";
+import { RULES } from "@/lib/rules";
 
 type Engine = "checking" | "online" | "offline";
 
@@ -60,16 +62,22 @@ export default function Home() {
           </div>
           <div
             data-testid="engine-status"
-            className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300"
+            className="flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs text-slate-300"
           >
             <span aria-hidden className={`h-2 w-2 rounded-full ${ENGINE_DOT[engine]}`} />
             {ENGINE_LABEL[engine]}
           </div>
         </header>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <StatCard label="Aktif kural" value={RULES.length} hint="R1-R11, kural tabanlı" />
+          <StatCard label="Risk eşikleri" value="30 · 60" hint="Orta ve yüksek risk başlangıcı" />
+          <StatCard label="Karar yöntemi" value="Deterministik" hint="Aynı metin, aynı sonuç" />
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {/* Girdi paneli */}
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur">
+          <section className="rounded-2xl glass p-6">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Analiz edilecek içerik</h2>
             <label htmlFor="message" className="sr-only">
               Mesaj veya bağlantı
@@ -81,7 +89,7 @@ export default function Home() {
               onChange={(e) => setText(e.target.value)}
               rows={9}
               placeholder="Şüpheli mesajı veya bağlantıyı buraya yapıştır..."
-              className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
+              className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-black/30 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
             <div className="mt-1 text-right font-mono text-xs text-slate-500" data-testid="char-count">
               {text.length} karakter
@@ -127,7 +135,7 @@ export default function Home() {
           </section>
 
           {/* Değerlendirme paneli */}
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur">
+          <section className="rounded-2xl glass p-6">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Risk değerlendirmesi</h2>
             <div className="mt-4">
               {result ? (

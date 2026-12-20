@@ -7,6 +7,6 @@ Süre: yaklaşık 5 dakika. Canlı adres: `https://guvenlinet-web.onrender.com` 
 3. **Kural çeşitliliği (1 dk):** "Marka taklidi" (30, Orta, R10) ve "Sahte kargo" (60, Yüksek, R3 + R4 + R6) örneklerini dene. "Zararsız mesaj" 0/100 verir.
 4. **Geçmiş (30 sn):** Geçmiş sayfasında yapılan analizleri göster; mesajın yalnızca ilk 80 karakterinin saklandığını anlat. Temizle butonunu göster.
 5. **Nasıl çalışır / Proje (30 sn):** Kural tablosunu ve CI/CD akışını göster.
-6. **Test piramidi (1 dk):** 133 unit, 17 integration, 25 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
+6. **Test piramidi (1 dk):** 151 unit, 19 integration, 27 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
 
 Ekran görüntüleri sunumdan hemen önce canlı siteden alınmalı.

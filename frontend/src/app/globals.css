@@ -19,11 +19,73 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Konsol arka planı: ince ızgara + üstte mavi ışıma */
+/* ---------- Temalar: vurgu rengi (blue-* ölçeği) ve arka plan ışımaları ---------- */
+:root {
+  --orb-1: #4338ca;
+  --orb-2: #0f766e;
+  --orb-3: #9d174d;
+}
+:root[data-theme="okyanus"] {
+  --color-blue-300: #67e8f9; --color-blue-400: #22d3ee; --color-blue-500: #06b6d4; --color-blue-600: #0891b2;
+  --orb-1: #0e7490; --orb-2: #1d4ed8; --orb-3: #4338ca;
+}
+:root[data-theme="gunbatimi"] {
+  --color-blue-300: #fdba74; --color-blue-400: #fb923c; --color-blue-500: #f97316; --color-blue-600: #ea580c;
+  --orb-1: #c2410c; --orb-2: #be123c; --orb-3: #6d28d9;
+}
+:root[data-theme="orman"] {
+  --color-blue-300: #6ee7b7; --color-blue-400: #34d399; --color-blue-500: #10b981; --color-blue-600: #059669;
+  --orb-1: #047857; --orb-2: #0f766e; --orb-3: #4d7c0f;
+}
+:root[data-theme="menekse"] {
+  --color-blue-300: #d8b4fe; --color-blue-400: #c084fc; --color-blue-500: #a855f7; --color-blue-600: #9333ea;
+  --orb-1: #7e22ce; --orb-2: #be185d; --orb-3: #4338ca;
+}
+
+/* Sabit, bulanık renkli ışımalar: cam yüzeylerin arkasında derinlik verir */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 45% at 8% 0%, color-mix(in srgb, var(--orb-1) 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 100% 8%, color-mix(in srgb, var(--orb-2) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 55% 108%, color-mix(in srgb, var(--orb-3) 50%, transparent), transparent 70%);
+}
+
+/* Sayfa sarmalayıcıları artık düz; arka plan body::before'da */
 .console-bg {
-  background-image:
-    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(59, 130, 246, 0.22), transparent 70%),
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: auto, 40px 40px, 40px 40px;
+  background: none;
+}
+
+/* Cam yüzey */
+.glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.glass-strong {
+  background: rgba(8, 12, 24, 0.55);
+  border-color: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+}
+
+/* Giriş animasyonu: sayfadaki ana bölümler sırayla yukarı kayarak belirir */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+main > * {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+main > *:nth-child(2) { animation-delay: 0.08s; }
+main > *:nth-child(3) { animation-delay: 0.16s; }
+main > *:nth-child(4) { animation-delay: 0.24s; }
+main > *:nth-child(5) { animation-delay: 0.32s; }
+@media (prefers-reduced-motion: reduce) {
+  main > * { animation: none; }
 }

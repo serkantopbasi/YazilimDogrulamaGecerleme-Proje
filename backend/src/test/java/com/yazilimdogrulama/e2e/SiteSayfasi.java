@@ -53,6 +53,18 @@ abstract class SiteSayfasi {
         driver.findElement(By.cssSelector("[data-testid=brand]")).click();
     }
 
+    /** Renk temasını seçer (id: aurora, okyanus, gunbatimi, orman, menekse). */
+    void temaSec(String id) {
+        // Tema seçici hem mobil çubukta hem kenar çubuğunda var; ekranda görünür olanı seç.
+        driver.findElements(By.cssSelector("[data-testid=theme-" + id + "]")).stream()
+                .filter(e -> e.isDisplayed()).findFirst().orElseThrow().click();
+    }
+
+    /** Sayfanın şu an uyguladığı tema (html data-theme); hiç seçilmediyse null. */
+    String aktifTema() {
+        return driver.findElement(By.tagName("html")).getDomAttribute("data-theme");
+    }
+
     boolean altBilgiGorunuyor() {
         return !driver.findElements(By.cssSelector("[data-testid=footer]")).isEmpty();
     }

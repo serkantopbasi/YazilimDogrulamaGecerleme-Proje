@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { RISK_INFO } from "@/lib/risk";
+import { HistoryCharts } from "@/components/HistoryCharts";
+import { StatCard } from "@/components/StatCard";
 import { clearHistory, fetchHistory, type HistoryEntry } from "@/lib/history";
 
 type Status = "loading" | "ready" | "error";
@@ -44,9 +46,13 @@ export default function HistoryPage() {
     }
   }
 
+  const total = entries.length;
+  const average = total === 0 ? 0 : Math.round(entries.reduce((sum, e) => sum + e.score, 0) / total);
+  const high = entries.filter((e) => e.level === "YUKSEK").length;
+
   return (
     <div className="console-bg flex-1">
-      <main className="mx-auto w-full max-w-4xl px-5 py-8 sm:py-12">
+      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-12">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Analiz geçmişi</h1>
@@ -65,6 +71,24 @@ export default function HistoryPage() {
           </button>
         </header>
 
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <StatCard label="Toplam analiz" value={total} hint="Son 50 kayıt" testId="stat-total" />
+          <StatCard label="Ortalama puan" value={`${average}/100`} hint="Tüm kayıtların ortalaması" testId="stat-average" />
+          <StatCard
+            label="Yüksek riskli"
+            value={high}
+            hint="60 puan ve üzeri"
+            testId="stat-high"
+            accent={high > 0 ? "text-red-400" : undefined}
+          />
+        </div>
+
+        {total > 0 && (
+          <div className="mt-4">
+            <HistoryCharts entries={entries} />
+          </div>
+        )}
+
         {error && (
           <p
             data-testid="error"
@@ -75,7 +99,7 @@ export default function HistoryPage() {
           </p>
         )}
 
-        <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-2 backdrop-blur sm:p-4">
+        <section className="mt-6 rounded-2xl glass p-2 sm:p-4">
           {status === "loading" && (
             <p data-testid="history-loading" className="p-6 text-center text-sm text-slate-400">
               Geçmiş yükleniyor...
