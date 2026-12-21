@@ -40,6 +40,7 @@ flowchart LR
     K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Proje"]
     F -- "POST /analyze" --> B["Java backend (HttpServer)"]
     F -- "GET/DELETE /history" --> B
+    F -- "POST /trace" --> B
     B --> R["RiskAnalyzer<br/>kurallar R1-R11"]
     B --> H[("H2 veritabanı<br/>analyses")]
     A["AI Agent (Groq LLM)"] -- "senaryo üretir, çalıştırır" --> B

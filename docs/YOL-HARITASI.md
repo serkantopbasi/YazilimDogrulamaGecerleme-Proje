@@ -7,12 +7,13 @@ CI yeşil olur, commit edilir. Hocanın istediği zincir: Commit → Unit → In
 - Java 21 + Maven backend (HttpServer), `POST /analyze`, `GET /health`
 - 11 kural (R1-R11), puanlama, seviyeler, `signals` çıktısı
 - Next.js tek sayfa: tehdit konsolu arayüzü
-- Testler: 151 unit, 19 integration, 27 Selenium E2E
+- Testler: 195 unit, 41 integration, 33 Selenium E2E
 - Java AI Agent (Groq): senaryo üretir, çalıştırır, hata analizi yapar, rapor yazar
 - GitHub Actions: Unit → Integration/Frontend Build → E2E → AI Agent (hepsi yeşil)
 - H2 veritabanı ve `GET/DELETE /history` (parça 3)
 - AI Agent 3 bölümlü rapor üretir (senaryolar, eksik test önerileri, hata nedeni analizi), CI Step Summary'ye yazar
-- Çok sayfalı site: Analiz, Geçmiş, Nasıl çalışır, Proje, 404 (parça 4)
+- Bağlantı izleme: `POST /trace` (sunucu tarafında yönlendirme zinciri, SSRF koruması, istek sınırı) ve arayüzde "Bağlantı nereye gidiyor?" kartı
+- Çok sayfalı site: Ana sayfa (tanıtım), Analiz, Geçmiş, Nasıl çalışır, Proje, 404 (parça 4)
 
 ## Parçalar (önerilen sıra)
 

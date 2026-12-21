@@ -29,7 +29,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 class SiteGezintiE2EIT {
 
     private static final TestOrtami ORTAM = new TestOrtami();
-    private static final List<String> MENU = List.of("Analiz", "Geçmiş", "Nasıl çalışır", "Proje");
+    private static final List<String> MENU = List.of("Ana sayfa", "Analiz", "Geçmiş", "Nasıl çalışır", "Proje");
+
+    private static final String ANA_BASLIK = "Dolandırıcılık mesajlarını saniyeler içinde tanı";
 
     private WebDriver driver;
 
@@ -64,6 +66,7 @@ class SiteGezintiE2EIT {
     @Order(1)
     @DisplayName("Menü ve alt bilgi her sayfada görünür; aktif öğe açık sayfayı gösterir")
     void menuVeAltBilgiHerSayfadaGorunur() {
+        menuVeAltBilgiDogrula(new AnaSayfasi(driver).ac(), "Ana sayfa");
         menuVeAltBilgiDogrula(new AnalizSayfasi(driver).ac(), "Analiz");
         menuVeAltBilgiDogrula(new GecmisSayfasi(driver).ac(), "Geçmiş");
         menuVeAltBilgiDogrula(new NasilCalisirSayfasi(driver).ac(), "Nasıl çalışır");
@@ -84,6 +87,8 @@ class SiteGezintiE2EIT {
 
         analiz.menudenGit("gecmis");
         baslikBekle("Analiz geçmişi");
+        analiz.menudenGit("anasayfa");
+        baslikBekle(ANA_BASLIK);
         analiz.menudenGit("nasil-calisir");
         baslikBekle("Nasıl çalışır");
         analiz.menudenGit("proje");
@@ -100,6 +105,32 @@ class SiteGezintiE2EIT {
 
         proje.markayaTikla();
 
+        baslikBekle(ANA_BASLIK);
+    }
+
+    @Test
+    @Order(16)
+    @DisplayName("Ana sayfa: başlık, örnek sonuç önizlemesi, 3 adım, 6 özellik ve 11 işaret görünür")
+    void anaSayfaTanitimiGosterir() {
+        AnaSayfasi ana = new AnaSayfasi(driver).ac();
+
+        assertEquals(ANA_BASLIK, ana.baslik());
+        assertTrue(ana.onizlemeGorunuyor());
+        assertEquals(List.of("Yapıştır", "Analiz et", "Sonucu oku"), ana.adimBasliklari());
+        assertEquals(6, ana.ozellikKartiSayisi());
+        assertEquals(11, ana.tanidigiIsaretSayisi());
+    }
+
+    @Test
+    @Order(17)
+    @DisplayName("Ana sayfadaki iki çağrı düğmesi de analiz sayfasına götürür")
+    void anaSayfaCagrilariAnalizeGoturur() {
+        AnaSayfasi ana = new AnaSayfasi(driver).ac();
+        ana.analizeGit();
+        baslikBekle("Tehdit analiz konsolu");
+        assertTrue(ana.adres().endsWith("/analiz"));
+
+        ana.ac().altCagridanAnalizeGit();
         baslikBekle("Tehdit analiz konsolu");
     }
 
@@ -138,7 +169,7 @@ class SiteGezintiE2EIT {
         assertEquals(MENU, sayfa.menuOgeleri(), "404 sayfasında da menü olmalı");
 
         sayfa.anaSayfayaDon();
-        baslikBekle("Tehdit analiz konsolu");
+        baslikBekle(ANA_BASLIK);
     }
 
     @Test

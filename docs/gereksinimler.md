@@ -46,4 +46,22 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - DELETE /history -> 204, tüm geçmişi siler. Diğer yöntemler 405.
 - Veritabanı adresi `DB_URL` ortam değişkeniyle verilir (ör. jdbc:h2:file:./data/gecmis); verilmezse bellek içi H2 kullanılır
   (sunucu yeniden başlayınca geçmiş silinir; Render ücretsiz planda kalıcı disk yoktur).
+
+## Bağlantı izleme ("Bağlantı nereye gidiyor?")
+Kullanıcı bir bağlantıyı yapıştırıp düğmeye basarsa bağlantı **sunucuda** izlenir; kullanıcının tarayıcısı, hesabı ve çerezleri
+hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, yalnızca yanıt durumu ve `Location` başlığı okunur.
+- POST /trace, gövde: {"url": "..."} -> 200 {hops, finalUrl, finalHost, hostChanged, outcome, message, elapsedMs}.
+  `hops` her adım için {url, host, status} içerir (bağlanılamadıysa status 0). Şemasız adres ("bit.ly/abc") https sayılır.
+- `hostChanged`: son alan adı ilk alan adından farklıysa true ("www." farkı sayılmaz).
+- `outcome`: TAMAM, ADIM_SINIRI (8 adım), DONGU, GUVENSIZ (zincirin sonraki adımı güvenlik denetimini geçemedi),
+  ZAMAN_ASIMI (adım başına 5 sn, toplam 15 sn) veya ULASILAMADI.
+- Önce HEAD denenir; sunucu 403/405/501 verirse gövdesi okunmayan GET kullanılır. İstekte çerez, Referer ve Authorization yoktur.
+- Güvenlik (SSRF): yalnızca http/https ve 80/443 portları; kullanıcı adı/şifre içeren adresler reddedilir; alan adı çözümlenir ve
+  localhost, özel ağ (10/8, 172.16/12, 192.168/16), link-local (169.254/16, bulut metadata), CGNAT, ayrılmış ve IPv6 yerel
+  adresler reddedilir. Aynı denetim yönlendirmenin **her adımında** tekrarlanır. Çözümlenen adreslerden biri bile iç ağdaysa red.
+- İlk adres geçersiz veya güvensizse 400 {"error"}; JSON geçersiz veya `url` yoksa 400; POST dışı yöntem 405.
+- IP başına dakikada en fazla 10 istek; aşılırsa 429.
+- Bilinen sınır: DNS çözümlemesi denetim anında yapılır, bağlantı anında HttpClient yeniden çözer (DNS rebinding teorik riski).
+  Canlıda Render'ın iç ağ erişimi ayrıca kısıtlıdır.
+
 - GET /health -> 200 {"status":"UP"}.

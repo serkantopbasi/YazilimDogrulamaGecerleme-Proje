@@ -1,0 +1,130 @@
+package com.yazilimdogrulama;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import com.yazilimdogrulama.gecmis.HistoryRepository;
+import com.yazilimdogrulama.izleme.LinkTracer;
+import com.yazilimdogrulama.izleme.RateLimiter;
+import com.yazilimdogrulama.izleme.UrlGuard;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Integration test: POST /trace uç noktası, gerçek HTTP sunucuları üzerinden. */
+class TraceEndpointIT {
+
+    private static final HttpClient CLIENT = HttpClient.newHttpClient();
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private HttpServer hedef;
+    private HttpServer api;
+    private String hedefUrl;
+
+    @BeforeEach
+    void start() throws Exception {
+        hedef = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        hedef.createContext("/kisa", ex -> {
+            ex.getResponseHeaders().add("Location", "/asil");
+            ex.sendResponseHeaders(302, -1);
+            ex.close();
+        });
+        hedef.createContext("/asil", ex -> {
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+        });
+        hedef.start();
+        hedefUrl = "http://127.0.0.1:" + hedef.getAddress().getPort();
+
+        // Test için yerel hedefe izin veren koruma ve dakikada 3 istek sınırı
+        api = Main.createServer(0, HistoryRepository.inMemory(),
+                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(3, 60_000));
+        api.start();
+    }
+
+    @AfterEach
+    void stop() {
+        api.stop(0);
+        hedef.stop(0);
+    }
+
+    private HttpResponse<String> send(HttpServer server, String method, String body) throws Exception {
+        String base = "http://localhost:" + server.getAddress().getPort();
+        var builder = HttpRequest.newBuilder(URI.create(base + "/trace")).header("Content-Type", "application/json");
+        builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(body));
+        return CLIENT.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void zinciriVeSonHedefiDoner() throws Exception {
+        var res = send(api, "POST", "{\"url\":\"" + hedefUrl + "/kisa\"}");
+
+        assertEquals(200, res.statusCode());
+        JsonNode j = JSON.readTree(res.body());
+        assertEquals(2, j.get("hops").size());
+        assertEquals(302, j.get("hops").get(0).get("status").asInt());
+        assertEquals(hedefUrl + "/asil", j.get("finalUrl").asText());
+        assertEquals("TAMAM", j.get("outcome").asText());
+        assertTrue(j.has("elapsedMs"));
+        assertTrue(j.has("hostChanged"));
+    }
+
+    @Test
+    void gecersizAdresteIstekBasarisizOlur400() throws Exception {
+        var res = send(api, "POST", "{\"url\":\"ftp://ornek.com\"}");
+
+        assertEquals(400, res.statusCode());
+        assertTrue(JSON.readTree(res.body()).get("error").asText().contains("http"));
+    }
+
+    @Test
+    void urlAlaniYoksa400Doner() throws Exception {
+        assertEquals(400, send(api, "POST", "{}").statusCode());
+    }
+
+    @Test
+    void bozukJsonda400Doner() throws Exception {
+        assertEquals(400, send(api, "POST", "{bozuk").statusCode());
+    }
+
+    @Test
+    void postDisindaYontem405Doner() throws Exception {
+        assertEquals(405, send(api, "GET", null).statusCode());
+    }
+
+    @Test
+    void optionsIstegi204Doner() throws Exception {
+        assertEquals(204, send(api, "OPTIONS", null).statusCode());
+    }
+
+    @Test
+    void istekSiniriAsilinca429Doner() throws Exception {
+        String govde = "{\"url\":\"" + hedefUrl + "/asil\"}";
+        for (int i = 0; i < 3; i++) assertEquals(200, send(api, "POST", govde).statusCode());
+
+        assertEquals(429, send(api, "POST", govde).statusCode());
+    }
+
+    @Test
+    void canliAyardaYerelAdresReddedilir() throws Exception {
+        // Varsayılan (katı) koruma: localhost'a izleme isteği iç ağa erişim sayılır
+        HttpServer canli = Main.createServer(0, HistoryRepository.inMemory());
+        canli.start();
+        try {
+            var res = send(canli, "POST", "{\"url\":\"" + hedefUrl + "/asil\"}");
+            assertEquals(400, res.statusCode());
+            assertTrue(JSON.readTree(res.body()).get("error").asText().contains("izlen"));
+        } finally {
+            canli.stop(0);
+        }
+    }
+}

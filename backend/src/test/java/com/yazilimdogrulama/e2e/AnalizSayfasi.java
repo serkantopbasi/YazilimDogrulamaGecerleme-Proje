@@ -20,7 +20,7 @@ class AnalizSayfasi extends SiteSayfasi {
 
     @Override
     protected String yol() {
-        return "";
+        return "/analiz";
     }
 
     @Override
@@ -90,6 +90,56 @@ class AnalizSayfasi extends SiteSayfasi {
 
     boolean sonucGorunuyor() {
         return !driver.findElements(By.cssSelector("[data-testid=result]")).isEmpty();
+    }
+
+    // --- Bağlantı izleme kartı ---
+
+    AnalizSayfasi izlenecekBaglantiYaz(String adres) {
+        var kutu = driver.findElement(By.cssSelector("[data-testid=trace-input]"));
+        kutu.clear();
+        kutu.sendKeys(adres);
+        return this;
+    }
+
+    AnalizSayfasi izle() {
+        driver.findElement(By.cssSelector("[data-testid=trace-button]")).click();
+        return this;
+    }
+
+    boolean izleDugmesiAktif() {
+        return driver.findElement(By.cssSelector("[data-testid=trace-button]")).isEnabled();
+    }
+
+    String izlemeKutusu() {
+        return driver.findElement(By.cssSelector("[data-testid=trace-input]")).getDomProperty("value");
+    }
+
+    AnalizSayfasi mesajdakiBaglantiyiAl() {
+        bekleyici.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-testid=trace-from-message]")))
+                .click();
+        return this;
+    }
+
+    /** İzleme sonucu görünene kadar bekler; zincirdeki alan adları sırayla döner. */
+    List<String> zincirAlanAdlari() {
+        bekleyici.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-testid=trace-result]")));
+        return metinler("trace-hop-host");
+    }
+
+    List<String> zincirDurumKodlari() {
+        return metinler("trace-hop-status");
+    }
+
+    String sonDurakAlanAdi() {
+        return metin("trace-final-host");
+    }
+
+    boolean alanAdiDegistiUyarisiVar() {
+        return !driver.findElements(By.cssSelector("[data-testid=trace-host-changed]")).isEmpty();
+    }
+
+    String izlemeHatasi() {
+        return metin("trace-error");
     }
 
     private String metin(String testId) {

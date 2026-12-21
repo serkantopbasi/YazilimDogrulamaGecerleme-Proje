@@ -7,6 +7,10 @@ import com.sun.net.httpserver.HttpServer;
 import com.yazilimdogrulama.analiz.AnalysisResult;
 import com.yazilimdogrulama.analiz.RiskAnalyzer;
 import com.yazilimdogrulama.gecmis.HistoryRepository;
+import com.yazilimdogrulama.izleme.LinkTracer;
+import com.yazilimdogrulama.izleme.RateLimiter;
+import com.yazilimdogrulama.izleme.TraceResult;
+import com.yazilimdogrulama.izleme.UrlGuard;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -31,6 +35,12 @@ public class Main {
     }
 
     public static HttpServer createServer(int port, HistoryRepository history) throws IOException {
+        // Canlı ayar: katı SSRF koruması, IP başına dakikada 10 izleme isteği
+        return createServer(port, history, new LinkTracer(UrlGuard.strict()), new RateLimiter(10, 60_000));
+    }
+
+    public static HttpServer createServer(int port, HistoryRepository history, LinkTracer tracer, RateLimiter traceLimit)
+            throws IOException {
         RiskAnalyzer analyzer = RiskAnalyzer.withDefaultRules();
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
@@ -58,6 +68,31 @@ public class Main {
             }
         });
 
+        server.createContext("/trace", ex -> {
+            if ("OPTIONS".equals(ex.getRequestMethod())) {
+                send(ex, 204, null);
+                return;
+            }
+            if (!"POST".equals(ex.getRequestMethod())) {
+                send(ex, 405, Map.of("error", "Sadece POST desteklenir"));
+                return;
+            }
+            if (!traceLimit.allow(clientIp(ex))) {
+                send(ex, 429, Map.of("error", "Çok fazla izleme isteği. Biraz bekleyip tekrar dene."));
+                return;
+            }
+            try {
+                JsonNode body = JSON.readTree(ex.getRequestBody());
+                String url = body.hasNonNull("url") ? body.get("url").asText() : null;
+                TraceResult result = tracer.trace(url);
+                send(ex, 200, result);
+            } catch (UrlGuard.UnsafeUrlException e) {
+                send(ex, 400, Map.of("error", e.getMessage()));
+            } catch (IOException e) {
+                send(ex, 400, Map.of("error", "Gecersiz JSON"));
+            }
+        });
+
         server.createContext("/history", ex -> {
             switch (ex.getRequestMethod()) {
                 case "OPTIONS" -> send(ex, 204, null);
@@ -70,6 +105,19 @@ public class Main {
             }
         });
         return server;
+    }
+
+    /**
+     * İstemci adresi. Render gibi bir vekilin arkasında vekilin eklediği son X-Forwarded-For girdisi kullanılır
+     * (ilk girdi istemci tarafından sahte yazılabilir).
+     */
+    private static String clientIp(HttpExchange ex) {
+        String forwarded = ex.getRequestHeaders().getFirst("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            String[] parts = forwarded.split(",");
+            return parts[parts.length - 1].strip();
+        }
+        return ex.getRemoteAddress().getAddress().getHostAddress();
     }
 
     private static void send(HttpExchange ex, int status, Object body) throws IOException {

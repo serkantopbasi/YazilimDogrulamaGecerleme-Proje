@@ -13,7 +13,8 @@ const svg = (d: ReactNode) => (
 );
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Analiz", id: "analiz", icon: svg(<><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>) },
+  { href: "/", label: "Ana sayfa", id: "anasayfa", icon: svg(<><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></>) },
+  { href: "/analiz", label: "Analiz", id: "analiz", icon: svg(<><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>) },
   { href: "/gecmis", label: "Geçmiş", id: "gecmis", icon: svg(<><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 7v5l3 2" /></>) },
   { href: "/nasil-calisir", label: "Nasıl çalışır", id: "nasil-calisir", icon: svg(<><path d="M4 6h16M4 12h16M4 18h10" /></>) },
   { href: "/proje", label: "Proje", id: "proje", icon: svg(<><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></>) },

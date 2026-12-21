@@ -2,7 +2,12 @@ package com.yazilimdogrulama.e2e;
 
 import com.sun.net.httpserver.HttpServer;
 import com.yazilimdogrulama.Main;
+import com.yazilimdogrulama.gecmis.HistoryRepository;
+import com.yazilimdogrulama.izleme.LinkTracer;
+import com.yazilimdogrulama.izleme.RateLimiter;
+import com.yazilimdogrulama.izleme.UrlGuard;
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -21,10 +26,26 @@ final class TestOrtami {
     static final int BACKEND_PORT = 8080; // frontend bu adrese istek atacak şekilde derlenir
 
     private HttpServer backend;
+    /** Bağlantı izleme senaryoları için yerel sahte hedef: /kisa -> /asil (alan adı değişir: 127.0.0.1 -> localhost). */
+    private HttpServer hedef;
     private Process frontendSureci;
 
     void baslat() throws Exception {
-        backend = Main.createServer(BACKEND_PORT);
+        hedef = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        int hedefPort = hedef.getAddress().getPort();
+        hedef.createContext("/kisa", ex -> {
+            ex.getResponseHeaders().add("Location", "http://localhost:" + hedefPort + "/asil");
+            ex.sendResponseHeaders(302, -1);
+            ex.close();
+        });
+        hedef.createContext("/asil", ex -> {
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+        });
+        hedef.start();
+        // Yerel sahte hedefe izin vermek için yalnızca testte gevşek koruma kullanılır; canlıda UrlGuard.strict() var.
+        backend = Main.createServer(BACKEND_PORT, HistoryRepository.inMemory(),
+                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(1000, 60_000));
         backend.start();
         if (!erisilebilir(FRONTEND_URL)) {
             frontendSureci = new ProcessBuilder("npm", "run", "start")
@@ -34,6 +55,11 @@ final class TestOrtami {
                     .start();
             bekle(FRONTEND_URL, Duration.ofSeconds(90));
         }
+    }
+
+    /** İzleme senaryolarının hedefi: bu adres bir kez yönlendirir (302) ve alan adını değiştirir. */
+    String yonlendirenAdres() {
+        return "http://127.0.0.1:" + hedef.getAddress().getPort() + "/kisa";
     }
 
     /** Backend'i durdurur (sunucuya ulaşılamama senaryosu için). */
@@ -46,6 +72,7 @@ final class TestOrtami {
 
     void durdur() {
         backendiDurdur();
+        if (hedef != null) hedef.stop(0);
         if (frontendSureci != null) {
             frontendSureci.descendants().forEach(ProcessHandle::destroy);
             frontendSureci.destroy();
