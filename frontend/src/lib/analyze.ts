@@ -1,3 +1,5 @@
+import { clientId } from "./client";
+
 export type RiskLevel = "DUSUK" | "ORTA" | "YUKSEK";
 
 export type Signal = {
@@ -21,7 +23,7 @@ export async function analyzeText(text: string): Promise<AnalysisResult> {
   try {
     res = await fetch(`${API_URL}/analyze`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Client-Id": clientId() },
       body: JSON.stringify({ text }),
     });
   } catch {

@@ -33,6 +33,9 @@ public class HistoryRepository {
                             level VARCHAR(10) NOT NULL,
                             created_at TIMESTAMP NOT NULL
                         )""");
+                // Geçmiş tarayıcıya özeldir. Sütun sonradan eklendiği için eski kalıcı veritabanları da güncellenir;
+                // eski (sahipsiz) kayıtlar kimseye gösterilmez.
+                st.execute("ALTER TABLE analyses ADD COLUMN IF NOT EXISTS client_id VARCHAR(36)");
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Veritabani baslatilamadi: " + e.getMessage(), e);
@@ -50,24 +53,26 @@ public class HistoryRepository {
         return flat.length() <= SUMMARY_LENGTH ? flat : flat.substring(0, SUMMARY_LENGTH);
     }
 
-    public void save(String text, int score, String level) {
-        String sql = "INSERT INTO analyses (summary, score, level, created_at) VALUES (?, ?, ?, ?)";
+    public void save(String clientId, String text, int score, String level) {
+        String sql = "INSERT INTO analyses (summary, score, level, created_at, client_id) VALUES (?, ?, ?, ?, ?)";
         try (Connection c = DriverManager.getConnection(url); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, summarize(text));
             ps.setInt(2, score);
             ps.setString(3, level);
             ps.setTimestamp(4, Timestamp.from(java.time.Instant.now()));
+            ps.setString(5, clientId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Kayit eklenemedi: " + e.getMessage(), e);
         }
     }
 
-    /** En yeni kayıt başta olmak üzere en fazla limit kayıt döner. */
-    public List<HistoryEntry> latest(int limit) {
-        String sql = "SELECT id, summary, score, level, created_at FROM analyses ORDER BY id DESC LIMIT ?";
+    /** Verilen istemcinin kayıtları: en yeni başta, en fazla limit tane. */
+    public List<HistoryEntry> latest(String clientId, int limit) {
+        String sql = "SELECT id, summary, score, level, created_at FROM analyses WHERE client_id = ? ORDER BY id DESC LIMIT ?";
         try (Connection c = DriverManager.getConnection(url); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, limit);
+            ps.setString(1, clientId);
+            ps.setInt(2, limit);
             List<HistoryEntry> list = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -81,9 +86,12 @@ public class HistoryRepository {
         }
     }
 
-    public void clear() {
-        try (Connection c = DriverManager.getConnection(url); Statement st = c.createStatement()) {
-            st.executeUpdate("DELETE FROM analyses");
+    /** Yalnızca verilen istemcinin kayıtlarını siler. */
+    public void clear(String clientId) {
+        try (Connection c = DriverManager.getConnection(url);
+                PreparedStatement ps = c.prepareStatement("DELETE FROM analyses WHERE client_id = ?")) {
+            ps.setString(1, clientId);
+            ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Gecmis silinemedi: " + e.getMessage(), e);
         }

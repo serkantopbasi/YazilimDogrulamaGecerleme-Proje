@@ -21,6 +21,9 @@ class HistoryEndpointIT {
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    private static final String BEN = "11111111-1111-1111-1111-111111111111";
+    private static final String BASKASI = "22222222-2222-2222-2222-222222222222";
+
     private HttpServer server;
     private String base;
 
@@ -37,7 +40,12 @@ class HistoryEndpointIT {
     }
 
     private HttpResponse<String> send(String method, String path, String body) throws Exception {
+        return send(BEN, method, path, body);
+    }
+
+    private HttpResponse<String> send(String client, String method, String path, String body) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create(base + path)).header("Content-Type", "application/json");
+        if (client != null) builder.header("X-Client-Id", client);
         builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(body));
         return CLIENT.send(builder.build(), HttpResponse.BodyHandlers.ofString());
@@ -100,5 +108,39 @@ class HistoryEndpointIT {
     @Test
     void desteklenmeyenYontemde405Doner() throws Exception {
         assertEquals(405, send("POST", "/history", "{}").statusCode());
+    }
+
+    @Test
+    void baskasiGecmisimiGoremez() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"gizli mesaj\"}");
+
+        assertEquals(0, JSON.readTree(send(BASKASI, "GET", "/history", null).body()).size());
+    }
+
+    @Test
+    void baskasiGecmisimiSilemez() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"kalmali\"}");
+
+        send(BASKASI, "DELETE", "/history", null);
+        send(null, "DELETE", "/history", null);
+
+        assertEquals(1, gecmis().size());
+    }
+
+    @Test
+    void kimliksizVeyaGecersizKimlikliAnalizKaydedilmez() throws Exception {
+        assertEquals(200, send(null, "POST", "/analyze", "{\"text\":\"hemen\"}").statusCode());
+        assertEquals(200, send("abc", "POST", "/analyze", "{\"text\":\"hemen\"}").statusCode());
+
+        assertEquals("[]", send(null, "GET", "/history", null).body());
+        assertEquals("[]", send("abc", "GET", "/history", null).body());
+    }
+
+    @Test
+    void onIstekKimlikBasliginaIzinVerir() throws Exception {
+        var res = send(null, "OPTIONS", "/history", null);
+
+        assertEquals(204, res.statusCode());
+        assertTrue(res.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("X-Client-Id"));
     }
 }

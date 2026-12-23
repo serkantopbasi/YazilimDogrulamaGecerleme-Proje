@@ -241,6 +241,26 @@ class SiteGezintiE2EIT {
         gecmis.temizle();
     }
 
+    @Test
+    @Order(11)
+    @DisplayName("Bir tarayıcıdaki analiz geçmişi başka bir tarayıcıda görünmez")
+    void gecmisTarayiciyaOzeldir() {
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+        analiz.mesajYaz("hemen").analizEt();
+        analiz.puan();
+
+        WebDriver ilk = driver;
+        tarayiciyiAc(); // ayrı profil: yeni bir ziyaretçi
+        try {
+            assertTrue(new GecmisSayfasi(driver).ac().bosDurumGorunuyor());
+        } finally {
+            driver.quit();
+            driver = ilk;
+        }
+
+        assertEquals(1, new GecmisSayfasi(driver).ac().kayitSayisi());
+    }
+
     /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */
     @Test
     @Order(99)

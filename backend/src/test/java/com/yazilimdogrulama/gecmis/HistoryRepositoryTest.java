@@ -12,18 +12,21 @@ import org.junit.jupiter.params.provider.CsvSource;
 /** H2 (gömülü, bellek içi) veritabanı üzerinde gerçek JDBC sorgularıyla çalışır. */
 class HistoryRepositoryTest {
 
+    private static final String BEN = "11111111-1111-1111-1111-111111111111";
+    private static final String BASKASI = "22222222-2222-2222-2222-222222222222";
+
     private final HistoryRepository repo = HistoryRepository.inMemory();
 
     @Test
     void yeniVeritabaniBostur() {
-        assertTrue(repo.latest(50).isEmpty());
+        assertTrue(repo.latest(BEN, 50).isEmpty());
     }
 
     @Test
     void kaydedilenAnalizGeriOkunur() {
-        repo.save("Ödül kazandınız", 30, "ORTA");
+        repo.save(BEN, "Ödül kazandınız", 30, "ORTA");
 
-        List<HistoryEntry> list = repo.latest(50);
+        List<HistoryEntry> list = repo.latest(BEN, 50);
         assertEquals(1, list.size());
         assertEquals("Ödül kazandınız", list.get(0).summary());
         assertEquals(30, list.get(0).score());
@@ -33,33 +36,33 @@ class HistoryRepositoryTest {
 
     @Test
     void enYeniKayitBastaGelir() {
-        repo.save("birinci", 0, "DUSUK");
-        repo.save("ikinci", 15, "DUSUK");
+        repo.save(BEN, "birinci", 0, "DUSUK");
+        repo.save(BEN, "ikinci", 15, "DUSUK");
 
-        assertEquals(List.of("ikinci", "birinci"), repo.latest(50).stream().map(HistoryEntry::summary).toList());
+        assertEquals(List.of("ikinci", "birinci"), repo.latest(BEN, 50).stream().map(HistoryEntry::summary).toList());
     }
 
     @Test
     void limitKadarKayitDoner() {
-        for (int i = 0; i < 5; i++) repo.save("m" + i, 0, "DUSUK");
+        for (int i = 0; i < 5; i++) repo.save(BEN, "m" + i, 0, "DUSUK");
 
-        assertEquals(3, repo.latest(3).size());
+        assertEquals(3, repo.latest(BEN, 3).size());
     }
 
     @Test
     void temizleTumKayitlariSiler() {
-        repo.save("a", 0, "DUSUK");
-        repo.clear();
+        repo.save(BEN, "a", 0, "DUSUK");
+        repo.clear(BEN);
 
-        assertTrue(repo.latest(50).isEmpty());
+        assertTrue(repo.latest(BEN, 50).isEmpty());
     }
 
     @Test
     void ayniVeritabaniTekrarAcilincaKayitlarKorunur() {
         String url = "jdbc:h2:mem:kalici;DB_CLOSE_DELAY=-1";
-        new HistoryRepository(url).save("kalici", 10, "DUSUK");
+        new HistoryRepository(url).save(BEN, "kalici", 10, "DUSUK");
 
-        assertEquals(1, new HistoryRepository(url).latest(50).size());
+        assertEquals(1, new HistoryRepository(url).latest(BEN, 50).size());
     }
 
     @ParameterizedTest(name = "[{index}] {0} karakter -> {1} karakter")
@@ -76,8 +79,28 @@ class HistoryRepositoryTest {
 
     @Test
     void uzunMetinVeritabaninaYalnizcaOzetOlarakYazilir() {
-        repo.save("x".repeat(300), 0, "DUSUK");
+        repo.save(BEN, "x".repeat(300), 0, "DUSUK");
 
-        assertEquals(80, repo.latest(1).get(0).summary().length());
+        assertEquals(80, repo.latest(BEN, 1).get(0).summary().length());
+    }
+
+    @Test
+    void herIstemciYalnizcaKendiKaydiniGorur() {
+        repo.save(BEN, "benim", 0, "DUSUK");
+        repo.save(BASKASI, "onun", 0, "DUSUK");
+
+        assertEquals(List.of("benim"), repo.latest(BEN, 50).stream().map(HistoryEntry::summary).toList());
+        assertEquals(List.of("onun"), repo.latest(BASKASI, 50).stream().map(HistoryEntry::summary).toList());
+    }
+
+    @Test
+    void temizlemeBaskasininKaydiniSilmez() {
+        repo.save(BEN, "benim", 0, "DUSUK");
+        repo.save(BASKASI, "onun", 0, "DUSUK");
+
+        repo.clear(BEN);
+
+        assertTrue(repo.latest(BEN, 50).isEmpty());
+        assertEquals(1, repo.latest(BASKASI, 50).size());
     }
 }

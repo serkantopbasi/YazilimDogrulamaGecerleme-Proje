@@ -1,4 +1,5 @@
 import { API_URL, type RiskLevel } from "./analyze";
+import { clientId } from "./client";
 
 export type HistoryEntry = {
   id: number;
@@ -12,7 +13,7 @@ export type HistoryEntry = {
 export async function fetchHistory(): Promise<HistoryEntry[]> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/history`, { cache: "no-store" });
+    res = await fetch(`${API_URL}/history`, { cache: "no-store", headers: { "X-Client-Id": clientId() } });
   } catch {
     throw new Error("Sunucuya ulaşılamadı");
   }
@@ -24,7 +25,7 @@ export async function fetchHistory(): Promise<HistoryEntry[]> {
 export async function clearHistory(): Promise<void> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/history`, { method: "DELETE" });
+    res = await fetch(`${API_URL}/history`, { method: "DELETE", headers: { "X-Client-Id": clientId() } });
   } catch {
     throw new Error("Sunucuya ulaşılamadı");
   }

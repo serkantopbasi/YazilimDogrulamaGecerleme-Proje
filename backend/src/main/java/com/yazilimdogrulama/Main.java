@@ -14,7 +14,9 @@ import com.yazilimdogrulama.izleme.UrlGuard;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public class Main {
 
@@ -23,6 +25,16 @@ public class Main {
     private static final String ALLOWED_ORIGIN = System.getenv().getOrDefault("ALLOWED_ORIGIN", "*");
     /** Canlıda Render'ın verdiği commit; deploy sonrası doğrulamada kullanılır. */
     private static final String VERSION = System.getenv().getOrDefault("RENDER_GIT_COMMIT", "dev");
+
+    /** Tarayıcının ürettiği anonim kimlik (UUID). Geçmiş bu kimliğe göre ayrılır. */
+    private static final Pattern CLIENT_ID =
+            Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+
+    /** Geçerli X-Client-Id yoksa null: analiz yapılır ama kaydedilmez, geçmiş boş görünür. */
+    private static String clientId(HttpExchange ex) {
+        String id = ex.getRequestHeaders().getFirst("X-Client-Id");
+        return id != null && CLIENT_ID.matcher(id).matches() ? id.toLowerCase() : null;
+    }
 
     /** Veritabanı adresi: DB_URL ortam değişkeni (ör. jdbc:h2:file:./data/gecmis), yoksa bellek içi. */
     private static HistoryRepository defaultHistory() {
@@ -59,7 +71,8 @@ public class Main {
                 JsonNode body = JSON.readTree(ex.getRequestBody());
                 String text = body.hasNonNull("text") ? body.get("text").asText() : null;
                 AnalysisResult result = analyzer.analyze(text);
-                history.save(text, result.score(), result.level().name());
+                String client = clientId(ex);
+                if (client != null) history.save(client, text, result.score(), result.level().name());
                 send(ex, 200, result);
             } catch (IllegalArgumentException e) {
                 send(ex, 400, Map.of("error", e.getMessage()));
@@ -94,11 +107,12 @@ public class Main {
         });
 
         server.createContext("/history", ex -> {
+            String client = clientId(ex);
             switch (ex.getRequestMethod()) {
                 case "OPTIONS" -> send(ex, 204, null);
-                case "GET" -> send(ex, 200, history.latest(50));
+                case "GET" -> send(ex, 200, client == null ? List.of() : history.latest(client, 50));
                 case "DELETE" -> {
-                    history.clear();
+                    if (client != null) history.clear(client);
                     send(ex, 204, null);
                 }
                 default -> send(ex, 405, Map.of("error", "Sadece GET ve DELETE desteklenir"));
@@ -123,7 +137,7 @@ public class Main {
     private static void send(HttpExchange ex, int status, Object body) throws IOException {
         ex.getResponseHeaders().add("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
         ex.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-        ex.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
+        ex.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type, X-Client-Id");
         if (body == null) {
             ex.sendResponseHeaders(status, -1);
         } else {

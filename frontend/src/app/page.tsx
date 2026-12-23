@@ -20,7 +20,7 @@ const FEATURES = [
   { id: "aciklanabilir", title: "Açıklanabilir sonuç", detail: "Her puan, tek tek listelenen kurallardan gelir. \"Neden riskli?\" sorusunun cevabı ekranda." },
   { id: "tutarli", title: "Tutarlı karar", detail: "Yapay zekâ tahmini yok. Aynı metin her seferinde aynı puanı alır, büyük/küçük harf ve Türkçe karakterler fark etmez." },
   { id: "baglanti", title: "Gizlenen bağlantıları yakalar", detail: "Kısaltılmış, riskli uzantılı ve marka taklidi alan adlarını, https:// yazılmamış olsa bile tanır." },
-  { id: "gizlilik", title: "Mesajın tamamı saklanmaz", detail: "Geçmişte yalnızca mesajın ilk 80 karakteri tutulur. İstediğin an tek tuşla silebilirsin." },
+  { id: "gizlilik", title: "Mesajın tamamı saklanmaz", detail: "Geçmişini yalnızca sen görürsün ve mesajın ilk 80 karakteri tutulur. İstediğin an tek tuşla silebilirsin." },
   { id: "gecmis", title: "Geçmiş ve istatistik", detail: "Yaptığın analizleri, ortalama puanı ve risk dağılımını Geçmiş sayfasında izle." },
   { id: "test", title: "Baştan sona test edilir", detail: "Birim, entegrasyon, tarayıcı (E2E) ve yapay zekâ ajanı testleri her değişiklikte otomatik çalışır." },
 ] as const;

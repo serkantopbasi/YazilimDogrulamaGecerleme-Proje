@@ -42,8 +42,11 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - GET /analyze -> 405.
 - Her başarılı analiz H2 veritabanındaki `analyses` tablosuna kaydedilir (hatalı istekler kaydedilmez).
   Gizlilik için tam metin değil, boşlukları sadeleştirilmiş ilk 80 karakter tutulur.
-- GET /history -> 200, en yeni başta en fazla 50 kayıt: [{id, summary, score, level, createdAt}] (createdAt ISO-8601 UTC).
-- DELETE /history -> 204, tüm geçmişi siler. Diğer yöntemler 405.
+- Geçmiş tarayıcıya özeldir: arayüz rastgele bir UUID üretir ve `X-Client-Id` başlığıyla gönderir. Herkes yalnızca kendi
+  kayıtlarını görür ve siler. Başlık yoksa veya UUID değilse analiz yine yapılır ama kaydedilmez; GET /history boş liste
+  döner, DELETE /history hiçbir şey silmez. Bu bir oturum açma sistemi değildir; kimlik yalnızca o tarayıcıda durur.
+- GET /history -> 200, o istemcinin en yeni başta en fazla 50 kaydı: [{id, summary, score, level, createdAt}] (createdAt ISO-8601 UTC).
+- DELETE /history -> 204, yalnızca o istemcinin geçmişini siler. Diğer yöntemler 405.
 - Veritabanı adresi `DB_URL` ortam değişkeniyle verilir (ör. jdbc:h2:file:./data/gecmis); verilmezse bellek içi H2 kullanılır
   (sunucu yeniden başlayınca geçmiş silinir; Render ücretsiz planda kalıcı disk yoktur).
 

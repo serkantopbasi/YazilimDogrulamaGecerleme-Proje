@@ -57,7 +57,7 @@ export default function HistoryPage() {
           <div>
             <h1 className="text-xl font-bold tracking-tight">Analiz geçmişi</h1>
             <p className="text-xs text-slate-400">
-              Son 50 analiz. Gizlilik için mesajın yalnızca ilk 80 karakteri saklanır.
+              Bu tarayıcıdaki son 50 analizin. Başkaları göremez; mesajın yalnızca ilk 80 karakteri saklanır.
             </p>
           </div>
           <button
