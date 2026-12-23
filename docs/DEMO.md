@@ -8,6 +8,6 @@ Süre: yaklaşık 5 dakika. Canlı adres: `https://guvenlinet-web.onrender.com` 
 4. **Bağlantı izleme (30 sn):** Analiz sayfasının altındaki "Bağlantı nereye gidiyor?" kartına kısaltılmış bir bağlantı yapıştır, düğmeye bas. Zinciri ve gerçek hedefi göster. Vurgu: bağlantı kullanıcının hesabından bağımsız, sunucuda izlenir; iç ağ adresleri engellenir.
 5. **Geçmiş (30 sn):** Geçmiş sayfasında yapılan analizleri göster; herkesin yalnızca kendi tarayıcısındaki geçmişi gördüğünü ve mesajın yalnızca ilk 80 karakterinin saklandığını anlat. Temizle butonunu göster.
 6. **Nasıl çalışır / Proje (30 sn):** Kural tablosunu ve CI/CD akışını göster.
-7. **Test piramidi (1 dk):** 197 unit, 45 integration, 34 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
+7. **Test piramidi (1 dk):** 197 unit, 48 integration, 34 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
 
 Ekran görüntüleri sunumdan hemen önce canlı siteden alınmalı.

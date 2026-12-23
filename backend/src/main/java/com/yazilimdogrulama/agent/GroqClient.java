@@ -17,21 +17,52 @@ public class GroqClient implements LlmClient {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final URI ENDPOINT = URI.create("https://api.groq.com/openai/v1/chat/completions");
 
+    /** 429 (dakikalık token sınırı) için toplam deneme sayısı ve tek seferde en fazla bekleme. */
+    static final int MAX_ATTEMPTS = 4;
+    private static final long MAX_WAIT_MS = 90_000;
+    private static final long DEFAULT_WAIT_MS = 30_000;
+
+    /** Bekleme işlemi; testte gerçek uyku yerine sahtesi verilir. */
+    @FunctionalInterface
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
+    }
+
+    private final URI endpoint;
+    private final Sleeper sleeper;
     private final String apiKey;
     private final String model;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
 
     public GroqClient(String apiKey, String model) {
+        this(apiKey, model, ENDPOINT, Thread::sleep);
+    }
+
+    GroqClient(String apiKey, String model, URI endpoint, Sleeper sleeper) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalArgumentException("GROQ_API_KEY tanimli degil");
         }
         this.apiKey = apiKey;
         this.model = model;
+        this.endpoint = endpoint;
+        this.sleeper = sleeper;
     }
 
     public static GroqClient fromEnv() {
         return new GroqClient(System.getenv("GROQ_API_KEY"),
                 System.getenv().getOrDefault("GROQ_MODEL", "openai/gpt-oss-120b"));
+    }
+
+    /** Sunucunun retry-after (saniye) değeri; yoksa veya okunamazsa 30 sn, en fazla 90 sn. */
+    static long waitMillis(String retryAfter) {
+        if (retryAfter == null) return DEFAULT_WAIT_MS;
+        try {
+            double seconds = Double.parseDouble(retryAfter.strip());
+            if (!(seconds >= 0)) return DEFAULT_WAIT_MS;
+            return Math.min(MAX_WAIT_MS, (long) Math.ceil(seconds) * 1000 + 1000);
+        } catch (NumberFormatException e) {
+            return DEFAULT_WAIT_MS;
+        }
     }
 
     @Override
@@ -43,13 +74,19 @@ public class GroqClient implements LlmClient {
         messages.addObject().put("role", "system").put("content", systemPrompt);
         messages.addObject().put("role", "user").put("content", userPrompt);
 
-        HttpRequest req = HttpRequest.newBuilder(ENDPOINT)
+        HttpRequest req = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(90))
                 .header("Authorization", "Bearer " + apiKey)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
                 .build();
         HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
+        for (int attempt = 1; res.statusCode() == 429 && attempt < MAX_ATTEMPTS; attempt++) {
+            long wait = waitMillis(res.headers().firstValue("retry-after").orElse(null));
+            System.out.println("LLM sinirina takildi (429), " + wait / 1000 + " sn sonra tekrar denenecek.");
+            sleeper.sleep(wait);
+            res = http.send(req, HttpResponse.BodyHandlers.ofString());
+        }
         if (res.statusCode() != 200) {
             // Yanıt gövdesi anahtar içermez, ama yine de kısaltılmış yazılır.
             String snippet = res.body().substring(0, Math.min(200, res.body().length()));

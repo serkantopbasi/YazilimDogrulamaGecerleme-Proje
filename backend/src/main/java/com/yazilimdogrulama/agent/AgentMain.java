@@ -41,7 +41,7 @@ public class AgentMain {
             String missing;
             try {
                 String sources = TestSourceReader.read(
-                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")), 12000);
+                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")), 7000); // Groq 8000 TPM: gereksinimlerle birlikte sigmali
                 missing = agent.suggestMissingTests(requirements, sources);
             } catch (Exception e) {
                 missing = "Oneri uretilemedi: " + e.getMessage();
