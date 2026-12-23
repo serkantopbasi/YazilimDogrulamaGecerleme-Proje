@@ -11,4 +11,9 @@ public interface Rule {
 
     /** @param text Türkçe küçük harfe çevrilmiş metin */
     boolean matches(String text);
+
+    /** Eşleşmeye yol açan metin parçaları (işaretleme için). Yalnızca matches true ise anlamlıdır. */
+    default java.util.List<String> matchedTerms(String text) {
+        return java.util.List.of();
+    }
 }

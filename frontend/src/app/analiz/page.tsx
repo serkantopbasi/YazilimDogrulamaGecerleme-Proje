@@ -25,6 +25,8 @@ const ENGINE_DOT: Record<Engine, string> = {
 export default function Home() {
   const [text, setText] = useState("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [analyzed, setAnalyzed] = useState("");
+  const [following, setFollowing] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("checking");
@@ -42,7 +44,9 @@ export default function Home() {
     setResult(null);
     setLoading(true);
     try {
-      setResult(await analyzeText(text));
+      const next = await analyzeText(text);
+      setAnalyzed(text);
+      setResult(next);
       setEngine("online");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Bir hata oluştu";
@@ -50,6 +54,18 @@ export default function Home() {
       if (message === "Sunucuya ulaşılamadı") setEngine("offline");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function followLinks() {
+    setError("");
+    setFollowing(true);
+    try {
+      setResult(await analyzeText(analyzed, true));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Bir hata oluştu");
+    } finally {
+      setFollowing(false);
     }
   }
 
@@ -140,7 +156,7 @@ export default function Home() {
             <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Risk değerlendirmesi</h2>
             <div className="mt-4">
               {result ? (
-                <RiskResult result={result} />
+                <RiskResult result={result} text={analyzed} onFollowLinks={followLinks} following={following} />
               ) : (
                 <div data-testid="placeholder" className="space-y-4 py-6 text-center">
                   <div className="mx-auto w-full max-w-xs opacity-60">

@@ -92,6 +92,30 @@ class AnalizSayfasi extends SiteSayfasi {
         return !driver.findElements(By.cssSelector("[data-testid=result]")).isEmpty();
     }
 
+    // --- Sonuç: işaretli mesaj, bağlantılar, rapor ---
+
+    List<String> isaretliIfadeler() {
+        bekleyici.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-testid=highlighted-message]")));
+        return metinler("highlight");
+    }
+
+    AnalizSayfasi hedefleriKontrolEt() {
+        bekleyici.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-testid=follow-links]"))).click();
+        return this;
+    }
+
+    String baglantiHedefi() {
+        return metin("link-destination");
+    }
+
+    /** window.print'i sayaca çevirir, düğmeye basar ve çağrı sayısını döner. */
+    long yazdirDugmesineBas() {
+        var js = (org.openqa.selenium.JavascriptExecutor) driver;
+        js.executeScript("window.__yazdirma = 0; window.print = () => window.__yazdirma++;");
+        bekleyici.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-testid=print-report]"))).click();
+        return (Long) js.executeScript("return window.__yazdirma;");
+    }
+
     // --- Bağlantı izleme kartı ---
 
     AnalizSayfasi izlenecekBaglantiYaz(String adres) {

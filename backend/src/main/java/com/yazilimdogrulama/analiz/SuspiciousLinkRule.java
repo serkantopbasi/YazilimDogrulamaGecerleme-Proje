@@ -16,12 +16,18 @@ public record SuspiciousLinkRule(String id, int points, String reason) implement
 
     @Override
     public boolean matches(String text) {
-        for (String url : LinkFinder.links(text)) {
-            if (IP_HOST.matcher(url).find()) return true;
-            if (LinkFinder.isShortener(url, SHORTENERS)) return true;
-            String host = LinkFinder.host(url);
-            if (RISKY_TLDS.stream().anyMatch(host::endsWith)) return true;
-        }
-        return false;
+        return !matchedTerms(text).isEmpty();
+    }
+
+    @Override
+    public List<String> matchedTerms(String text) {
+        return LinkFinder.links(text).stream().filter(SuspiciousLinkRule::suspicious).toList();
+    }
+
+    private static boolean suspicious(String url) {
+        if (IP_HOST.matcher(url).find()) return true;
+        if (LinkFinder.isShortener(url, SHORTENERS)) return true;
+        String host = LinkFinder.host(url);
+        return RISKY_TLDS.stream().anyMatch(host::endsWith);
     }
 }

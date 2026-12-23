@@ -21,4 +21,13 @@ public record ShortLinkUrgencyRule(String id, int points, String reason) impleme
         return LinkFinder.links(text).stream()
                 .anyMatch(url -> LinkFinder.isShortener(url, SuspiciousLinkRule.SHORTENERS));
     }
+
+    @Override
+    public List<String> matchedTerms(String text) {
+        var terms = new java.util.ArrayList<>(URGENCY.stream().filter(text::contains).toList());
+        LinkFinder.links(text).stream()
+                .filter(url -> LinkFinder.isShortener(url, SuspiciousLinkRule.SHORTENERS))
+                .forEach(terms::add);
+        return terms;
+    }
 }

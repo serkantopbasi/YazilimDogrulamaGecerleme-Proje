@@ -9,4 +9,9 @@ public record KeywordRule(String id, int points, String reason, List<String> key
     public boolean matches(String text) {
         return keywords.stream().anyMatch(text::contains);
     }
+
+    @Override
+    public List<String> matchedTerms(String text) {
+        return keywords.stream().filter(text::contains).toList();
+    }
 }

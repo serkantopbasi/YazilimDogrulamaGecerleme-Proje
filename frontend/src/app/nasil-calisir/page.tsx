@@ -70,6 +70,13 @@ export default function HowItWorksPage() {
           <p className="mt-4 text-xs text-slate-500">
             Tek bir kural en fazla 35 puan verir; bu yüzden tek işaret tek başına &quot;Yüksek risk&quot; üretmez.
           </p>
+          <div data-testid="link-rule" className="mt-4 rounded-2xl glass p-4">
+            <p className="font-medium text-slate-200">R12 · Bağlantı şüpheli bir hedefe yönlendiriyor (+30)</p>
+            <p className="mt-2 text-sm text-slate-400">
+              İsteğe bağlıdır: &quot;Bağlantıların hedefini de kontrol et&quot; düğmesine basarsan bağlantılar sunucuda izlenir.
+              Alan adı değişiyor ve yeni hedef riskli uzantılı ya da marka taklidiyse puan eklenir.
+            </p>
+          </div>
         </section>
       </main>
     </div>

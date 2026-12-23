@@ -1,11 +1,21 @@
 import type { AnalysisResult } from "@/lib/analyze";
 import { RISK_INFO } from "@/lib/risk";
+import { HighlightedMessage } from "./HighlightedMessage";
 import { RiskGauge } from "./RiskGauge";
 
-export function RiskResult({ result }: { result: AnalysisResult }) {
+type Props = {
+  result: AnalysisResult;
+  /** Analiz edilen metin (kutudaki sonradan değişse de rapor bunu gösterir). */
+  text: string;
+  onFollowLinks: () => void;
+  following: boolean;
+};
+
+export function RiskResult({ result, text, onFollowLinks, following }: Props) {
   const info = RISK_INFO[result.level];
   return (
-    <section data-testid="result" className="space-y-6">
+    <section data-testid="result" data-print-report className="space-y-6">
+      <p className="hidden text-lg font-bold print:block">GüvenliNet analiz raporu · {new Date().toLocaleString("tr-TR")}</p>
       <div className="relative mx-auto w-full max-w-xs">
         <RiskGauge score={result.score} color={info.color} />
         <div className="absolute inset-x-0 bottom-0 text-center">
@@ -24,6 +34,49 @@ export function RiskResult({ result }: { result: AnalysisResult }) {
         </span>
         <p className="mt-2 text-sm text-slate-400">{info.hint}</p>
       </div>
+
+      <div>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">İncelenen mesaj</h2>
+        <div className="mt-2 rounded-xl glass p-4">
+          <HighlightedMessage text={text} highlights={result.highlights} />
+        </div>
+      </div>
+
+      {result.links.length > 0 && (
+        <div data-testid="links">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Mesajdaki bağlantılar</h2>
+          <ul className="mt-2 space-y-2">
+            {result.links.map((link) => {
+              const d = result.destinations?.find((x) => x.link === link);
+              return (
+                <li key={link} data-testid="link-item" className="rounded-xl glass p-3 text-sm">
+                  <span className="block break-all font-mono text-slate-200">{link}</span>
+                  {d && (
+                    <span data-testid="link-destination" className="mt-1 block break-all text-xs text-slate-400">
+                      {d.outcome === "GUVENSIZ"
+                        ? "Güvenlik nedeniyle izlenmedi."
+                        : d.outcome === "ULASILAMADI" || d.outcome === "ZAMAN_ASIMI"
+                          ? "Hedefe ulaşılamadı."
+                          : `Son durak: ${d.finalHost}${d.hostChanged ? " (alan adı değişiyor)" : ""}`}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {!result.destinations && (
+            <button
+              type="button"
+              data-testid="follow-links"
+              onClick={onFollowLinks}
+              disabled={following}
+              className="mt-2 rounded-xl border border-blue-500/50 px-4 py-2 text-sm text-blue-200 transition hover:bg-blue-500/10 disabled:opacity-60 print:hidden"
+            >
+              {following ? "Hedefler kontrol ediliyor..." : "Bağlantıların hedefini de kontrol et"}
+            </button>
+          )}
+        </div>
+      )}
 
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Tespit edilen sinyaller</h2>
@@ -69,6 +122,15 @@ export function RiskResult({ result }: { result: AnalysisResult }) {
           ))}
         </ul>
       </div>
+
+      <button
+        type="button"
+        data-testid="print-report"
+        onClick={() => window.print()}
+        className="w-full rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-blue-500 print:hidden"
+      >
+        Raporu yazdır / PDF olarak kaydet
+      </button>
     </section>
   );
 }

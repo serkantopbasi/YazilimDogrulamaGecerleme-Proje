@@ -35,7 +35,12 @@ public record BrandImpersonationRule(String id, int points, String reason) imple
 
     @Override
     public boolean matches(String text) {
-        return LinkFinder.links(text).stream().anyMatch(link -> impersonates(LinkFinder.host(link)));
+        return !matchedTerms(text).isEmpty();
+    }
+
+    @Override
+    public List<String> matchedTerms(String text) {
+        return LinkFinder.links(text).stream().filter(link -> impersonates(LinkFinder.host(link))).toList();
     }
 
     private static boolean impersonates(String host) {

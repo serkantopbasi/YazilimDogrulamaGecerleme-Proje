@@ -32,6 +32,15 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
 - Toplam puan en fazla 100 olur.
 
+## İşaretleme ve bağlantı hedefi
+- POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: özgün metinde eşleşen ifadelerin aralıkları, çakışanlar
+  birleşik) ve `links` (metindeki bağlantılar, sondaki noktalama atılmış) bulunur.
+- İstek gövdesinde `followLinks: true` verilirse en fazla 3 bağlantı izlenir ve yanıta `destinations` eklenir. Bir bağlantı başka
+  alan adına yönlendiriyor VE son adres R4 veya R10 ile eşleşiyorsa R12 (+30, "Bağlantı şüpheli bir hedefe yönlendiriyor")
+  bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına tabidir (429) ve geçmişe kaydedilmez.
+- followLinks verilmezse hiçbir bağlantı açılmaz; sonuç deterministiktir.
+- Arayüzde sonuç, işaretli mesajla birlikte yazdırılabilir / PDF olarak kaydedilebilir.
+
 ## Seviyeler
 - 0-29 DUSUK, 30-59 ORTA, 60-100 YUKSEK.
 

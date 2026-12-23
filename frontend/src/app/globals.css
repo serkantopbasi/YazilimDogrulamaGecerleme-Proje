@@ -89,3 +89,19 @@ main > *:nth-child(5) { animation-delay: 0.32s; }
 @media (prefers-reduced-motion: reduce) {
   main > * { animation: none; }
 }
+
+/* Yazdırma / PDF: yalnızca analiz raporu, beyaz zemin üzerinde siyah yazı. */
+@media print {
+  /* Raporu içermeyen her şey tamamen kaldırılır (görünmez bırakmak boş sayfa üretir). */
+  body *:not(:has([data-print-report])):not([data-print-report]):not([data-print-report] *) { display: none !important; }
+  html, body, body *:has([data-print-report]) {
+    display: block !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    background: #fff !important; border: 0 !important;
+  }
+  body::before, body::after, body *::before, body *::after { display: none !important; }
+  body * { animation: none !important; transform: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+  [data-print-report], [data-print-report] * { color: #000 !important; }
+  [data-print-report] { padding: 1rem; zoom: 0.75; }
+  [data-print-report] .glass { background: #fff !important; border: 1px solid #ddd !important; }
+  [data-print-report] mark { background: #fde68a !important; print-color-adjust: exact; }
+}

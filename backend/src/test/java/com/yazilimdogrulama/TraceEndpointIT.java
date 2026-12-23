@@ -127,4 +127,52 @@ class TraceEndpointIT {
             canli.stop(0);
         }
     }
+
+    private JsonNode analiz(String metin, boolean izle) throws Exception {
+        var req = HttpRequest.newBuilder(URI.create("http://localhost:" + api.getAddress().getPort() + "/analyze"))
+                .POST(HttpRequest.BodyPublishers.ofString("{\"text\":\"" + metin + "\",\"followLinks\":" + izle + "}"))
+                .build();
+        return JSON.readTree(CLIENT.send(req, HttpResponse.BodyHandlers.ofString()).body());
+    }
+
+    private void supheliHedefeYonlendir() {
+        // localhost -> 127.0.0.1: alan adı değişir ve IP adresli hedef R4 ile şüphelidir
+        hedef.createContext("/tuzak", ex -> {
+            ex.getResponseHeaders().add("Location", hedefUrl + "/asil");
+            ex.sendResponseHeaders(302, -1);
+            ex.close();
+        });
+    }
+
+    @Test
+    void supheliHedefeGidenBaglantiR12Ekler() throws Exception {
+        supheliHedefeYonlendir();
+        String metin = "bak http://localhost:" + hedef.getAddress().getPort() + "/tuzak";
+
+        JsonNode once = analiz(metin, false);
+        JsonNode sonra = analiz(metin, true);
+
+        assertEquals(0, once.get("score").asInt());
+        assertTrue(!once.has("destinations"));
+        assertEquals(30, sonra.get("score").asInt());
+        assertEquals("R12", sonra.get("signals").get(0).get("id").asText());
+        assertEquals("127.0.0.1", sonra.get("destinations").get(0).get("finalHost").asText());
+    }
+
+    @Test
+    void supheliOlmayanHedefPuaniDegistirmez() throws Exception {
+        // 127.0.0.1 -> aynı alan adı: yönlendirme var ama alan adı değişmiyor
+        JsonNode j = analiz("bak " + hedefUrl + "/kisa", true);
+
+        assertEquals(25, j.get("score").asInt()); // yalnızca R4 (IP adresli bağlantı)
+        assertEquals(1, j.get("destinations").size());
+    }
+
+    @Test
+    void baglantiIzlemeliAnalizSinirlidir() throws Exception {
+        for (int i = 0; i < 3; i++) analiz("merhaba", true);
+
+        assertTrue(analiz("merhaba", true).has("error"));
+        assertTrue(analiz("merhaba", false).has("score"), "Normal analiz sınırdan etkilenmez");
+    }
 }

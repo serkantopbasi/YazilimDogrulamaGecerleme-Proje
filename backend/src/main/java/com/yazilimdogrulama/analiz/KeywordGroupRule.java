@@ -12,4 +12,9 @@ public record KeywordGroupRule(String id, int points, String reason, List<List<S
     public boolean matches(String text) {
         return groups.stream().allMatch(group -> group.stream().anyMatch(text::contains));
     }
+
+    @Override
+    public List<String> matchedTerms(String text) {
+        return groups.stream().flatMap(List::stream).filter(text::contains).toList();
+    }
 }

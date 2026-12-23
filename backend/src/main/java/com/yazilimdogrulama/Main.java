@@ -71,6 +71,15 @@ public class Main {
                 JsonNode body = JSON.readTree(ex.getRequestBody());
                 String text = body.hasNonNull("text") ? body.get("text").asText() : null;
                 AnalysisResult result = analyzer.analyze(text);
+                if (body.path("followLinks").asBoolean(false)) {
+                    // İsteğe bağlı: bağlantılar izlenir. İzleme sınırına tabidir, geçmişe ikinci kayıt yazılmaz.
+                    if (!traceLimit.allow(clientIp(ex))) {
+                        send(ex, 429, Map.of("error", "Çok fazla izleme isteği. Biraz bekleyip tekrar dene."));
+                        return;
+                    }
+                    send(ex, 200, LinkedAnalysis.of(result, tracer));
+                    return;
+                }
                 String client = clientId(ex);
                 if (client != null) history.save(client, text, result.score(), result.level().name());
                 send(ex, 200, result);

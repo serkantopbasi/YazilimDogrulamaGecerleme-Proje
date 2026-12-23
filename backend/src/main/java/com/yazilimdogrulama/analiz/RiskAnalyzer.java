@@ -54,14 +54,74 @@ public class RiskAnalyzer {
         int total = 0;
         List<String> reasons = new ArrayList<>();
         List<Signal> signals = new ArrayList<>();
+        List<Match> matches = new ArrayList<>();
         for (Rule rule : rules) {
             if (rule.matches(normalized)) {
                 total += rule.points();
                 reasons.add(rule.reason());
                 signals.add(new Signal(rule.id(), rule.reason(), rule.points()));
+                for (String term : rule.matchedTerms(normalized)) addMatches(matches, normalized, term, rule.id());
             }
         }
         int score = Math.min(total, 100);
-        return new AnalysisResult(score, RiskLevel.fromScore(score), reasons, signals);
+        // Küçük harfe çevirme uzunluğu değiştirirse konumlar kayar; o nadir durumda işaretleme yapılmaz.
+        boolean aligned = normalized.length() == text.length();
+        List<Highlight> highlights = aligned ? merge(matches) : List.of();
+        List<String> links = LinkFinder.links(normalized).stream()
+                .map(RiskAnalyzer::trimPunctuation)
+                .map(link -> aligned ? original(text, normalized, link) : link)
+                .distinct()
+                .toList();
+        return new AnalysisResult(score, RiskLevel.fromScore(score), reasons, signals, highlights, links);
+    }
+
+    /** Bağlantının hedefi tek başına şüpheli mi (R4 veya R10)? Bağlantı izleme sonucunda kullanılır. */
+    public static boolean isRiskyAddress(String url) {
+        String normalized = url.toLowerCase(Locale.ROOT);
+        return new SuspiciousLinkRule().matches(normalized) || new BrandImpersonationRule().matches(normalized);
+    }
+
+    private record Match(int start, int end, String ruleId) {}
+
+    private static void addMatches(List<Match> matches, String text, String term, String ruleId) {
+        String t = trimPunctuation(term);
+        for (int i = text.indexOf(t); i >= 0 && !t.isEmpty(); i = text.indexOf(t, i + t.length())) {
+            matches.add(new Match(i, i + t.length(), ruleId));
+        }
+    }
+
+    /** Çakışan aralıkları birleştirir; kural kimlikleri toplanır. */
+    private static List<Highlight> merge(List<Match> matches) {
+        List<Match> sorted = matches.stream().sorted(java.util.Comparator.comparingInt(Match::start)).toList();
+        List<Highlight> result = new ArrayList<>();
+        int start = -1;
+        int end = -1;
+        var ids = new java.util.LinkedHashSet<String>();
+        for (Match m : sorted) {
+            if (start >= 0 && m.start() >= end) {
+                result.add(new Highlight(start, end, List.copyOf(ids)));
+                ids.clear();
+                start = -1;
+            }
+            if (start < 0) {
+                start = m.start();
+                end = m.end();
+            } else {
+                end = Math.max(end, m.end());
+            }
+            ids.add(m.ruleId());
+        }
+        if (start >= 0) result.add(new Highlight(start, end, List.copyOf(ids)));
+        return result;
+    }
+
+    private static String trimPunctuation(String link) {
+        return link.replaceFirst("(?<![.,;:!?)\\]\"'])[.,;:!?)\\]\"']+$", "");
+    }
+
+    /** Küçük harfli bağlantının özgün metindeki yazımı (kısa bağlantı yolları büyük/küçük harfe duyarlıdır). */
+    private static String original(String text, String normalized, String link) {
+        int i = normalized.indexOf(link);
+        return i < 0 ? link : text.substring(i, i + link.length());
     }
 }

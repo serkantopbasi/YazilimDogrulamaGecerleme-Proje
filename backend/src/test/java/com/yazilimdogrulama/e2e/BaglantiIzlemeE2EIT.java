@@ -91,4 +91,31 @@ class BaglantiIzlemeE2EIT {
 
         assertTrue(sayfa.izlemeHatasi().contains("http"));
     }
+
+    @Test
+    @DisplayName("Sonuçta riskli ifadeler mesajın üzerinde işaretlenir")
+    void riskliIfadelerIsaretlenir() {
+        sayfa.mesajYaz("Ödül kazandınız, hemen gelin").analizEt();
+
+        assertEquals(List.of("Ödül", "kazandınız", "hemen"), sayfa.isaretliIfadeler());
+    }
+
+    @Test
+    @DisplayName("Mesajdaki bağlantının hedefi isteğe bağlı olarak kontrol edilir")
+    void baglantiHedefiKontrolEdilir() {
+        sayfa.mesajYaz("Bakın: " + ORTAM.yonlendirenAdres()).analizEt();
+
+        sayfa.hedefleriKontrolEt();
+
+        assertTrue(sayfa.baglantiHedefi().contains("localhost"));
+        assertTrue(sayfa.baglantiHedefi().contains("alan adı değişiyor"));
+    }
+
+    @Test
+    @DisplayName("Rapor yazdırma düğmesi tarayıcının yazdırma penceresini açar")
+    void raporYazdirilir() {
+        sayfa.mesajYaz("hemen").analizEt();
+
+        assertEquals(1, sayfa.yazdirDugmesineBas());
+    }
 }
