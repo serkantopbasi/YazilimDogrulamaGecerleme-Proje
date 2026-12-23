@@ -62,6 +62,7 @@ class LinkTracerIT {
         assertEquals(1, r.hops().size());
         assertEquals(200, r.hops().get(0).status());
         assertEquals("TAMAM", r.outcome());
+        assertEquals("Bağlantı yönlendirme olmadan açılıyor.", r.message());
         assertEquals(base + "/duz", r.finalUrl());
         assertFalse(r.hostChanged());
     }
@@ -79,6 +80,7 @@ class LinkTracerIT {
         assertEquals(302, r.hops().get(1).status());
         assertEquals(200, r.hops().get(2).status());
         assertEquals(base + "/c", r.finalUrl());
+        assertEquals("Bağlantı 2 yönlendirmeden sonra son adrese ulaştı.", r.message());
         assertEquals("TAMAM", r.outcome());
     }
 

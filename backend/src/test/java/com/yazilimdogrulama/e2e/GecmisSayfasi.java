@@ -30,7 +30,9 @@ class GecmisSayfasi extends SiteSayfasi {
 
     /** Yükleme bitene kadar bekler: ya liste ya boş durum ya da hata görünür. */
     GecmisSayfasi yuklenmeyiBekle() {
-        bekleyici.until(d -> d.findElements(By.cssSelector("[data-testid=history-loading]")).isEmpty());
+        // Sonuç görünür olmalı: giriş animasyonu sırasında (opacity 0) Selenium yazıyı boş okur.
+        bekleyici.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(
+                "[data-testid=history-row], [data-testid=history-empty], [data-testid=error]")));
         return this;
     }
 

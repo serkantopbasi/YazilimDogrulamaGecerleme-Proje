@@ -48,7 +48,7 @@ public final class LinkTracer {
         List<Hop> hops = new ArrayList<>();
         Set<String> visited = new HashSet<>();
         String outcome = "TAMAM";
-        String message = "Bağlantı yönlendirmeden son adrese ulaştı.";
+        String message = null; // zincir sorunsuz biterse adım sayısına göre yazılır
 
         while (true) {
             if (!visited.add(current.toString())) {
@@ -107,6 +107,12 @@ public final class LinkTracer {
         }
 
         Hop last = hops.get(hops.size() - 1);
+        if (message == null) {
+            int redirects = hops.size() - 1;
+            message = redirects == 0
+                    ? "Bağlantı yönlendirme olmadan açılıyor."
+                    : "Bağlantı " + redirects + " yönlendirmeden sonra son adrese ulaştı.";
+        }
         return new TraceResult(List.copyOf(hops), last.url(), last.host(),
                 !sameSite(firstHost, last.host()), outcome, message, System.currentTimeMillis() - start);
     }
