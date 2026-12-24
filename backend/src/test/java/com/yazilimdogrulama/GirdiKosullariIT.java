@@ -103,6 +103,23 @@ class GirdiKosullariIT {
     }
 
     @Test
+    @DisplayName("Regresyon: vekil adresi her istekte değişse de sınır CF-Connecting-IP'ye göre işler")
+    void sinirGercekIstemciyeGoreIsler() throws Exception {
+        String url = start(HistoryRepository.inMemory(), 1) + "/analyze";
+
+        assertEquals(200, postFrom(url, "203.0.113.7", "10.0.0.1"));
+        assertEquals(429, postFrom(url, "203.0.113.7", "10.0.0.2"));
+        assertEquals(200, postFrom(url, "203.0.113.8", "10.0.0.2"));
+    }
+
+    private int postFrom(String url, String client, String proxy) throws Exception {
+        return CLIENT.send(HttpRequest.newBuilder(URI.create(url)).header("CF-Connecting-IP", client)
+                .header("X-Forwarded-For", client + ", " + proxy)
+                .POST(HttpRequest.BodyPublishers.ofString("{\"text\":\"a\"}")).build(),
+                HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
+    @Test
     @DisplayName("Veritabanı hata verirse istek yanıtsız kalmaz, 500 döner")
     void beklenmeyenHata500() throws Exception {
         HistoryRepository broken = new HistoryRepository("jdbc:h2:mem:bozuk;DB_CLOSE_DELAY=-1") {

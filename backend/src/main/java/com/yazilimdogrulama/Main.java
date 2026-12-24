@@ -222,10 +222,13 @@ public class Main {
     }
 
     /**
-     * İstemci adresi. Render gibi bir vekilin arkasında vekilin eklediği son X-Forwarded-For girdisi kullanılır
-     * (ilk girdi istemci tarafından sahte yazılabilir).
+     * İstemci adresi (istek sınırı anahtarı). Render'ın önündeki Cloudflare gerçek adresi CF-Connecting-IP başlığında
+     * verir ve istemcinin yazdığı değerin üzerine yazar. X-Forwarded-For'un son girdisi Render'da her istekte değişen
+     * bir vekil olduğu için sınır işlemiyordu; o yalnızca başlık yoksa (yerel, başka vekil) kullanılır.
      */
     private static String clientIp(HttpExchange ex) {
+        String cloudflare = ex.getRequestHeaders().getFirst("CF-Connecting-IP");
+        if (cloudflare != null && !cloudflare.isBlank()) return cloudflare.strip();
         String forwarded = ex.getRequestHeaders().getFirst("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {
             String[] parts = forwarded.split(",");
