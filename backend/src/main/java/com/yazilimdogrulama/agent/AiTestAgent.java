@@ -28,11 +28,34 @@ public class AiTestAgent {
 
     public List<Scenario> generateScenarios(String requirements, int count) throws IOException, InterruptedException {
         String user = "Gereksinimler:\n" + requirements + "\n\nTam olarak " + count + " senaryo uret.";
-        List<Scenario> scenarios = ScenarioParser.parse(llm.complete(SYSTEM_PROMPT, user));
+        try {
+            return requestScenarios(user);
+        } catch (UnusableAnswerException e) {
+            // Model ara sira yarim veya bozuk JSON donduruyor; pipeline'i kirmadan bir kez daha istenir.
+            System.out.println("LLM yaniti kullanilamadi, bir kez daha denenecek: " + e.getMessage());
+            return requestScenarios(user);
+        }
+    }
+
+    /** Ag hatalari oldugu gibi firlatilir; yalnizca okunamayan veya bos yanit UnusableAnswerException olur. */
+    private List<Scenario> requestScenarios(String user) throws IOException, InterruptedException {
+        String answer = llm.complete(SYSTEM_PROMPT, user);
+        List<Scenario> scenarios;
+        try {
+            scenarios = ScenarioParser.parse(answer);
+        } catch (IOException e) {
+            throw new UnusableAnswerException(e.getMessage());
+        }
         if (scenarios.isEmpty()) {
-            throw new IOException("LLM gecerli senaryo uretmedi");
+            throw new UnusableAnswerException("LLM gecerli senaryo uretmedi");
         }
         return scenarios;
+    }
+
+    private static final class UnusableAnswerException extends IOException {
+        UnusableAnswerException(String message) {
+            super(message);
+        }
     }
 
     public List<ScenarioResult> execute(List<Scenario> scenarios) throws IOException, InterruptedException {

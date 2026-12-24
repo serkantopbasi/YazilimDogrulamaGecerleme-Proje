@@ -28,6 +28,38 @@ class AiTestAgentTest {
         assertThrows(IOException.class, () -> agent.generateScenarios("g", 5));
     }
 
+    private static final String GECERLI =
+            "{\"scenarios\":[{\"name\":\"s\",\"input\":\"hemen\",\"expectedLevel\":\"DUSUK\"}]}";
+
+    /** Sirayla verilen yanitlari donduren sahte LLM; calls[0] cagri sayisini tutar. */
+    private static LlmClient sequence(int[] calls, String... answers) {
+        return (system, user) -> answers[Math.min(calls[0]++, answers.length - 1)];
+    }
+
+    @Test
+    void yarimJsonGelirseBirKezDahaIstenir() throws Exception {
+        int[] calls = {0};
+        AiTestAgent agent = new AiTestAgent(sequence(calls, "{\"scenarios\":[{\"name\":\"s\"}", GECERLI), null);
+        assertEquals(1, agent.generateScenarios("g", 1).size());
+        assertEquals(2, calls[0]);
+    }
+
+    @Test
+    void ikiKezBozukYanitGelirseHataFirlatir() {
+        int[] calls = {0};
+        AiTestAgent agent = new AiTestAgent(sequence(calls, "bozuk"), null);
+        assertThrows(IOException.class, () -> agent.generateScenarios("g", 1));
+        assertEquals(2, calls[0]);
+    }
+
+    @Test
+    void agHatasindaYenidenDenenmez() {
+        int[] calls = {0};
+        LlmClient offline = (s, u) -> { calls[0]++; throw new IOException("ag yok"); };
+        assertThrows(IOException.class, () -> new AiTestAgent(offline, null).generateScenarios("g", 1));
+        assertEquals(1, calls[0]);
+    }
+
     @Test
     void hepsiGectiyseLlmAnalizineGerekYok() throws Exception {
         LlmClient failing = (s, u) -> { throw new IOException("cagrilmamali"); };

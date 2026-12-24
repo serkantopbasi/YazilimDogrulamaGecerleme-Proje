@@ -10,6 +10,6 @@ Süre: yaklaşık 5 dakika. Canlı adres: `https://guvenlinet-web.onrender.com` 
 5. **Geçmiş (30 sn):** Geçmiş sayfasında yapılan analizleri göster; herkesin yalnızca kendi tarayıcısındaki geçmişi gördüğünü ve mesajın yalnızca ilk 80 karakterinin saklandığını anlat. Arama, seviye süzgeci, tek kayıt silme, CSV indirme ve temizle butonunu göster.
 5b. **Rehber ve Test et (30 sn):** Rehber sayfasındaki "Başıma gelirse" adımlarını göster; Test et'te bir iki soru cevapla. 7. soru kural tabanlı analizin yanlış alarm verebildiğini gösterir.
 6. **Nasıl çalışır / Proje (30 sn):** Kural tablosunu ve CI/CD akışını göster.
-7. **Test piramidi (1 dk):** 242 unit, 74 integration, 42 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
+7. **Test piramidi (1 dk):** 245 unit, 74 integration, 42 E2E testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
 
 Ekran görüntüleri sunumdan hemen önce canlı siteden alınmalı.
