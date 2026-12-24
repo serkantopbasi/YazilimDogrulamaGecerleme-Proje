@@ -14,11 +14,13 @@ final class LinkFinder {
     /** Şemalı bağlantı: http://, https:// veya www. ile başlar. */
     private static final Pattern WITH_SCHEME = Pattern.compile("(https?://|www\\.)[^\\s]+");
     /**
-     * Şemasız alan adı: en az bir nokta ve harflerden oluşan uzantı. Önünde harf, rakam, '@' (e-posta), '.', '/' ve '-'
-     * olmaması, şemalı bağlantıların ve e-posta adreslerinin içinde ikinci kez eşleşmeyi engeller.
+     * Şemasız alan adı adayı: harf, rakam, '-' ve '.' dizisi. Önünde harf, rakam, '@' (e-posta), '.', '/' ve '-'
+     * olmaması, şemalı bağlantıların ve e-posta adreslerinin içinde ikinci kez eşleşmeyi engeller. Etiketler kodda
+     * ayrılır: "(etiket.)+" biçimindeki iç içe tekrar, uzun girdilerde StackOverflowError veriyordu.
      */
-    private static final Pattern BARE = Pattern.compile(
-            "(?<![\\p{L}\\p{N}@./-])(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:[/?#][^\\s]*)?");
+    private static final Pattern CANDIDATE = Pattern.compile("(?<![\\p{L}\\p{N}@./-])[a-z0-9.-]++");
+    /** Uzantı: en az iki harf. */
+    private static final Pattern TLD = Pattern.compile("^[a-z]{2,}+");
 
     private LinkFinder() {}
 
@@ -26,9 +28,30 @@ final class LinkFinder {
         List<String> found = new ArrayList<>();
         var withScheme = WITH_SCHEME.matcher(text);
         while (withScheme.find()) found.add(withScheme.group());
-        var bare = BARE.matcher(text);
-        while (bare.find()) found.add(bare.group());
+        var candidate = CANDIDATE.matcher(text);
+        while (candidate.find()) {
+            int length = domainLength(candidate.group());
+            if (length == 0) continue;
+            int end = candidate.start() + length;
+            if (end < text.length() && "/?#".indexOf(text.charAt(end)) >= 0) {
+                while (end < text.length() && !Character.isWhitespace(text.charAt(end))) end++;
+            }
+            found.add(text.substring(candidate.start(), end));
+        }
         return found;
+    }
+
+    /** Adayın başındaki alan adının uzunluğu: en az bir nokta ve harflerden oluşan uzantı gerekir; yoksa 0. */
+    private static int domainLength(String candidate) {
+        int length = 0;
+        int labelStart = 0;
+        for (String label : candidate.split("\\.", -1)) {
+            if (label.isEmpty()) break;
+            var tld = TLD.matcher(label);
+            if (labelStart > 0 && tld.find()) length = labelStart + tld.end();
+            labelStart += label.length() + 1;
+        }
+        return length;
     }
 
     /** Bağlantıdan şemayı, yolu, kimlik bilgisini ve portu atıp yalnızca alan adını döndürür. */
@@ -36,7 +59,11 @@ final class LinkFinder {
         String h = link.replaceFirst("^(https?://)?", "").split("[/?#]")[0];
         h = h.substring(h.lastIndexOf('@') + 1);
         int port = h.indexOf(':');
-        return port >= 0 ? h.substring(0, port) : h;
+        if (port >= 0) h = h.substring(0, port);
+        // Cümle sonu noktalaması ("https://x.xyz.") alan adına dahil değildir.
+        int end = h.length();
+        while (end > 0 && ".,;:!?)]\"'".indexOf(h.charAt(end - 1)) >= 0) end--;
+        return h.substring(0, end);
     }
 
     /**

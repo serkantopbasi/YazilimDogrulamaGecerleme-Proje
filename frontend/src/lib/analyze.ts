@@ -20,6 +20,9 @@ export type AnalysisResult = {
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
+/** Backend'in kabul ettiği en uzun metin (RiskAnalyzer.MAX_TEXT_LENGTH ile aynı). */
+export const MAX_TEXT_LENGTH = 5000;
+
 /** Backend'e mesajı gönderir. Hata durumunda kullanıcıya gösterilecek metinle Error fırlatır. */
 export async function analyzeText(text: string, followLinks = false): Promise<AnalysisResult> {
   let res: Response;

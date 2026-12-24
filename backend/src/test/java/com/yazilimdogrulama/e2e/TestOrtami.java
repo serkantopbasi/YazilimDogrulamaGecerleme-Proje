@@ -45,7 +45,7 @@ final class TestOrtami {
         hedef.start();
         // Yerel sahte hedefe izin vermek için yalnızca testte gevşek koruma kullanılır; canlıda UrlGuard.strict() var.
         backend = Main.createServer(BACKEND_PORT, HistoryRepository.inMemory(),
-                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(1000, 60_000));
+                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(1000, 60_000), new RateLimiter(10_000, 60_000));
         backend.start();
         if (!erisilebilir(FRONTEND_URL)) {
             frontendSureci = new ProcessBuilder("npm", "run", "start")

@@ -32,6 +32,15 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
 - Toplam puan en fazla 100 olur.
 
+## Girdi koşulları ve hata yanıtları
+- Metin en fazla 5000 karakterdir; 5001 ve üzeri 400 döner. Arayüz sayacı uyarır ve "Analiz et" düğmesini kapatır.
+- Bağlantıdan hemen sonra gelen noktalama (".", ",", ")" vb.) alan adının parçası sayılmaz.
+- /analyze ve /trace istek gövdesi en fazla 64 KB'tır; aşılırsa 413 döner.
+- `text` ve `url` metin, `followLinks` true/false olmalıdır; başka tipte değer 400 döner.
+- /health, /analyze ve /trace yalnızca tam adresle çalışır; "/analyzeXYZ" veya "/analyze/" 404 döner.
+- /analyze için IP başına dakikada en fazla 120 istek; aşılırsa 429.
+- Beklenmeyen sunucu hatasında 500 ve genel bir {"error"} döner; iç hata ayrıntısı istemciye verilmez.
+
 ## İşaretleme ve bağlantı hedefi
 - POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: özgün metinde eşleşen ifadelerin aralıkları, çakışanlar
   birleşik) ve `links` (metindeki bağlantılar, sondaki noktalama atılmış) bulunur.

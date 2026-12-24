@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { RiskGauge } from "@/components/RiskGauge";
 import { LinkTrace } from "@/components/LinkTrace";
 import { RiskResult } from "@/components/RiskResult";
-import { analyzeText, checkHealth, type AnalysisResult } from "@/lib/analyze";
+import { analyzeText, checkHealth, MAX_TEXT_LENGTH, type AnalysisResult } from "@/lib/analyze";
 import { EXAMPLES } from "@/lib/risk";
 import { StatCard } from "@/components/StatCard";
 import { RULES } from "@/lib/rules";
@@ -30,6 +30,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [engine, setEngine] = useState<Engine>("checking");
+
+  const tooLong = text.length > MAX_TEXT_LENGTH;
 
   useEffect(() => {
     let active = true;
@@ -108,8 +110,11 @@ export default function Home() {
               placeholder="Şüpheli mesajı veya bağlantıyı buraya yapıştır..."
               className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-black/30 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
-            <div className="mt-1 text-right font-mono text-xs text-slate-500" data-testid="char-count">
-              {text.length} karakter
+            <div
+              className={`mt-1 text-right font-mono text-xs ${tooLong ? "text-red-400" : "text-slate-500"}`}
+              data-testid="char-count"
+            >
+              {text.length} karakter{tooLong && ` (en fazla ${MAX_TEXT_LENGTH})`}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -134,7 +139,7 @@ export default function Home() {
             <button
               data-testid="analyze-button"
               onClick={analyze}
-              disabled={loading}
+              disabled={loading || tooLong}
               className="mt-6 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 disabled:opacity-60"
             >
               {loading ? "Analiz ediliyor..." : "Analiz et"}

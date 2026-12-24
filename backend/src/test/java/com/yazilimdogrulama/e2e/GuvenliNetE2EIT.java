@@ -236,4 +236,16 @@ class GuvenliNetE2EIT {
         assertEquals("Sunucuya ulaşılamadı", sayfa.hataMesaji());
         assertEquals("Analiz motoru çevrimdışı", sayfa.motorDurumu("Analiz motoru çevrimdışı"));
     }
+
+    @Test
+    @DisplayName("5000 karakter aşılınca sayaç uyarır ve analiz düğmesi kapanır")
+    void uzunMetinAnalizEdilemez() {
+        sayfa.mesajYaz("a".repeat(5000));
+        assertTrue(sayfa.analizDugmesiAcik());
+
+        sayfa.mesajYaz("a".repeat(5001));
+
+        assertEquals("5001 karakter (en fazla 5000)", sayfa.karakterSayaci());
+        assertFalse(sayfa.analizDugmesiAcik());
+    }
 }

@@ -9,6 +9,9 @@ public class RiskAnalyzer {
 
     private static final Locale TR = Locale.forLanguageTag("tr");
 
+    /** Analiz edilebilecek en uzun metin (karakter). SMS ve e-posta için fazlasıyla yeterli. */
+    public static final int MAX_TEXT_LENGTH = 5000;
+
     private final List<Rule> rules;
 
     public RiskAnalyzer(List<Rule> rules) {
@@ -49,6 +52,9 @@ public class RiskAnalyzer {
     public AnalysisResult analyze(String text) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Metin bos olamaz");
+        }
+        if (text.length() > MAX_TEXT_LENGTH) {
+            throw new IllegalArgumentException("Metin en fazla " + MAX_TEXT_LENGTH + " karakter olabilir");
         }
         String normalized = text.toLowerCase(TR);
         int total = 0;

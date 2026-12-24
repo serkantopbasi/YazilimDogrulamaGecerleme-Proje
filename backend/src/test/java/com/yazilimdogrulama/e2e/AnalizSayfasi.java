@@ -45,6 +45,10 @@ class AnalizSayfasi extends SiteSayfasi {
         return driver.findElement(By.cssSelector("[data-testid=message-input]")).getDomProperty("value");
     }
 
+    boolean analizDugmesiAcik() {
+        return driver.findElement(By.cssSelector("[data-testid=analyze-button]")).isEnabled();
+    }
+
     String karakterSayaci() {
         return metin("char-count");
     }

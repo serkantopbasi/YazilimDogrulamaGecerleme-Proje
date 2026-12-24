@@ -3,6 +3,7 @@ package com.yazilimdogrulama;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import com.yazilimdogrulama.analiz.AnalysisResult;
 import com.yazilimdogrulama.analiz.RiskAnalyzer;
@@ -26,6 +27,13 @@ public class Main {
     private static final String ALLOWED_ORIGIN = System.getenv().getOrDefault("ALLOWED_ORIGIN", "*");
     /** Canlıda Render'ın verdiği commit; deploy sonrası doğrulamada kullanılır. */
     private static final String VERSION = System.getenv().getOrDefault("RENDER_GIT_COMMIT", "dev");
+
+    /** İstek gövdesi sınırı. 5000 karakterin en uzun JSON kaçışlı hali (~30 KB) rahatça sığar. */
+    static final int MAX_BODY_BYTES = 64 * 1024;
+    /** Sınırı aşan gövde yanıt verilmeden önce en fazla bu kadar okunup atılır; yoksa istemci 413 yerine kopma görür. */
+    private static final long MAX_DRAIN_BYTES = 10L * 1024 * 1024;
+
+    private static final class BodyTooLargeException extends IOException {}
 
     /** Tarayıcının ürettiği anonim kimlik (UUID). Geçmiş bu kimliğe göre ayrılır. */
     private static final Pattern CLIENT_ID =
@@ -54,12 +62,21 @@ public class Main {
 
     public static HttpServer createServer(int port, HistoryRepository history, LinkTracer tracer, RateLimiter traceLimit)
             throws IOException {
+        // IP başına dakikada 120 analiz: elle kullanım için bol, otomatik yüklenmeyi durdurur
+        return createServer(port, history, tracer, traceLimit, new RateLimiter(120, 60_000));
+    }
+
+    public static HttpServer createServer(int port, HistoryRepository history, LinkTracer tracer, RateLimiter traceLimit,
+            RateLimiter analyzeLimit) throws IOException {
         RiskAnalyzer analyzer = RiskAnalyzer.withDefaultRules();
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        server.createContext("/health", ex -> send(ex, 200, Map.of("status", "UP", "version", VERSION)));
+        route(server, "/health", ex -> {
+            if (exactPath(ex, "/health")) send(ex, 200, Map.of("status", "UP", "version", VERSION));
+        });
 
-        server.createContext("/analyze", ex -> {
+        route(server, "/analyze", ex -> {
+            if (!exactPath(ex, "/analyze")) return;
             if ("OPTIONS".equals(ex.getRequestMethod())) {
                 send(ex, 204, null);
                 return;
@@ -68,11 +85,19 @@ public class Main {
                 send(ex, 405, Map.of("error", "Sadece POST desteklenir"));
                 return;
             }
+            if (!analyzeLimit.allow(clientIp(ex))) {
+                send(ex, 429, Map.of("error", "Çok fazla analiz isteği. Biraz bekleyip tekrar dene."));
+                return;
+            }
             try {
-                JsonNode body = JSON.readTree(ex.getRequestBody());
-                String text = body.hasNonNull("text") ? body.get("text").asText() : null;
+                JsonNode body = readJson(ex);
+                String text = stringField(body, "text");
+                JsonNode follow = body.path("followLinks");
+                if (!follow.isMissingNode() && !follow.isBoolean()) {
+                    throw new IllegalArgumentException("followLinks true veya false olmali");
+                }
                 AnalysisResult result = analyzer.analyze(text);
-                if (body.path("followLinks").asBoolean(false)) {
+                if (follow.asBoolean(false)) {
                     // İsteğe bağlı: bağlantılar izlenir. İzleme sınırına tabidir, geçmişe ikinci kayıt yazılmaz.
                     if (!traceLimit.allow(clientIp(ex))) {
                         send(ex, 429, Map.of("error", "Çok fazla izleme isteği. Biraz bekleyip tekrar dene."));
@@ -86,12 +111,15 @@ public class Main {
                 send(ex, 200, result);
             } catch (IllegalArgumentException e) {
                 send(ex, 400, Map.of("error", e.getMessage()));
+            } catch (BodyTooLargeException e) {
+                sendTooLarge(ex);
             } catch (IOException e) {
                 send(ex, 400, Map.of("error", "Gecersiz JSON"));
             }
         });
 
-        server.createContext("/trace", ex -> {
+        route(server, "/trace", ex -> {
+            if (!exactPath(ex, "/trace")) return;
             if ("OPTIONS".equals(ex.getRequestMethod())) {
                 send(ex, 204, null);
                 return;
@@ -105,18 +133,19 @@ public class Main {
                 return;
             }
             try {
-                JsonNode body = JSON.readTree(ex.getRequestBody());
-                String url = body.hasNonNull("url") ? body.get("url").asText() : null;
+                String url = stringField(readJson(ex), "url");
                 TraceResult result = tracer.trace(url);
                 send(ex, 200, result);
-            } catch (UrlGuard.UnsafeUrlException e) {
+            } catch (UrlGuard.UnsafeUrlException | IllegalArgumentException e) {
                 send(ex, 400, Map.of("error", e.getMessage()));
+            } catch (BodyTooLargeException e) {
+                sendTooLarge(ex);
             } catch (IOException e) {
                 send(ex, 400, Map.of("error", "Gecersiz JSON"));
             }
         });
 
-        server.createContext("/history", ex -> {
+        route(server, "/history", ex -> {
             String client = clientId(ex);
             // createContext önek eşleşmesi yapar; alt yol açıkça ayrılmazsa /history/5 tüm geçmişi silerdi.
             String rest = ex.getRequestURI().getPath().substring("/history".length());
@@ -151,6 +180,45 @@ public class Main {
             }
         });
         return server;
+    }
+
+    /** Beklenmeyen bir hatada bağlantı yanıtsız kalmaz: hata günlüğe yazılır ve 500 döner. */
+    private static void route(HttpServer server, String path, HttpHandler handler) {
+        server.createContext(path, ex -> {
+            try {
+                handler.handle(ex);
+            } catch (RuntimeException | StackOverflowError e) {
+                System.err.println("Beklenmeyen hata " + ex.getRequestMethod() + " " + path + ": " + e);
+                send(ex, 500, Map.of("error", "Beklenmeyen bir hata oluştu"));
+            }
+        });
+    }
+
+    /** createContext önek eşleşmesi yapar ("/analyzeXYZ" de gelir); tam yol değilse 404 gönderir. */
+    private static boolean exactPath(HttpExchange ex, String path) throws IOException {
+        if (path.equals(ex.getRequestURI().getPath())) return true;
+        send(ex, 404, Map.of("error", "Bulunamadi"));
+        return false;
+    }
+
+    private static JsonNode readJson(HttpExchange ex) throws IOException {
+        byte[] body = ex.getRequestBody().readNBytes(MAX_BODY_BYTES + 1);
+        if (body.length > MAX_BODY_BYTES) throw new BodyTooLargeException();
+        return JSON.readTree(body);
+    }
+
+    private static void sendTooLarge(HttpExchange ex) throws IOException {
+        byte[] buffer = new byte[8192];
+        long drained = 0;
+        for (int n; drained < MAX_DRAIN_BYTES && (n = ex.getRequestBody().read(buffer)) >= 0; drained += n) {}
+        send(ex, 413, Map.of("error", "Istek govdesi cok buyuk"));
+    }
+
+    /** Alan yoksa veya null ise null; metin değilse (sayı, nesne, dizi) hata. */
+    private static String stringField(JsonNode body, String name) {
+        if (!body.hasNonNull(name)) return null;
+        if (!body.get(name).isTextual()) throw new IllegalArgumentException(name + " alani metin olmali");
+        return body.get(name).asText();
     }
 
     /**
