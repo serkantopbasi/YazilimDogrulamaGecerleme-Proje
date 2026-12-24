@@ -30,16 +30,16 @@ mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && n
 
 Kod kapsama raporu (JaCoCo): `mvn verify` sonrası `backend/target/site/jacoco/index.html` (unit) ve
 `backend/target/site/jacoco-it/index.html` (integration). CI'da `jacoco-unit` ve `jacoco-integration` artifact'ları olarak yüklenir.
-Son yerel ölçüm: unit testlerle satır kapsama %58, dal kapsama %61 (`Main`, Groq istemcisi ve `AgentMain` unit testlerde çalışmaz;
+Son yerel ölçüm: unit testlerle satır kapsama %51, dal kapsama %55 (`Main`, Groq istemcisi ve `AgentMain` unit testlerde çalışmaz;
 integration ve E2E bunları kapsar).
 
 ## Mimari
 
 ```mermaid
 flowchart LR
-    K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Proje"]
+    K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Rehber · Test et · Proje"]
     F -- "POST /analyze" --> B["Java backend (HttpServer)"]
-    F -- "GET/DELETE /history" --> B
+    F -- "GET/DELETE /history, /history/{id}, /history/csv" --> B
     F -- "POST /trace" --> B
     B --> R["RiskAnalyzer<br/>kurallar R1-R11"]
     B --> H[("H2 veritabanı<br/>analyses")]

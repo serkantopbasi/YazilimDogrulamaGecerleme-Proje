@@ -4,9 +4,15 @@ import { useEffect, useState } from "react";
 import { RISK_INFO } from "@/lib/risk";
 import { HistoryCharts } from "@/components/HistoryCharts";
 import { StatCard } from "@/components/StatCard";
-import { clearHistory, fetchHistory, type HistoryEntry } from "@/lib/history";
+import { clearHistory, deleteEntry, downloadCsv, fetchHistory, type HistoryEntry } from "@/lib/history";
+import { LEVELS } from "@/lib/rules";
 
 type Status = "loading" | "ready" | "error";
+
+/** Arama için: büyük/küçük harf ve ı/i farkı yok sayılır ("BIT.LY" yazınca "bit.ly" bulunur). */
+function fold(text: string) {
+  return text.toLocaleLowerCase("tr-TR").replaceAll("ı", "i");
+}
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -17,6 +23,8 @@ export default function HistoryPage() {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -35,6 +43,26 @@ export default function HistoryPage() {
       active = false;
     };
   }, []);
+
+  async function run(action: () => Promise<void>) {
+    setError("");
+    try {
+      await action();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Bir hata oluştu");
+    }
+  }
+
+  const removeOne = (id: number) =>
+    run(async () => {
+      await deleteEntry(id);
+      setEntries((list) => list.filter((e) => e.id !== id));
+    });
+
+  const needle = fold(query.trim());
+  const visible = entries.filter(
+    (e) => (!level || e.level === level) && fold(e.summary).includes(needle),
+  );
 
   async function clearAll() {
     setError("");
@@ -89,6 +117,42 @@ export default function HistoryPage() {
           </div>
         )}
 
+        {total > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              data-testid="history-search"
+              aria-label="Geçmişte ara"
+              placeholder="Mesaj içinde ara..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="min-w-48 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-blue-500/60"
+            />
+            <select
+              data-testid="history-filter"
+              aria-label="Risk seviyesine göre süz"
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+              className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm"
+            >
+              <option value="">Tüm seviyeler</option>
+              {LEVELS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              data-testid="history-csv"
+              onClick={() => run(downloadCsv)}
+              className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/5"
+            >
+              Tümünü CSV indir
+            </button>
+          </div>
+        )}
+
         {error && (
           <p
             data-testid="error"
@@ -110,9 +174,14 @@ export default function HistoryPage() {
               Henüz kayıtlı analiz yok. Analiz sayfasında bir mesaj analiz ettiğinde burada görünür.
             </p>
           )}
-          {entries.length > 0 && (
+          {entries.length > 0 && visible.length === 0 && (
+            <p data-testid="history-no-match" className="p-6 text-center text-sm text-slate-400">
+              Aramana uyan kayıt yok.
+            </p>
+          )}
+          {visible.length > 0 && (
             <ul data-testid="history-list" className="divide-y divide-slate-800">
-              {entries.map((e) => {
+              {visible.map((e) => {
                 const info = RISK_INFO[e.level];
                 return (
                   <li
@@ -136,6 +205,15 @@ export default function HistoryPage() {
                       >
                         {info.label}
                       </span>
+                      <button
+                        type="button"
+                        data-testid="history-delete"
+                        aria-label={`Kaydı sil: ${e.summary}`}
+                        onClick={() => removeOne(e.id)}
+                        className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-400 transition hover:border-red-500/40 hover:text-red-300"
+                      >
+                        Sil
+                      </button>
                     </div>
                   </li>
                 );

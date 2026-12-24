@@ -1,6 +1,7 @@
 package com.yazilimdogrulama.gecmis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -101,6 +102,26 @@ class HistoryRepositoryTest {
         repo.clear(BEN);
 
         assertTrue(repo.latest(BEN, 50).isEmpty());
+        assertEquals(1, repo.latest(BASKASI, 50).size());
+    }
+
+    @Test
+    void tekKayitSilinirDigerleriKalir() {
+        repo.save(BEN, "silinecek", 0, "DUSUK");
+        repo.save(BEN, "kalacak", 0, "DUSUK");
+        long id = repo.latest(BEN, 50).get(1).id();
+
+        assertTrue(repo.delete(BEN, id));
+
+        assertEquals(List.of("kalacak"), repo.latest(BEN, 50).stream().map(HistoryEntry::summary).toList());
+    }
+
+    @Test
+    void baskasininKaydiTekTekDeSilinemez() {
+        repo.save(BASKASI, "onun", 0, "DUSUK");
+        long id = repo.latest(BASKASI, 1).get(0).id();
+
+        assertFalse(repo.delete(BEN, id));
         assertEquals(1, repo.latest(BASKASI, 50).size());
     }
 }

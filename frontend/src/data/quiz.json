@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "text": "Tebrikler! Çekilişten telefon kazandınız. Teslim için kart bilginizi hemen girin.",
+    "scam": true,
+    "rules": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "explanation": "Katılmadığın çekiliş, ödül ve kart bilgisi isteği bir arada."
+  },
+  {
+    "id": 2,
+    "text": "Yarın 14:00'teki proje toplantısını unutma, sunumu ben getiriyorum.",
+    "scam": false,
+    "rules": [],
+    "explanation": "Para, bilgi veya bağlantı istenmiyor; sıradan bir hatırlatma."
+  },
+  {
+    "id": 3,
+    "text": "Kargonuz teslim edilemedi, adres güncelleyin: http://kargo-teslim.top/form",
+    "scam": true,
+    "rules": [
+      "R4",
+      "R6"
+    ],
+    "explanation": "Riskli uzantılı bir adres ve teslim sorunu bahanesi var."
+  },
+  {
+    "id": 4,
+    "text": "Anne telefonum bozuldu, bu yeni numaram. Bana biraz para gönderebilir misin?",
+    "scam": true,
+    "rules": [],
+    "explanation": "Yakın taklidi. Kurallar bunu yakalayamaz; numarayı kendin doğrulaman gerekir."
+  },
+  {
+    "id": 5,
+    "text": "Hesabınız askıya alınacak, giriş yapın: https://garanti-giris.com",
+    "scam": true,
+    "rules": [
+      "R3",
+      "R10"
+    ],
+    "explanation": "Adres bankanın gerçek alan adı değil ve seni acele ettiriyor."
+  },
+  {
+    "id": 6,
+    "text": "Evden çalışarak ek gelir! Günlük kazanç için kayıt ücreti yatırın.",
+    "scam": true,
+    "rules": [
+      "R8"
+    ],
+    "explanation": "İş için senden para isteniyor."
+  },
+  {
+    "id": 7,
+    "text": "Garanti BBVA: Ekstreniz hazır. Detaylar uygulamada. Şifrenizi kimseyle paylaşmayın.",
+    "scam": false,
+    "rules": [
+      "R2"
+    ],
+    "explanation": "Bilgi istemiyor, uyarıyor. Kural \"şifreniz\" sözünü görüp puan verir: kural tabanlı analiz yanlış alarm da verebilir."
+  },
+  {
+    "id": 8,
+    "text": "Kiralık 2+1 daire. Görmeden ayırtmak isterseniz kapora gönderin.",
+    "scam": true,
+    "rules": [
+      "R7"
+    ],
+    "explanation": "Görülmeyen daire için kapora isteniyor."
+  }
+]

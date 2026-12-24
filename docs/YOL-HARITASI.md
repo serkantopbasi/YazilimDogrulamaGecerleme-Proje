@@ -7,7 +7,7 @@ CI yeşil olur, commit edilir. Hocanın istediği zincir: Commit → Unit → In
 - Java 21 + Maven backend (HttpServer), `POST /analyze`, `GET /health`
 - 11 kural (R1-R11), puanlama, seviyeler, `signals` çıktısı
 - Next.js tek sayfa: tehdit konsolu arayüzü
-- Testler: 205 unit, 51 integration, 37 Selenium E2E
+- Testler: 217 unit, 55 integration, 41 Selenium E2E
 - Java AI Agent (Groq): senaryo üretir, çalıştırır, hata analizi yapar, rapor yazar
 - GitHub Actions: Unit → Integration/Frontend Build → E2E → AI Agent (hepsi yeşil)
 - H2 veritabanı ve `GET/DELETE /history` (parça 3)
@@ -15,6 +15,7 @@ CI yeşil olur, commit edilir. Hocanın istediği zincir: Commit → Unit → In
 - Bağlantı izleme: `POST /trace` (sunucu tarafında yönlendirme zinciri, SSRF koruması, istek sınırı) ve arayüzde "Bağlantı nereye gidiyor?" kartı
 - Sonuçta riskli ifadelerin işaretlenmesi, mesajdaki bağlantıların isteğe bağlı kontrolü (R12) ve yazdırılabilir rapor
 - Çok sayfalı site: Ana sayfa (tanıtım), Analiz, Geçmiş, Nasıl çalışır, Proje, 404 (parça 4)
+- Geçmişte arama, seviye süzgeci, tek kayıt silme ve CSV indirme; Rehber ve "Test et" sayfaları
 
 ## Parçalar (önerilen sıra)
 

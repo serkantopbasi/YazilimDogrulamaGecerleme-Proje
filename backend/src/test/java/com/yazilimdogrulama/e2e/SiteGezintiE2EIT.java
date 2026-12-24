@@ -29,7 +29,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 class SiteGezintiE2EIT {
 
     private static final TestOrtami ORTAM = new TestOrtami();
-    private static final List<String> MENU = List.of("Ana sayfa", "Analiz", "Geçmiş", "Nasıl çalışır", "Proje");
+    private static final List<String> MENU = List.of("Ana sayfa", "Analiz", "Geçmiş", "Nasıl çalışır", "Rehber", "Test et", "Proje");
 
     private static final String ANA_BASLIK = "Dolandırıcılık mesajlarını saniyeler içinde tanı";
 
@@ -70,6 +70,8 @@ class SiteGezintiE2EIT {
         menuVeAltBilgiDogrula(new AnalizSayfasi(driver).ac(), "Analiz");
         menuVeAltBilgiDogrula(new GecmisSayfasi(driver).ac(), "Geçmiş");
         menuVeAltBilgiDogrula(new NasilCalisirSayfasi(driver).ac(), "Nasıl çalışır");
+        menuVeAltBilgiDogrula(new RehberSayfasi(driver).ac(), "Rehber");
+        menuVeAltBilgiDogrula(new TestSayfasi(driver).ac(), "Test et");
         menuVeAltBilgiDogrula(new ProjeSayfasi(driver).ac(), "Proje");
     }
 
@@ -91,6 +93,10 @@ class SiteGezintiE2EIT {
         baslikBekle(ANA_BASLIK);
         analiz.menudenGit("nasil-calisir");
         baslikBekle("Nasıl çalışır");
+        analiz.menudenGit("rehber");
+        baslikBekle("Dolandırıcılık rehberi");
+        analiz.menudenGit("test");
+        baslikBekle("Bu mesaj dolandırıcılık mı?");
         analiz.menudenGit("proje");
         baslikBekle("Proje ve pipeline");
         analiz.menudenGit("analiz");
@@ -259,6 +265,76 @@ class SiteGezintiE2EIT {
         }
 
         assertEquals(1, new GecmisSayfasi(driver).ac().kayitSayisi());
+    }
+
+    @Test
+    @Order(12)
+    @DisplayName("Geçmişte arama ve seviye süzgeci listeyi daraltır; eşleşme yoksa bilgi verir")
+    void gecmisteAramaVeSuzgec() {
+        GecmisSayfasi gecmis = ikiKayitliGecmis();
+
+        gecmis.ara("BIT.LY");
+        assertEquals(List.of("Hemen tıklayın: bit.ly/abc123"), gecmis.ozetler());
+        gecmis.ara("");
+        gecmis.seviyeSec("DUSUK");
+        assertEquals(List.of("toplanti yarin"), gecmis.ozetler());
+        gecmis.ara("bit.ly");
+        assertTrue(gecmis.eslesmeYokGorunuyor());
+    }
+
+    @Test
+    @Order(13)
+    @DisplayName("Tek kayıt silinince yalnızca o kayıt gider ve sayfa yenilenince geri gelmez")
+    void gecmistenTekKayitSilinir() {
+        GecmisSayfasi gecmis = ikiKayitliGecmis();
+
+        gecmis.ilkKaydiSil();
+
+        assertEquals(List.of("toplanti yarin"), gecmis.ozetler());
+        assertEquals(List.of("toplanti yarin"), gecmis.ac().ozetler());
+    }
+
+    private GecmisSayfasi ikiKayitliGecmis() {
+        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
+        analiz.mesajYaz("toplanti yarin").analizEt();
+        assertEquals("0/100", analiz.puan());
+        analiz.mesajYaz("Hemen tıklayın: bit.ly/abc123").analizEt();
+        assertEquals("60/100", analiz.puan());
+        analiz.menudenGit("gecmis");
+        baslikBekle("Analiz geçmişi");
+        return new GecmisSayfasi(driver).yuklenmeyiBekle();
+    }
+
+    @Test
+    @Order(14)
+    @DisplayName("Rehber: 7 dolandırıcılık türü ve 5 adım görünür; bağlantı analize götürür")
+    void rehberTurleriVeAdimlariGosterir() {
+        RehberSayfasi rehber = new RehberSayfasi(driver).ac();
+
+        assertEquals("Dolandırıcılık rehberi", rehber.baslik());
+        assertEquals(7, rehber.turSayisi());
+        assertEquals(5, rehber.adimSayisi());
+        rehber.analizeGit();
+        baslikBekle("Tehdit analiz konsolu");
+    }
+
+    @Test
+    @Order(15)
+    @DisplayName("Test et: 8 soru cevaplanır, doğru cevaplar sayılır ve test baştan başlatılabilir")
+    void testEtSkoruSayar() {
+        TestSayfasi test = new TestSayfasi(driver).ac();
+
+        // Hep "Dolandırıcılık" denirse 8 sorunun 6'sı doğrudur (2. ve 7. soru güvenli).
+        for (int soru = 1; soru <= 8; soru++) {
+            assertEquals("SORU " + soru + "/8", test.ilerleme().toUpperCase(java.util.Locale.ROOT));
+            test.dolandiricilikDe();
+            assertTrue(test.geriBildirim().startsWith(soru == 2 || soru == 7 ? "Yanlış." : "Doğru!"));
+            test.sonraki();
+        }
+
+        assertEquals("6/8", test.skor());
+        test.bastanBasla();
+        assertEquals("SORU 1/8", test.ilerleme().toUpperCase(java.util.Locale.ROOT));
     }
 
     /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */

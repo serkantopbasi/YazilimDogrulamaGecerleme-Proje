@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.yazilimdogrulama.analiz.AnalysisResult;
 import com.yazilimdogrulama.analiz.RiskAnalyzer;
+import com.yazilimdogrulama.gecmis.HistoryCsv;
 import com.yazilimdogrulama.gecmis.HistoryRepository;
 import com.yazilimdogrulama.izleme.LinkTracer;
 import com.yazilimdogrulama.izleme.RateLimiter;
@@ -117,14 +118,36 @@ public class Main {
 
         server.createContext("/history", ex -> {
             String client = clientId(ex);
-            switch (ex.getRequestMethod()) {
-                case "OPTIONS" -> send(ex, 204, null);
-                case "GET" -> send(ex, 200, client == null ? List.of() : history.latest(client, 50));
-                case "DELETE" -> {
-                    if (client != null) history.clear(client);
-                    send(ex, 204, null);
+            // createContext önek eşleşmesi yapar; alt yol açıkça ayrılmazsa /history/5 tüm geçmişi silerdi.
+            String rest = ex.getRequestURI().getPath().substring("/history".length());
+            String method = ex.getRequestMethod();
+            if ("OPTIONS".equals(method)) {
+                send(ex, 204, null);
+            } else if (rest.isEmpty()) {
+                switch (method) {
+                    case "GET" -> send(ex, 200, client == null ? List.of() : history.latest(client, 50));
+                    case "DELETE" -> {
+                        if (client != null) history.clear(client);
+                        send(ex, 204, null);
+                    }
+                    default -> send(ex, 405, Map.of("error", "Sadece GET ve DELETE desteklenir"));
                 }
-                default -> send(ex, 405, Map.of("error", "Sadece GET ve DELETE desteklenir"));
+            } else if (rest.equals("/csv")) {
+                if (!"GET".equals(method)) {
+                    send(ex, 405, Map.of("error", "Sadece GET desteklenir"));
+                    return;
+                }
+                sendCsv(ex, HistoryCsv.of(client == null ? List.of() : history.latest(client, 50)));
+            } else if (rest.matches("/\\d{1,18}")) {
+                if (!"DELETE".equals(method)) {
+                    send(ex, 405, Map.of("error", "Sadece DELETE desteklenir"));
+                } else if (client != null && history.delete(client, Long.parseLong(rest.substring(1)))) {
+                    send(ex, 204, null);
+                } else {
+                    send(ex, 404, Map.of("error", "Kayit bulunamadi"));
+                }
+            } else {
+                send(ex, 404, Map.of("error", "Bulunamadi"));
             }
         });
         return server;
@@ -141,6 +164,16 @@ public class Main {
             return parts[parts.length - 1].strip();
         }
         return ex.getRemoteAddress().getAddress().getHostAddress();
+    }
+
+    private static void sendCsv(HttpExchange ex, String csv) throws IOException {
+        byte[] bytes = csv.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().add("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+        ex.getResponseHeaders().add("Content-Type", "text/csv; charset=utf-8");
+        ex.getResponseHeaders().add("Content-Disposition", "attachment; filename=\"guvenlinet-gecmis.csv\"");
+        ex.sendResponseHeaders(200, bytes.length);
+        ex.getResponseBody().write(bytes);
+        ex.close();
     }
 
     private static void send(HttpExchange ex, int status, Object body) throws IOException {

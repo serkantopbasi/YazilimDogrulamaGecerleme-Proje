@@ -96,4 +96,16 @@ public class HistoryRepository {
             throw new IllegalStateException("Gecmis silinemedi: " + e.getMessage(), e);
         }
     }
+
+    /** Tek kaydı siler; yalnızca kayıt bu istemciye aitse. Silindiyse true döner. */
+    public boolean delete(String clientId, long id) {
+        try (Connection c = DriverManager.getConnection(url);
+                PreparedStatement ps = c.prepareStatement("DELETE FROM analyses WHERE id = ? AND client_id = ?")) {
+            ps.setLong(1, id);
+            ps.setString(2, clientId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Kayit silinemedi: " + e.getMessage(), e);
+        }
+    }
 }

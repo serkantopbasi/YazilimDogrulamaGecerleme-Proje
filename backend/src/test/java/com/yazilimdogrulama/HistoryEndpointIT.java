@@ -143,4 +143,48 @@ class HistoryEndpointIT {
         assertEquals(204, res.statusCode());
         assertTrue(res.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("X-Client-Id"));
     }
+
+    @Test
+    void tekKayitSilinir() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"birinci\"}");
+        send("POST", "/analyze", "{\"text\":\"ikinci\"}");
+        long id = gecmis().get(1).get("id").asLong();
+
+        assertEquals(204, send("DELETE", "/history/" + id, null).statusCode());
+
+        assertEquals(1, gecmis().size());
+        assertEquals("ikinci", gecmis().get(0).get("summary").asText());
+    }
+
+    @Test
+    void baskasininKaydiniSilmeDenemesi404DonerVeKayitKalir() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"benim\"}");
+        long id = gecmis().get(0).get("id").asLong();
+
+        assertEquals(404, send(BASKASI, "DELETE", "/history/" + id, null).statusCode());
+        assertEquals(404, send(null, "DELETE", "/history/" + id, null).statusCode());
+        assertEquals(1, gecmis().size());
+    }
+
+    @Test
+    void gecersizAltYolGecmisiSilmez() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"kalmali\"}");
+
+        assertEquals(404, send("DELETE", "/history/abc", null).statusCode());
+        assertEquals(404, send("DELETE", "/historyx", null).statusCode());
+        assertEquals(1, gecmis().size());
+    }
+
+    @Test
+    void csvYalnizcaKendiKayitlariniIcerir() throws Exception {
+        send("POST", "/analyze", "{\"text\":\"benim mesajim\"}");
+        send(BASKASI, "POST", "/analyze", "{\"text\":\"onun mesaji\"}");
+
+        var res = send("GET", "/history/csv", null);
+
+        assertEquals(200, res.statusCode());
+        assertTrue(res.headers().firstValue("Content-Type").orElse("").startsWith("text/csv"));
+        assertTrue(res.body().contains("benim mesajim"));
+        assertTrue(!res.body().contains("onun mesaji"));
+    }
 }

@@ -56,6 +56,13 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
   döner, DELETE /history hiçbir şey silmez. Bu bir oturum açma sistemi değildir; kimlik yalnızca o tarayıcıda durur.
 - GET /history -> 200, o istemcinin en yeni başta en fazla 50 kaydı: [{id, summary, score, level, createdAt}] (createdAt ISO-8601 UTC).
 - DELETE /history -> 204, yalnızca o istemcinin geçmişini siler. Diğer yöntemler 405.
+- DELETE /history/{id} -> 204, yalnızca o istemciye ait tek kaydı siler. Kayıt yoksa, başkasına aitse veya kimlik
+  başlığı yoksa 404. Diğer yöntemler 405.
+- GET /history/csv -> 200 `text/csv`, o istemcinin en fazla 50 kaydı (Tarih;Puan;Seviye;Mesaj özeti), Türkçe Excel için
+  ";" ayraçlı ve UTF-8 BOM'lu. "=", "+", "-", "@" ile başlayan hücreler formül olarak çalışmasın diye "'" ile başlatılır.
+  Diğer yöntemler 405. Bilinmeyen alt yol 404.
+- Geçmiş sayfasında mesaj özeti içinde arama (büyük/küçük harf ve ı/i farkı yok sayılır) ve risk seviyesine göre süzme
+  yapılır. Süzme yalnızca görünümü değiştirir; özet kutuları ve CSV tüm kayıtları kapsar.
 - Veritabanı adresi `DB_URL` ortam değişkeniyle verilir (ör. jdbc:h2:file:./data/gecmis); verilmezse bellek içi H2 kullanılır
   (sunucu yeniden başlayınca geçmiş silinir; Render ücretsiz planda kalıcı disk yoktur).
 
@@ -77,3 +84,9 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
   Canlıda Render'ın iç ağ erişimi ayrıca kısıtlıdır.
 
 - GET /health -> 200 {"status":"UP"}.
+
+## Rehber ve "Test et"
+- /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa gelirse yapılacak 5 adım.
+- /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevaptan sonra açıklama ve GüvenliNet'in eşleştirdiği
+  kurallar gösterilir, sonda doğru sayısı verilir. Sorulardaki kural kimlikleri gerçek analiz motoruyla testte karşılaştırılır.
+  İki soru bilerek motorun sınırını gösterir (yakalanamayan yakın taklidi ve yanlış alarm).
