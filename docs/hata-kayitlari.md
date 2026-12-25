@@ -20,6 +20,7 @@ Geliştirme sırasında bulunan hatalar. Kaynak: commit geçmişi. Tarih, düzel
 | H-12 | `DELETE /history/<herhangi>` tüm geçmişi siliyordu | Orta | 24.12.2026 | `e155913` | `HistoryEndpointIT.gecersizAltYolGecmisiSilmez` | Kapalı |
 | H-13 | E2E yerelde bir koşuda 42 testin 24'ünde zaman aşımına düştü | Düşük | - | - | - | Açık |
 | H-14 | 8080 portunda başka bir program varken 2 E2E testi düşüyordu | Düşük | 25.12.2026 | E2E portu ayarlanabilir | (test ortamı) | Kapalı |
+| H-15 | LLM boş yanıt dönünce yeniden denenmeden AI Agent işi düşüyordu | Orta | 25.12.2026 | Boş yanıt bir kez daha istenir | `GroqClientIT` | Kapalı |
 
 ## Ayrıntılar
 

@@ -25,6 +25,7 @@ class GroqClientIT {
     private final AtomicInteger istek = new AtomicInteger();
     private final List<Long> beklemeler = new ArrayList<>();
     private int sinirliIstekSayisi;
+    private int bosYanitSayisi;
 
     @BeforeEach
     void start() throws Exception {
@@ -32,7 +33,8 @@ class GroqClientIT {
         server.createContext("/chat", ex -> {
             ex.getRequestBody().readAllBytes();
             boolean sinirli = istek.incrementAndGet() <= sinirliIstekSayisi;
-            byte[] body = (sinirli ? "{\"error\":\"rate limit\"}" : OK).getBytes(StandardCharsets.UTF_8);
+            String yanit = istek.get() <= bosYanitSayisi ? "{\"choices\":[]}" : OK;
+            byte[] body = (sinirli ? "{\"error\":\"rate limit\"}" : yanit).getBytes(StandardCharsets.UTF_8);
             if (sinirli) ex.getResponseHeaders().add("retry-after", "7");
             ex.sendResponseHeaders(sinirli ? 429 : 200, body.length);
             ex.getResponseBody().write(body);
@@ -69,6 +71,24 @@ class GroqClientIT {
 
         assertTrue(e.getMessage().contains("429"));
         assertEquals(GroqClient.MAX_ATTEMPTS, istek.get());
+    }
+
+    @Test
+    void bosYanitBirKezDahaIstenir() throws Exception {
+        bosYanitSayisi = 1;
+
+        assertEquals("tamam", client().complete("s", "u"));
+        assertEquals(2, istek.get());
+    }
+
+    @Test
+    void ikinciYanitDaBossaHataVerir() {
+        bosYanitSayisi = 100;
+
+        IOException e = assertThrows(IOException.class, () -> client().complete("s", "u"));
+
+        assertEquals("LLM bos yanit dondu", e.getMessage());
+        assertEquals(2, istek.get());
     }
 
     @Test

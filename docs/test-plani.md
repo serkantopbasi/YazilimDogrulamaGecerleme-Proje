@@ -19,7 +19,7 @@ web arayüzü; performans, güvenlik taraması, erişilebilirlik ve ikinci taray
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
 | Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 350 |
-| Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 85 |
+| Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 87 |
 | Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 56 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 42 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
