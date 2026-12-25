@@ -1,0 +1,70 @@
+# GüvenliNet Test Planı
+
+Sürüm 1.0, 25.12.2026. İlgili dokümanlar: [gereksinimler](gereksinimler.md), [test tasarımı](test-tasarimi.md),
+[izlenebilirlik matrisi](izlenebilirlik.md), [hata kayıtları](hata-kayitlari.md).
+
+## 1. Amaç
+Uygulamanın gereksinimlerde yazılan davranışı gösterdiğini (doğrulama) ve her değişiklikten sonra göstermeye devam
+ettiğini (regresyon) kanıtlamak.
+
+## 2. Kapsam
+**Kapsamda:** kural motoru (R1-R12), HTTP API, analiz geçmişi ve H2 veritabanı, bağlantı izleme ve SSRF koruması,
+web arayüzü.
+
+**Şu an kapsam dışı (planlı):** performans, güvenlik taraması, erişilebilirlik, ikinci tarayıcı ve kural motorunun
+gerçek mesajlardaki doğruluk ölçümü (geçerleme). Bkz. [PLAN.md](PLAN.md), Aşama 3 ve 4.
+
+**Kapsam dışı:** Render ve Groq altyapısının kendisi.
+
+## 3. Test seviyeleri
+
+| Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
+|---|---|---|---|---|---|
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 320 |
+| Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 85 |
+| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome headless | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 42 |
+| AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
+
+Sayılar parametreli testlerin her değerini ayrı sayar.
+
+## 4. Yaklaşım
+- Test tasarım teknikleri: eşdeğerlik sınıfları, sınır değer analizi, karar tablosu, durum geçişi. Bkz. [test tasarımı](test-tasarimi.md).
+- İzlenebilirlik otomatik denetlenir: testsiz gereksinim veya tanımsız etiket `mvn test`'i kırar (`IzlenebilirlikTest`).
+- Regresyon: bulunan hata için önce onu gösteren test yazılır, sonra düzeltilir. Tüm testler her push'ta koşar.
+- AI Agent sonucu yardımcı kanıttır. Senaryolar her koşuda değiştiği için en fazla 2 senaryonun kalmasına izin verilir;
+  deterministik testlerin yerini tutmaz.
+
+## 5. Ortam
+- Java 21, Maven, Node 22, Chrome (headless). Veritabanı bellek içi H2.
+- E2E için 8080 (backend, testin içinde başlar) ve 3000 (frontend) portları boş olmalı; önce `cd frontend && npm run build`.
+- CI: GitHub Actions, `ubuntu-latest`. Sıra: Unit → Integration ve Frontend Build → E2E → AI Agent → Deploy.
+- Canlı: Render. Deploy sonrası `/health` sürümü commit ile karşılaştırılır.
+
+## 6. Giriş ve çıkış ölçütleri
+**Bir seviyeye giriş:** önceki CI adımı yeşil.
+
+**Çıkış (canlıya alma):**
+- Unit, integration ve E2E testlerinin tamamı geçer.
+- AI Agent'ta en fazla 2 senaryo kalır.
+- Her gereksinimin en az bir testi vardır.
+- Açık "yüksek" önem dereceli hata kaydı yoktur.
+
+Kapsama eşiği henüz çıkış ölçütü değildir (Aşama 2). Son ölçüm: unit satır %52, dal %56; integration satır %78, dal %60.
+
+**Askıya alma:** derleme kırılırsa veya test ortamı kurulamıyorsa sonraki seviyeler koşulmaz.
+
+## 7. Riskler
+
+| Risk | Etki | Önlem |
+|---|---|---|
+| LLM yanıtı değişken, yarım veya sınıra takılıyor | CI yanlış yere kırılır | Yeniden deneme, 2 senaryoluk pay |
+| E2E yavaş makinede zaman aşımına düşüyor | Yanlış hata | Açık bekleme; tekrar koşup sonucu kaydetme (bkz. hata kayıtları, H-13) |
+| Alt dizgi eşleştirmesi yanlış alarm veya kaçırma üretir | Kullanıcı yanıltılır | Arayüzde uyarı; doğruluk ölçümü (Aşama 4) |
+| Ücretsiz sunucu uyur, ilk istek gecikir | Demo aksar | Sunumdan önce siteyi açmak |
+| Otomatik test edilmeyen noktalar: `DB_URL` değişkeninin okunması, canlı CORS ayarı, sıkı SSRF modunda ikinci adımın reddi (parçaları ayrı ayrı test edilir) | Gözden kaçan gerileme | Deploy sonrası elle kontrol |
+
+## 8. Teslim edilenler
+Bu plan, test tasarımı, izlenebilirlik matrisi, hata kayıtları, JaCoCo raporları ve AI Agent raporu (CI çıktıları).
+
+## 9. Sorumluluklar
+Ekip üyeleri ve görev dağılımı: _doldurulacak_.

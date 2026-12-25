@@ -78,6 +78,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(3)
     @DisplayName("Dolandırıcılık mesajı: Yüksek risk, 80/100 ve 3 gerekçe")
+    @Tag("G-18")
     void dolandiricilikMesajiYuksekRisk() {
         sayfa.mesajYaz("Tebrikler! 50.000 TL kazandınız. Ödülünüzü almak için hemen bağlantıya "
                 + "tıklayın ve banka bilgilerinizi girin.").analizEt();
@@ -93,6 +94,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(9)
     @DisplayName("Analiz motoru çevrimiçiyken sağ üstte 'Analiz motoru çevrimiçi' yazar")
+    @Tag("G-42")
     void motorDurumuCevrimiciGosterilir() {
         assertEquals("Analiz motoru çevrimiçi", sayfa.motorDurumu("Analiz motoru çevrimiçi"));
     }
@@ -111,6 +113,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(5)
     @DisplayName("Boş mesaj: hata gösterilir, sonuç gösterilmez")
+    @Tag("G-19")
     void bosMesajHataGosterir() {
         sayfa.analizEt();
 
@@ -145,6 +148,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(10)
     @DisplayName("Sahte kargo örneği: Yüksek risk, 60/100, R3 + R4 + R6 kuralları ve puanları")
+    @Tag("R6")
     void sahteKargoOrnegiYuksekRisk() {
         sayfa.ornekSec("kargo").analizEt();
 
@@ -157,6 +161,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(11)
     @DisplayName("Marka taklidi örneği: Orta risk, 30/100, yalnızca R10")
+    @Tag("R10")
     void markaTaklidiOrnegiOrtaRisk() {
         sayfa.ornekSec("marka").analizEt();
 
@@ -169,6 +174,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(12)
     @DisplayName("Kolay para vaadi örneği: Yüksek risk, 60/100, R5 + R9")
+    @Tag("R9")
     void yatirimOrnegiYuksekRisk() {
         sayfa.ornekSec("yatirim").analizEt();
 
@@ -180,6 +186,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(13)
     @DisplayName("Sahte kiralık ilan örneği: Orta risk, 50/100, R4 + R7")
+    @Tag("R7")
     void sahteKiralikIlanOrtaRisk() {
         sayfa.ornekSec("kira").analizEt();
 
@@ -192,6 +199,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(14)
     @DisplayName("Sahte iş ilanı örneği: Orta risk, 40/100, R3 + R8")
+    @Tag("R8")
     void sahteIsIlaniOrtaRisk() {
         sayfa.ornekSec("is").analizEt();
 
@@ -204,6 +212,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(15)
     @DisplayName("Kısaltılmış bağlantı + acele: Yüksek risk, 60/100, R3 + R4 + R11")
+    @Tag("R11")
     void kisaltilmisBaglantiVeAceleYuksekRisk() {
         sayfa.mesajYaz("Hesabınız kapanacak, hemen tıklayın: https://bit.ly/abc123").analizEt();
 
@@ -216,6 +225,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(8)
     @DisplayName("Karakter sayacı yazılan metne göre güncellenir")
+    @Tag("G-06")
     void karakterSayaciGuncellenir() {
         assertEquals("0 karakter", sayfa.karakterSayaci());
 
@@ -228,6 +238,7 @@ class GuvenliNetE2EIT {
     @Test
     @Order(99)
     @DisplayName("Sunucu kapalıyken: 'Sunucuya ulaşılamadı' uyarısı görünür")
+    @Tag("G-42")
     void sunucuKapaliykenUyariGosterir() {
         ORTAM.backendiDurdur();
 
@@ -239,6 +250,7 @@ class GuvenliNetE2EIT {
 
     @Test
     @DisplayName("5000 karakter aşılınca sayaç uyarır ve analiz düğmesi kapanır")
+    @Tag("G-06")
     void uzunMetinAnalizEdilemez() {
         sayfa.mesajYaz("a".repeat(5000));
         assertTrue(sayfa.analizDugmesiAcik());

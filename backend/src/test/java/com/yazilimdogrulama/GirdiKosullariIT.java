@@ -1,5 +1,6 @@
 package com.yazilimdogrulama;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,6 +66,7 @@ class GirdiKosullariIT {
             "/trace|{\"url\":123}",
     })
     @DisplayName("Yanlış tipte alan 400 döner")
+    @Tag("G-10")
     void yanlisTip400(String path, String body) throws Exception {
         HttpResponse<String> res = post(start() + path, body);
         assertEquals(400, res.statusCode());
@@ -73,6 +75,7 @@ class GirdiKosullariIT {
 
     @Test
     @DisplayName("5001 karakterlik metin 400 döner")
+    @Tag("G-06")
     void uzunMetin400() throws Exception {
         assertEquals(400, post(start() + "/analyze", "{\"text\":\"" + "a".repeat(5001) + "\"}").statusCode());
     }
@@ -80,6 +83,7 @@ class GirdiKosullariIT {
     @ParameterizedTest
     @CsvSource({"/analyze, 65536", "/analyze, 5000000", "/trace, 65536"})
     @DisplayName("64 KB'tan büyük gövde 413 döner ve sunucu çalışmaya devam eder")
+    @Tag("G-09")
     void buyukGovde413(String path, int size) throws Exception {
         String base = start();
         assertEquals(413, post(base + path, "{\"text\":\"" + "a".repeat(size) + "\"}").statusCode());
@@ -89,12 +93,14 @@ class GirdiKosullariIT {
     @ParameterizedTest
     @ValueSource(strings = {"/healthxyz", "/health/x", "/analyzeXYZ", "/analyze/", "/tracex"})
     @DisplayName("Tanımsız adres 404 döner")
+    @Tag("G-11")
     void tanimsizAdres404(String path) throws Exception {
         assertEquals(404, post(start() + path, "{\"text\":\"a\"}").statusCode());
     }
 
     @Test
     @DisplayName("Analiz istek sınırı aşılınca 429 döner")
+    @Tag("G-12")
     void analizSiniri429() throws Exception {
         String base = start(HistoryRepository.inMemory(), 2);
         assertEquals(200, post(base + "/analyze", "{\"text\":\"a\"}").statusCode());
@@ -104,6 +110,7 @@ class GirdiKosullariIT {
 
     @Test
     @DisplayName("Regresyon: vekil adresi her istekte değişse de sınır CF-Connecting-IP'ye göre işler")
+    @Tag("G-12")
     void sinirGercekIstemciyeGoreIsler() throws Exception {
         String url = start(HistoryRepository.inMemory(), 1) + "/analyze";
 
@@ -121,6 +128,7 @@ class GirdiKosullariIT {
 
     @Test
     @DisplayName("Veritabanı hata verirse istek yanıtsız kalmaz, 500 döner")
+    @Tag("G-13")
     void beklenmeyenHata500() throws Exception {
         HistoryRepository broken = new HistoryRepository("jdbc:h2:mem:bozuk;DB_CLOSE_DELAY=-1") {
             @Override

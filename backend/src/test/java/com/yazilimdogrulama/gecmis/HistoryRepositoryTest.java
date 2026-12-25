@@ -1,5 +1,6 @@
 package com.yazilimdogrulama.gecmis;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,6 +25,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-21")
     void kaydedilenAnalizGeriOkunur() {
         repo.save(BEN, "Ödül kazandınız", 30, "ORTA");
 
@@ -36,6 +38,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-23")
     void enYeniKayitBastaGelir() {
         repo.save(BEN, "birinci", 0, "DUSUK");
         repo.save(BEN, "ikinci", 15, "DUSUK");
@@ -44,6 +47,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-23")
     void limitKadarKayitDoner() {
         for (int i = 0; i < 5; i++) repo.save(BEN, "m" + i, 0, "DUSUK");
 
@@ -51,6 +55,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-24")
     void temizleTumKayitlariSiler() {
         repo.save(BEN, "a", 0, "DUSUK");
         repo.clear(BEN);
@@ -59,6 +64,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-28")
     void ayniVeritabaniTekrarAcilincaKayitlarKorunur() {
         String url = "jdbc:h2:mem:kalici;DB_CLOSE_DELAY=-1";
         new HistoryRepository(url).save(BEN, "kalici", 10, "DUSUK");
@@ -69,16 +75,19 @@ class HistoryRepositoryTest {
     @ParameterizedTest(name = "[{index}] {0} karakter -> {1} karakter")
     @CsvSource({"10,10", "79,79", "80,80", "81,80", "500,80"})
     @DisplayName("Gizlilik: özet en fazla 80 karakterdir (sınır değerler)")
+    @Tag("G-21")
     void ozetEnFazla80Karakter(int uzunluk, int beklenen) {
         assertEquals(beklenen, HistoryRepository.summarize("a".repeat(uzunluk)).length());
     }
 
     @Test
+    @Tag("G-21")
     void ozetteSatirSonlariVeFazlaBosluklarTekBoslugaIner() {
         assertEquals("merhaba dunya", HistoryRepository.summarize("  merhaba\n\n  dunya \n"));
     }
 
     @Test
+    @Tag("G-21")
     void uzunMetinVeritabaninaYalnizcaOzetOlarakYazilir() {
         repo.save(BEN, "x".repeat(300), 0, "DUSUK");
 
@@ -86,6 +95,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-22")
     void herIstemciYalnizcaKendiKaydiniGorur() {
         repo.save(BEN, "benim", 0, "DUSUK");
         repo.save(BASKASI, "onun", 0, "DUSUK");
@@ -95,6 +105,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-22")
     void temizlemeBaskasininKaydiniSilmez() {
         repo.save(BEN, "benim", 0, "DUSUK");
         repo.save(BASKASI, "onun", 0, "DUSUK");
@@ -106,6 +117,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-25")
     void tekKayitSilinirDigerleriKalir() {
         repo.save(BEN, "silinecek", 0, "DUSUK");
         repo.save(BEN, "kalacak", 0, "DUSUK");
@@ -117,6 +129,7 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    @Tag("G-25")
     void baskasininKaydiTekTekDeSilinemez() {
         repo.save(BASKASI, "onun", 0, "DUSUK");
         long id = repo.latest(BASKASI, 1).get(0).id();

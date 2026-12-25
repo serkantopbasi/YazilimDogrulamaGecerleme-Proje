@@ -28,6 +28,10 @@ mvn verify -DskipUnitTests=true   # integration testler
 mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && npm run build)
 ```
 
+Dokümanlar: [test planı](docs/test-plani.md), [test tasarımı](docs/test-tasarimi.md),
+[izlenebilirlik matrisi](docs/izlenebilirlik.md), [hata kayıtları](docs/hata-kayitlari.md).
+Yeni test veya gereksinim ekleyince matrisi güncelle: `mvn test -Dtraceability.update=true`.
+
 Kod kapsama raporu (JaCoCo): `mvn verify` sonrası `backend/target/site/jacoco/index.html` (unit) ve
 `backend/target/site/jacoco-it/index.html` (integration). CI'da `jacoco-unit` ve `jacoco-integration` artifact'ları olarak yüklenir.
 Son yerel ölçüm: unit testlerle satır kapsama %52, dal kapsama %56 (`Main`, Groq istemcisi ve `AgentMain` unit testlerde çalışmaz;

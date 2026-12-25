@@ -1,5 +1,6 @@
 package com.yazilimdogrulama.analiz;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** "Test et" sayfasının soruları gerçek analiz motoruyla tutarlı mı? Arayüz verisi kurallardan kopamaz. */
+@Tag("G-39")
 class QuizDataTest {
 
     private static final Path QUIZ = Path.of("..", "frontend", "src", "data", "quiz.json");

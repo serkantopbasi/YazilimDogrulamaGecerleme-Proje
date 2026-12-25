@@ -1,6 +1,6 @@
 # GüvenliNet Fonksiyonel Gereksinimler
 
-Sistem, kullanıcının verdiği Türkçe metni (mesaj veya bağlantı) analiz eder ve 0-100 arası bir risk puanı,
+[G-05] Sistem, kullanıcının verdiği Türkçe metni (mesaj veya bağlantı) analiz eder ve 0-100 arası bir risk puanı,
 risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterler (ı, İ, ş, ğ) fark etmez.
 
 ## Kurallar ve puanlar
@@ -27,76 +27,82 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
   markalarda yalnızca (a) denetlenir; bu yüzden "paypal-giris.xyz" yalnızca R4 ile eşleşir.
 - R11 Kısaltılmış bağlantı + acele birleşimi (+20): metinde kısaltılmış bağlantı (bit.ly, tinyurl.com, t.co, cutt.ly) VE
   R3'teki acele ifadelerinden biri varsa. R4 ve R3 ayrıca puan verdiği için bit.ly + "hemen" toplam 15+25+20 = 60 (YUKSEK) olur.
-- Kurallar R1-R11 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
-  yani tek bir işaret YUKSEK seviyeye ulaşmaz (YUKSEK için en az iki işaret gerekir).
-- Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
-- Toplam puan en fazla 100 olur.
+- [G-01] Kurallar R1-R11 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
+  yani tek bir işaret YUKSEK seviyeye ulaşmaz (YUKSEK için en az iki işaret gerekir). [G-02]
+- [G-03] Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
+- [G-04] Toplam puan en fazla 100 olur.
 
 ## Girdi koşulları ve hata yanıtları
-- Metin en fazla 5000 karakterdir; 5001 ve üzeri 400 döner. Arayüz sayacı uyarır ve "Analiz et" düğmesini kapatır.
-- Bağlantılar büyük harfle ("BIT.LY") veya tireye benzeyen farklı bir karakterle yazılsa da tanınır.
-- Bağlantıdan hemen sonra gelen noktalama (".", ",", ")" vb.) alan adının parçası sayılmaz.
-- /analyze ve /trace istek gövdesi en fazla 64 KB'tır; aşılırsa 413 döner.
-- `text` ve `url` metin, `followLinks` true/false olmalıdır; başka tipte değer 400 döner.
-- /health, /analyze ve /trace yalnızca tam adresle çalışır; "/analyzeXYZ" veya "/analyze/" 404 döner.
-- /analyze için IP başına dakikada en fazla 120 istek; aşılırsa 429.
-- Beklenmeyen sunucu hatasında 500 ve genel bir {"error"} döner; iç hata ayrıntısı istemciye verilmez.
+- [G-06] Metin en fazla 5000 karakterdir; 5001 ve üzeri 400 döner. Arayüz sayacı uyarır ve "Analiz et" düğmesini kapatır.
+- [G-07] Bağlantılar büyük harfle ("BIT.LY") veya tireye benzeyen farklı bir karakterle yazılsa da tanınır.
+- [G-08] Bağlantıdan hemen sonra gelen noktalama (".", ",", ")" vb.) alan adının parçası sayılmaz.
+- [G-09] /analyze ve /trace istek gövdesi en fazla 64 KB'tır; aşılırsa 413 döner.
+- [G-10] `text` ve `url` metin, `followLinks` true/false olmalıdır; başka tipte değer 400 döner.
+- [G-11] /health, /analyze ve /trace yalnızca tam adresle çalışır; "/analyzeXYZ" veya "/analyze/" 404 döner.
+- [G-12] /analyze için IP başına dakikada en fazla 120 istek; aşılırsa 429.
+- [G-13] Beklenmeyen sunucu hatasında 500 ve genel bir {"error"} döner; iç hata ayrıntısı istemciye verilmez.
 
 ## İşaretleme ve bağlantı hedefi
-- POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: özgün metinde eşleşen ifadelerin aralıkları, çakışanlar
+- [G-14] POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: özgün metinde eşleşen ifadelerin aralıkları, çakışanlar
   birleşik) ve `links` (metindeki bağlantılar, sondaki noktalama atılmış) bulunur.
 - İstek gövdesinde `followLinks: true` verilirse en fazla 3 bağlantı izlenir ve yanıta `destinations` eklenir. Bir bağlantı başka
   alan adına yönlendiriyor VE son adres R4 veya R10 ile eşleşiyorsa R12 (+30, "Bağlantı şüpheli bir hedefe yönlendiriyor")
-  bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına tabidir (429) ve geçmişe kaydedilmez.
-- followLinks verilmezse hiçbir bağlantı açılmaz; sonuç deterministiktir.
-- Arayüzde sonuç, işaretli mesajla birlikte yazdırılabilir / PDF olarak kaydedilebilir.
+  bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına tabidir (429) ve geçmişe kaydedilmez. [R12]
+- [G-15] followLinks verilmezse hiçbir bağlantı açılmaz; sonuç deterministiktir.
+- [G-16] Arayüzde sonuç, işaretli mesajla birlikte yazdırılabilir / PDF olarak kaydedilebilir.
 
 ## Seviyeler
-- 0-29 DUSUK, 30-59 ORTA, 60-100 YUKSEK.
+- [G-17] 0-29 DUSUK, 30-59 ORTA, 60-100 YUKSEK.
 
 ## API
-- POST /analyze, gövde: {"text": "..."} -> 200 {score, level, reasons, signals}
+- [G-18] POST /analyze, gövde: {"text": "..."} -> 200 {score, level, reasons, signals}
   signals her eşleşen kural için {id, reason, points} içerir; points toplamı (100 sınırı öncesi) puanı verir.
-- Metin boş, eksik veya JSON geçersizse 400 ve {"error": "..."}.
-- GET /analyze -> 405.
-- Her başarılı analiz H2 veritabanındaki `analyses` tablosuna kaydedilir (hatalı istekler kaydedilmez).
+- [G-19] Metin boş, eksik veya JSON geçersizse 400 ve {"error": "..."}.
+- [G-20] GET /analyze -> 405.
+- [G-21] Her başarılı analiz H2 veritabanındaki `analyses` tablosuna kaydedilir (hatalı istekler kaydedilmez).
   Gizlilik için tam metin değil, boşlukları sadeleştirilmiş ilk 80 karakter tutulur.
-- Geçmiş tarayıcıya özeldir: arayüz rastgele bir UUID üretir ve `X-Client-Id` başlığıyla gönderir. Herkes yalnızca kendi
+- [G-22] Geçmiş tarayıcıya özeldir: arayüz rastgele bir UUID üretir ve `X-Client-Id` başlığıyla gönderir. Herkes yalnızca kendi
   kayıtlarını görür ve siler. Başlık yoksa veya UUID değilse analiz yine yapılır ama kaydedilmez; GET /history boş liste
   döner, DELETE /history hiçbir şey silmez. Bu bir oturum açma sistemi değildir; kimlik yalnızca o tarayıcıda durur.
-- GET /history -> 200, o istemcinin en yeni başta en fazla 50 kaydı: [{id, summary, score, level, createdAt}] (createdAt ISO-8601 UTC).
-- DELETE /history -> 204, yalnızca o istemcinin geçmişini siler. Diğer yöntemler 405.
-- DELETE /history/{id} -> 204, yalnızca o istemciye ait tek kaydı siler. Kayıt yoksa, başkasına aitse veya kimlik
+- [G-23] GET /history -> 200, o istemcinin en yeni başta en fazla 50 kaydı: [{id, summary, score, level, createdAt}] (createdAt ISO-8601 UTC).
+- [G-24] DELETE /history -> 204, yalnızca o istemcinin geçmişini siler. Diğer yöntemler 405.
+- [G-25] DELETE /history/{id} -> 204, yalnızca o istemciye ait tek kaydı siler. Kayıt yoksa, başkasına aitse veya kimlik
   başlığı yoksa 404. Diğer yöntemler 405.
-- GET /history/csv -> 200 `text/csv`, o istemcinin en fazla 50 kaydı (Tarih;Puan;Seviye;Mesaj özeti), Türkçe Excel için
+- [G-26] GET /history/csv -> 200 `text/csv`, o istemcinin en fazla 50 kaydı (Tarih;Puan;Seviye;Mesaj özeti), Türkçe Excel için
   ";" ayraçlı ve UTF-8 BOM'lu. "=", "+", "-", "@" ile başlayan hücreler formül olarak çalışmasın diye "'" ile başlatılır.
   Diğer yöntemler 405. Bilinmeyen alt yol 404.
-- Geçmiş sayfasında mesaj özeti içinde arama (büyük/küçük harf ve ı/i farkı yok sayılır) ve risk seviyesine göre süzme
+- [G-27] Geçmiş sayfasında mesaj özeti içinde arama (büyük/küçük harf ve ı/i farkı yok sayılır) ve risk seviyesine göre süzme
   yapılır. Süzme yalnızca görünümü değiştirir; özet kutuları ve CSV tüm kayıtları kapsar.
-- Veritabanı adresi `DB_URL` ortam değişkeniyle verilir (ör. jdbc:h2:file:./data/gecmis); verilmezse bellek içi H2 kullanılır
+- [G-28] Veritabanı adresi `DB_URL` ortam değişkeniyle verilir (ör. jdbc:h2:file:./data/gecmis); verilmezse bellek içi H2 kullanılır
   (sunucu yeniden başlayınca geçmiş silinir; Render ücretsiz planda kalıcı disk yoktur).
 
 ## Bağlantı izleme ("Bağlantı nereye gidiyor?")
-Kullanıcı bir bağlantıyı yapıştırıp düğmeye basarsa bağlantı **sunucuda** izlenir; kullanıcının tarayıcısı, hesabı ve çerezleri
+[G-29] Kullanıcı bir bağlantıyı yapıştırıp düğmeye basarsa bağlantı **sunucuda** izlenir; kullanıcının tarayıcısı, hesabı ve çerezleri
 hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, yalnızca yanıt durumu ve `Location` başlığı okunur.
-- POST /trace, gövde: {"url": "..."} -> 200 {hops, finalUrl, finalHost, hostChanged, outcome, message, elapsedMs}.
+- [G-30] POST /trace, gövde: {"url": "..."} -> 200 {hops, finalUrl, finalHost, hostChanged, outcome, message, elapsedMs}.
   `hops` her adım için {url, host, status} içerir (bağlanılamadıysa status 0). Şemasız adres ("bit.ly/abc") https sayılır.
-- `hostChanged`: son alan adı ilk alan adından farklıysa true ("www." farkı sayılmaz).
-- `outcome`: TAMAM, ADIM_SINIRI (8 adım), DONGU, GUVENSIZ (zincirin sonraki adımı güvenlik denetimini geçemedi),
+- [G-31] `hostChanged`: son alan adı ilk alan adından farklıysa true ("www." farkı sayılmaz).
+- [G-32] `outcome`: TAMAM, ADIM_SINIRI (8 adım), DONGU, GUVENSIZ (zincirin sonraki adımı güvenlik denetimini geçemedi),
   ZAMAN_ASIMI (adım başına 5 sn, toplam 15 sn) veya ULASILAMADI.
-- Önce HEAD denenir; sunucu 403/405/501 verirse gövdesi okunmayan GET kullanılır. İstekte çerez, Referer ve Authorization yoktur.
-- Güvenlik (SSRF): yalnızca http/https ve 80/443 portları; kullanıcı adı/şifre içeren adresler reddedilir; alan adı çözümlenir ve
+- [G-33] Önce HEAD denenir; sunucu 403/405/501 verirse gövdesi okunmayan GET kullanılır. İstekte çerez, Referer ve Authorization yoktur.
+- [G-34] Güvenlik (SSRF): yalnızca http/https ve 80/443 portları; kullanıcı adı/şifre içeren adresler reddedilir; alan adı çözümlenir ve
   localhost, özel ağ (10/8, 172.16/12, 192.168/16), link-local (169.254/16, bulut metadata), CGNAT, ayrılmış ve IPv6 yerel
   adresler reddedilir. Aynı denetim yönlendirmenin **her adımında** tekrarlanır. Çözümlenen adreslerden biri bile iç ağdaysa red.
-- İlk adres geçersiz veya güvensizse 400 {"error"}; JSON geçersiz veya `url` yoksa 400; POST dışı yöntem 405.
-- IP başına dakikada en fazla 10 istek; aşılırsa 429.
+- [G-35] İlk adres geçersiz veya güvensizse 400 {"error"}; JSON geçersiz veya `url` yoksa 400; POST dışı yöntem 405.
+- [G-36] IP başına dakikada en fazla 10 istek; aşılırsa 429.
 - Bilinen sınır: DNS çözümlemesi denetim anında yapılır, bağlantı anında HttpClient yeniden çözer (DNS rebinding teorik riski).
   Canlıda Render'ın iç ağ erişimi ayrıca kısıtlıdır.
 
-- GET /health -> 200 {"status":"UP"}.
+- [G-37] GET /health -> 200 {"status":"UP"}.
 
 ## Rehber ve "Test et"
-- /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa gelirse yapılacak 5 adım.
-- /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevaptan sonra açıklama ve GüvenliNet'in eşleştirdiği
+- [G-38] /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa gelirse yapılacak 5 adım.
+- [G-39] /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevaptan sonra açıklama ve GüvenliNet'in eşleştirdiği
   kurallar gösterilir, sonda doğru sayısı verilir. Sorulardaki kural kimlikleri gerçek analiz motoruyla testte karşılaştırılır.
   İki soru bilerek motorun sınırını gösterir (yakalanamayan yakın taklidi ve yanlış alarm).
+
+## Site
+- [G-40] Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber, Test et ve Proje sayfaları ortak menü ve alt bilgiyle gezilir;
+  var olmayan adres 404 sayfası gösterir. Seçilen tema sayfalar arasında ve yenilemede korunur.
+- [G-41] "Nasıl çalışır" R1-R11 kurallarını puanlarıyla ve 3 risk seviyesini, "Proje" CI/CD adımlarını sırayla gösterir.
+- [G-42] Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir; sunucuya ulaşılamazsa kullanıcı uyarılır.

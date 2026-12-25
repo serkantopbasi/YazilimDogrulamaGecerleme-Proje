@@ -1,5 +1,6 @@
 package com.yazilimdogrulama;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,6 +66,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("G-30")
     void zinciriVeSonHedefiDoner() throws Exception {
         var res = send(api, "POST", "{\"url\":\"" + hedefUrl + "/kisa\"}");
 
@@ -79,6 +81,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("G-35")
     void gecersizAdresteIstekBasarisizOlur400() throws Exception {
         var res = send(api, "POST", "{\"url\":\"ftp://ornek.com\"}");
 
@@ -87,16 +90,19 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("G-35")
     void urlAlaniYoksa400Doner() throws Exception {
         assertEquals(400, send(api, "POST", "{}").statusCode());
     }
 
     @Test
+    @Tag("G-35")
     void bozukJsonda400Doner() throws Exception {
         assertEquals(400, send(api, "POST", "{bozuk").statusCode());
     }
 
     @Test
+    @Tag("G-35")
     void postDisindaYontem405Doner() throws Exception {
         assertEquals(405, send(api, "GET", null).statusCode());
     }
@@ -107,6 +113,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("G-36")
     void istekSiniriAsilinca429Doner() throws Exception {
         String govde = "{\"url\":\"" + hedefUrl + "/asil\"}";
         for (int i = 0; i < 3; i++) assertEquals(200, send(api, "POST", govde).statusCode());
@@ -115,6 +122,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("G-34")
     void canliAyardaYerelAdresReddedilir() throws Exception {
         // Varsayılan (katı) koruma: localhost'a izleme isteği iç ağa erişim sayılır
         HttpServer canli = Main.createServer(0, HistoryRepository.inMemory());
@@ -145,6 +153,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("R12")
     void supheliHedefeGidenBaglantiR12Ekler() throws Exception {
         supheliHedefeYonlendir();
         String metin = "bak http://localhost:" + hedef.getAddress().getPort() + "/tuzak";
@@ -160,6 +169,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("R12")
     void supheliOlmayanHedefPuaniDegistirmez() throws Exception {
         // 127.0.0.1 -> aynı alan adı: yönlendirme var ama alan adı değişmiyor
         JsonNode j = analiz("bak " + hedefUrl + "/kisa", true);
@@ -169,6 +179,7 @@ class TraceEndpointIT {
     }
 
     @Test
+    @Tag("R12")
     void baglantiIzlemeliAnalizSinirlidir() throws Exception {
         for (int i = 0; i < 3; i++) analiz("merhaba", true);
 

@@ -1,11 +1,14 @@
 package com.yazilimdogrulama.izleme;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
+@Tag("G-36")
+@Tag("G-12")
 class RateLimiterTest {
 
     private final AtomicLong now = new AtomicLong(1_000);

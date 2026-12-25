@@ -23,7 +23,8 @@ public class AgentMain {
         int count = Integer.parseInt(System.getenv().getOrDefault("AGENT_SCENARIO_COUNT", "12"));
         int maxFailures = Integer.parseInt(System.getenv().getOrDefault("AGENT_MAX_FAILURES", "2"));
 
-        String requirements = Files.readString(requirementsFile);
+        // [G-01] gibi izlenebilirlik kimlikleri LLM için anlamsız; token sınırı için çıkarılır.
+        String requirements = Files.readString(requirementsFile).replaceAll("\\[(G-\\d+|R12)\\] ?", "");
         String baseUrl = System.getenv("AGENT_BASE_URL");
         HttpServer local = null;
         if (baseUrl == null || baseUrl.isBlank()) {

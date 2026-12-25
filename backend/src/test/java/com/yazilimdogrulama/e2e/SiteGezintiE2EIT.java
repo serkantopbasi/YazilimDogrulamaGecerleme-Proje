@@ -65,6 +65,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(1)
     @DisplayName("Menü ve alt bilgi her sayfada görünür; aktif öğe açık sayfayı gösterir")
+    @Tag("G-40")
     void menuVeAltBilgiHerSayfadaGorunur() {
         menuVeAltBilgiDogrula(new AnaSayfasi(driver).ac(), "Ana sayfa");
         menuVeAltBilgiDogrula(new AnalizSayfasi(driver).ac(), "Analiz");
@@ -84,6 +85,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(2)
     @DisplayName("Menüden tıklayarak tüm sayfalar gezilebilir")
+    @Tag("G-40")
     void menuyleSayfalarArasindaGezilir() {
         AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
 
@@ -106,6 +108,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(3)
     @DisplayName("Marka (logo) bağlantısı ana sayfaya götürür")
+    @Tag("G-40")
     void markaAnaSayfayaGoturur() {
         ProjeSayfasi proje = new ProjeSayfasi(driver).ac();
 
@@ -117,6 +120,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(16)
     @DisplayName("Ana sayfa: başlık, örnek sonuç önizlemesi, 3 adım, 6 özellik ve 11 işaret görünür")
+    @Tag("G-40")
     void anaSayfaTanitimiGosterir() {
         AnaSayfasi ana = new AnaSayfasi(driver).ac();
 
@@ -130,6 +134,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(17)
     @DisplayName("Ana sayfadaki iki çağrı düğmesi de analiz sayfasına götürür")
+    @Tag("G-40")
     void anaSayfaCagrilariAnalizeGoturur() {
         AnaSayfasi ana = new AnaSayfasi(driver).ac();
         ana.analizeGit();
@@ -143,6 +148,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(4)
     @DisplayName("Nasıl çalışır: R1-R11 kuralları puanlarıyla ve 3 risk seviyesi listelenir")
+    @Tag("G-41")
     void nasilCalisirKurallariListeler() {
         NasilCalisirSayfasi sayfa = new NasilCalisirSayfasi(driver).ac();
 
@@ -156,6 +162,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(5)
     @DisplayName("Proje: CI/CD akışı Commit'ten Deploy'a 7 adımı sırayla gösterir")
+    @Tag("G-41")
     void projeSayfasiPipelineGosterir() {
         ProjeSayfasi sayfa = new ProjeSayfasi(driver).ac();
 
@@ -167,6 +174,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(6)
     @DisplayName("Var olmayan adres: 404 sayfası görünür ve ana sayfaya dönülebilir")
+    @Tag("G-40")
     void olmayanAdres404Gosterir() {
         BulunamadiSayfasi sayfa = new BulunamadiSayfasi(driver, "/olmayan-sayfa").ac();
 
@@ -193,6 +201,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(8)
     @DisplayName("Analiz yapılınca Geçmiş sayfasında özet, puan ve seviye görünür; temizleyince silinir")
+    @Tag("G-21")
     void analizGecmiseDuser() {
         (new GecmisSayfasi(driver).ac()).temizle();
 
@@ -214,6 +223,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(9)
     @DisplayName("Tema seçilince uygulanır ve sayfa yenilenip başka sayfaya geçilince korunur")
+    @Tag("G-40")
     void temaSecimiKorunur() {
         AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
         analiz.temaSec("orman");
@@ -250,6 +260,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(11)
     @DisplayName("Bir tarayıcıdaki analiz geçmişi başka bir tarayıcıda görünmez")
+    @Tag("G-22")
     void gecmisTarayiciyaOzeldir() {
         AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
         analiz.mesajYaz("hemen").analizEt();
@@ -270,6 +281,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(12)
     @DisplayName("Geçmişte arama ve seviye süzgeci listeyi daraltır; eşleşme yoksa bilgi verir")
+    @Tag("G-27")
     void gecmisteAramaVeSuzgec() {
         GecmisSayfasi gecmis = ikiKayitliGecmis();
 
@@ -285,6 +297,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(13)
     @DisplayName("Tek kayıt silinince yalnızca o kayıt gider ve sayfa yenilenince geri gelmez")
+    @Tag("G-25")
     void gecmistenTekKayitSilinir() {
         GecmisSayfasi gecmis = ikiKayitliGecmis();
 
@@ -308,6 +321,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(14)
     @DisplayName("Rehber: 7 dolandırıcılık türü ve 5 adım görünür; bağlantı analize götürür")
+    @Tag("G-38")
     void rehberTurleriVeAdimlariGosterir() {
         RehberSayfasi rehber = new RehberSayfasi(driver).ac();
 
@@ -321,6 +335,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(15)
     @DisplayName("Test et: 8 soru cevaplanır, doğru cevaplar sayılır ve test baştan başlatılabilir")
+    @Tag("G-39")
     void testEtSkoruSayar() {
         TestSayfasi test = new TestSayfasi(driver).ac();
 
@@ -341,6 +356,7 @@ class SiteGezintiE2EIT {
     @Test
     @Order(99)
     @DisplayName("Sunucu kapalıyken Geçmiş sayfası 'Sunucuya ulaşılamadı' uyarısı verir")
+    @Tag("G-42")
     void sunucuKapaliykenGecmisUyariGosterir() {
         ORTAM.backendiDurdur();
 

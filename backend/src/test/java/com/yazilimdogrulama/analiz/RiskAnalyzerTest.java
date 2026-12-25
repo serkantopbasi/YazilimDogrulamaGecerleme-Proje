@@ -1,5 +1,6 @@
 package com.yazilimdogrulama.analiz;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,6 +30,7 @@ class RiskAnalyzerTest {
     }
 
     @Test
+    @Tag("G-05")
     void buyukHarfVeTurkceKarakterlerdeAyniSonuc() {
         assertEquals(analyzer.analyze("KAZANDINIZ").score(), analyzer.analyze("kazandınız").score());
         // Turkce buyuk I/İ: "ACİL" -> "acil"
@@ -36,6 +38,7 @@ class RiskAnalyzerTest {
     }
 
     @Test
+    @Tag("G-04")
     void puanYuzuAsmaz() {
         AnalysisResult r = analyzer.analyze(
                 "Ödül kazandınız, hemen banka bilgi girin: http://x.xyz");
@@ -44,6 +47,7 @@ class RiskAnalyzerTest {
     }
 
     @Test
+    @Tag("G-03")
     void ayniKuralBirdenFazlaKezGecseBirKezSayilir() {
         assertEquals(15, analyzer.analyze("hemen hemen acil acil").score());
     }
@@ -55,6 +59,7 @@ class RiskAnalyzerTest {
     }
 
     @Test
+    @Tag("G-18")
     void sinyallerKuralKimligiGerekceVePuaniIcerir() {
         AnalysisResult r = analyzer.analyze("Ödül kazandınız, hemen girin");
         assertEquals(List.of(new Signal("R1", "Ödül kazandığınız iddiası", 30),
@@ -63,6 +68,7 @@ class RiskAnalyzerTest {
     }
 
     @Test
+    @Tag("G-19")
     void bosVeNullMetinHataFirlatir() {
         assertThrows(IllegalArgumentException.class, () -> analyzer.analyze(null));
         assertThrows(IllegalArgumentException.class, () -> analyzer.analyze("   "));

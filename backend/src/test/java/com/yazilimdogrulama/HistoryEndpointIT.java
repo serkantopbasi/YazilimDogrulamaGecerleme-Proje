@@ -1,5 +1,6 @@
 package com.yazilimdogrulama;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,12 +57,14 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-23")
     void baslangictaGecmisBos() throws Exception {
         assertEquals(200, send("GET", "/history", null).statusCode());
         assertEquals(0, gecmis().size());
     }
 
     @Test
+    @Tag("G-21")
     void analizYapilincaGecmiseKaydedilir() throws Exception {
         send("POST", "/analyze", "{\"text\":\"Ödül kazandınız, hemen girin\"}");
 
@@ -74,6 +77,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-21")
     void gecmisteTamMetinDegilIlk80KarakterVardir() throws Exception {
         String uzun = "hemen ".repeat(50).strip();
         send("POST", "/analyze", "{\"text\":\"" + uzun + "\"}");
@@ -82,6 +86,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-21")
     void hataliIstekGecmiseYazilmaz() throws Exception {
         send("POST", "/analyze", "{\"text\":\"\"}");
         send("POST", "/analyze", "{bozuk");
@@ -90,6 +95,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-23")
     void enYeniAnalizListeninBasindadir() throws Exception {
         send("POST", "/analyze", "{\"text\":\"birinci mesaj\"}");
         send("POST", "/analyze", "{\"text\":\"ikinci mesaj\"}");
@@ -98,6 +104,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-24")
     void deleteGecmisiTemizler() throws Exception {
         send("POST", "/analyze", "{\"text\":\"hemen\"}");
 
@@ -106,11 +113,13 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-24")
     void desteklenmeyenYontemde405Doner() throws Exception {
         assertEquals(405, send("POST", "/history", "{}").statusCode());
     }
 
     @Test
+    @Tag("G-22")
     void baskasiGecmisimiGoremez() throws Exception {
         send("POST", "/analyze", "{\"text\":\"gizli mesaj\"}");
 
@@ -118,6 +127,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-22")
     void baskasiGecmisimiSilemez() throws Exception {
         send("POST", "/analyze", "{\"text\":\"kalmali\"}");
 
@@ -128,6 +138,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-22")
     void kimliksizVeyaGecersizKimlikliAnalizKaydedilmez() throws Exception {
         assertEquals(200, send(null, "POST", "/analyze", "{\"text\":\"hemen\"}").statusCode());
         assertEquals(200, send("abc", "POST", "/analyze", "{\"text\":\"hemen\"}").statusCode());
@@ -145,6 +156,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-25")
     void tekKayitSilinir() throws Exception {
         send("POST", "/analyze", "{\"text\":\"birinci\"}");
         send("POST", "/analyze", "{\"text\":\"ikinci\"}");
@@ -157,6 +169,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-25")
     void baskasininKaydiniSilmeDenemesi404DonerVeKayitKalir() throws Exception {
         send("POST", "/analyze", "{\"text\":\"benim\"}");
         long id = gecmis().get(0).get("id").asLong();
@@ -167,6 +180,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-25")
     void gecersizAltYolGecmisiSilmez() throws Exception {
         send("POST", "/analyze", "{\"text\":\"kalmali\"}");
 
@@ -176,6 +190,7 @@ class HistoryEndpointIT {
     }
 
     @Test
+    @Tag("G-26")
     void csvYalnizcaKendiKayitlariniIcerir() throws Exception {
         send("POST", "/analyze", "{\"text\":\"benim mesajim\"}");
         send(BASKASI, "POST", "/analyze", "{\"text\":\"onun mesaji\"}");

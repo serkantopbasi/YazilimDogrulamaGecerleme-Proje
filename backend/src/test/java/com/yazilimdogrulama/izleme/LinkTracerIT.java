@@ -1,5 +1,7 @@
 package com.yazilimdogrulama.izleme;
 
+import org.junit.jupiter.api.Tag;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,6 +17,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Integration test: gerçek HTTP sunucusuna karşı yönlendirme zinciri izleme. */
 class LinkTracerIT {
@@ -54,6 +58,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-30")
     void yonlendirmesizBaglantiTekAdimdirVeTamamDoner() throws Exception {
         yanitla("/duz", 200);
 
@@ -68,6 +73,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-29")
     void yonlendirmeZinciriAdimAdimIzlenir() throws Exception {
         yonlendir("/a", 301, "/b");
         yonlendir("/b", 302, base + "/c");
@@ -85,6 +91,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-29")
     void goreliLocationBasligiCozulur() throws Exception {
         yonlendir("/x", 307, "/y");
         yanitla("/y", 200);
@@ -93,6 +100,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-31")
     void sonAlanAdiFarkliysaHostChangedTrueDoner() throws Exception {
         int port = server.getAddress().getPort();
         yonlendir("/git", 302, "http://localhost:" + port + "/vardi");
@@ -106,6 +114,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-33")
     void headReddedilirseGetIleDenenir() throws Exception {
         server.createContext("/head-yok", ex -> {
             if ("HEAD".equals(ex.getRequestMethod())) {
@@ -125,6 +134,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-32")
     void donguTespitEdilir() throws Exception {
         yonlendir("/l1", 302, "/l2");
         yonlendir("/l2", 302, "/l1");
@@ -136,6 +146,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-32")
     void uzunZincirAdimSiniirindaKesilir() throws Exception {
         server.createContext("/n", ex -> {
             int i = Integer.parseInt(ex.getRequestURI().getPath().substring("/n/".length()));
@@ -171,6 +182,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-32")
     void yonlendirmeGuvensizSemayaGidiyorsaDurdurulur() throws Exception {
         yonlendir("/k", 302, "file:///etc/passwd");
 
@@ -182,6 +194,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-32")
     void ulasilamayanAdresULASILAMADIDoner() throws Exception {
         int kapaliPort;
         try (ServerSocket s = new ServerSocket(0)) {
@@ -195,6 +208,7 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-33")
     void istekteCerezVeRefererYoktur() throws Exception {
         yanitla("/gizli", 200);
 
@@ -208,14 +222,46 @@ class LinkTracerIT {
     }
 
     @Test
+    @Tag("G-35")
     void ilkAdresGecersizseIstisnaFirlatir() {
         assertThrows(UnsafeUrlException.class, () -> tracer.trace("ftp://ornek.com/x"));
         assertThrows(UnsafeUrlException.class, () -> new LinkTracer(UrlGuard.strict()).trace("http://127.0.0.1/"));
     }
 
     @Test
+    @Tag("G-31")
     void wwwFarkiAlanAdiDegisikligiSayilmaz() {
         assertTrue(LinkTracer.sameSite("paypal.com", "www.paypal.com"));
         assertFalse(LinkTracer.sameSite("paypal.com", "paypal-giris.xyz"));
+    }
+
+    @Tag("G-32")
+    @Test
+    void yanitVermeyenSunucuZamanAsimiDoner() {
+        server.createContext("/yavas", ex -> {
+            try {
+                Thread.sleep(6_000); // adım sınırı 5 sn
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+
+        TraceResult r = assertDoesNotThrow(() -> tracer.trace(base + "/yavas"));
+
+        assertEquals("ZAMAN_ASIMI", r.outcome());
+        assertEquals(0, r.hops().get(0).status());
+    }
+
+    @Tag("G-33")
+    @ParameterizedTest
+    @ValueSource(ints = {403, 501})
+    void headIcinDigerRetKodlarindaDaGetDenenir(int kod) throws Exception {
+        server.createContext("/ret", ex -> {
+            ex.sendResponseHeaders("HEAD".equals(ex.getRequestMethod()) ? kod : 200, -1);
+            ex.close();
+        });
+
+        assertEquals(200, tracer.trace(base + "/ret").hops().get(0).status());
     }
 }

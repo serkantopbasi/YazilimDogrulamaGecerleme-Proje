@@ -1,5 +1,6 @@
 package com.yazilimdogrulama.izleme;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** SSRF koruması: iç ağa giden adresler reddedilir. DNS yerine sahte çözümleyici kullanılır. */
+@Tag("G-34")
 class UrlGuardTest {
 
     /** Her alan adını verilen IP'ye çözer (DNS'e çıkmaz). */
@@ -42,6 +44,7 @@ class UrlGuardTest {
     }
 
     @Test
+    @Tag("G-30")
     void semasizAdresHttpsOlarakTamamlanir() throws Exception {
         assertEquals("https", guardResolvingTo("8.8.8.8").check("bit.ly/abc123").getScheme());
     }

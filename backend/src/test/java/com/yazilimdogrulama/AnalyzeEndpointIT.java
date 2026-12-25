@@ -1,5 +1,6 @@
 package com.yazilimdogrulama;
 
+import org.junit.jupiter.api.Tag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,6 +43,7 @@ class AnalyzeEndpointIT {
     }
 
     @Test
+    @Tag("G-37")
     void healthEndpointCalisir() throws Exception {
         HttpResponse<String> res = CLIENT.send(
                 HttpRequest.newBuilder(URI.create(base + "/health")).build(),
@@ -52,6 +54,7 @@ class AnalyzeEndpointIT {
     }
 
     @Test
+    @Tag("G-18")
     void supheliMesajYuksekRiskDoner() throws Exception {
         String msg = "{\"text\":\"Tebrikler 50.000 TL kazandınız, hemen banka bilgilerinizi girin\"}";
         HttpResponse<String> res = post("/analyze", msg);
@@ -73,6 +76,7 @@ class AnalyzeEndpointIT {
     }
 
     @Test
+    @Tag("G-19")
     void bosMetinde400Doner() throws Exception {
         HttpResponse<String> res = post("/analyze", "{\"text\":\"\"}");
         assertEquals(400, res.statusCode());
@@ -80,12 +84,14 @@ class AnalyzeEndpointIT {
     }
 
     @Test
+    @Tag("G-19")
     void gecersizJsondaVeyaMetinYoksa400Doner() throws Exception {
         assertEquals(400, post("/analyze", "{bozuk").statusCode());
         assertEquals(400, post("/analyze", "{}").statusCode());
     }
 
     @Test
+    @Tag("G-20")
     void getIleAnalyzeCagrilirsa405Doner() throws Exception {
         HttpResponse<String> res = CLIENT.send(
                 HttpRequest.newBuilder(URI.create(base + "/analyze")).GET().build(),

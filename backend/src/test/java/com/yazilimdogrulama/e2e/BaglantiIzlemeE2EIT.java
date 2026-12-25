@@ -53,6 +53,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Yönlendiren bağlantı adım adım gösterilir ve alan adı değişimi uyarılır")
+    @Tag("G-29")
     void yonlendirmeZinciriGorunur() {
         sayfa.izlenecekBaglantiYaz(ORTAM.yonlendirenAdres()).izle();
 
@@ -64,6 +65,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Mesajdaki bağlantı tek tıkla izleme kutusuna alınır")
+    @Tag("G-29")
     void mesajdakiBaglantiAlinir() {
         sayfa.mesajYaz("Paketiniz bekliyor, hemen tıklayın: " + ORTAM.yonlendirenAdres());
 
@@ -86,6 +88,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Desteklenmeyen adres türü anlaşılır bir hata verir")
+    @Tag("G-35")
     void desteklenmeyenAdresHataVerir() {
         sayfa.izlenecekBaglantiYaz("ftp://ornek.com/dosya").izle();
 
@@ -94,6 +97,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Sonuçta riskli ifadeler mesajın üzerinde işaretlenir")
+    @Tag("G-14")
     void riskliIfadelerIsaretlenir() {
         sayfa.mesajYaz("Ödül kazandınız, hemen gelin").analizEt();
 
@@ -102,6 +106,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Mesajdaki bağlantının hedefi isteğe bağlı olarak kontrol edilir")
+    @Tag("R12")
     void baglantiHedefiKontrolEdilir() {
         sayfa.mesajYaz("Bakın: " + ORTAM.yonlendirenAdres()).analizEt();
 
@@ -113,6 +118,7 @@ class BaglantiIzlemeE2EIT {
 
     @Test
     @DisplayName("Rapor yazdırma düğmesi tarayıcının yazdırma penceresini açar")
+    @Tag("G-16")
     void raporYazdirilir() {
         sayfa.mesajYaz("hemen").analizEt();
 
