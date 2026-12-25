@@ -17,12 +17,13 @@ public class ReportWriter {
         sb.append("## Senaryo Sonuclari\n\n");
         sb.append("Toplam: ").append(results.size()).append(" | Gecen: ").append(passed)
                 .append(" | Kalan: ").append(results.size() - passed).append("\n\n");
-        sb.append("| # | Senaryo | Beklenen | Gerceklesen | Sonuc |\n|---|---|---|---|---|\n");
+        sb.append("| # | Senaryo | Girdi | Beklenen | Gerceklesen | Sonuc |\n|---|---|---|---|---|---|\n");
         int i = 1;
         for (ScenarioResult r : results) {
             String expected = r.scenario().expectedLevel()
                     + (r.scenario().expectedScore() != null ? " (" + r.scenario().expectedScore() + ")" : "");
             sb.append("| ").append(i++).append(" | ").append(escape(r.scenario().name())).append(" | ")
+                    .append(escape(r.scenario().input())).append(" | ")
                     .append(expected).append(" | ").append(r.actualLevel()).append(" (").append(r.actualScore())
                     .append(") | ").append(r.passed() ? "GECTI" : "KALDI").append(" |\n");
         }

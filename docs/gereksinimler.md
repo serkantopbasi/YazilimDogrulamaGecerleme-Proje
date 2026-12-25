@@ -34,6 +34,7 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 
 ## Girdi koşulları ve hata yanıtları
 - Metin en fazla 5000 karakterdir; 5001 ve üzeri 400 döner. Arayüz sayacı uyarır ve "Analiz et" düğmesini kapatır.
+- Bağlantılar büyük harfle ("BIT.LY") veya tireye benzeyen farklı bir karakterle yazılsa da tanınır.
 - Bağlantıdan hemen sonra gelen noktalama (".", ",", ")" vb.) alan adının parçası sayılmaz.
 - /analyze ve /trace istek gövdesi en fazla 64 KB'tır; aşılırsa 413 döner.
 - `text` ve `url` metin, `followLinks` true/false olmalıdır; başka tipte değer 400 döner.

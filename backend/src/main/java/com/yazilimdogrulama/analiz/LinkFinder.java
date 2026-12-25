@@ -24,10 +24,20 @@ final class LinkFinder {
 
     private LinkFinder() {}
 
-    static List<String> links(String text) {
+    /**
+     * Alan adı karşılaştırması için: Türkçe küçültme büyük "I" harfini "ı" yaptığından "BIT.LY" kaçıyordu; "ı" burada
+     * "i" sayılır. Tireye benzeyen karakterler (U+2010, U+2011, U+2012) de "-" olur. Uzunluk değişmez.
+     */
+    static String fold(String text) {
+        return text.replace('ı', 'i').replace('\u2010', '-').replace('\u2011', '-').replace('\u2012', '-');
+    }
+
+    /** Bulunan bağlantılar girdideki yazımıyla döner (işaretleme konumları için). */
+    static List<String> links(String original) {
+        String text = fold(original);
         List<String> found = new ArrayList<>();
         var withScheme = WITH_SCHEME.matcher(text);
-        while (withScheme.find()) found.add(withScheme.group());
+        while (withScheme.find()) found.add(original.substring(withScheme.start(), withScheme.end()));
         var candidate = CANDIDATE.matcher(text);
         while (candidate.find()) {
             int length = domainLength(candidate.group());
@@ -36,7 +46,7 @@ final class LinkFinder {
             if (end < text.length() && "/?#".indexOf(text.charAt(end)) >= 0) {
                 while (end < text.length() && !Character.isWhitespace(text.charAt(end))) end++;
             }
-            found.add(text.substring(candidate.start(), end));
+            found.add(original.substring(candidate.start(), end));
         }
         return found;
     }
@@ -56,7 +66,7 @@ final class LinkFinder {
 
     /** Bağlantıdan şemayı, yolu, kimlik bilgisini ve portu atıp yalnızca alan adını döndürür. */
     static String host(String link) {
-        String h = link.replaceFirst("^(https?://)?", "").split("[/?#]")[0];
+        String h = fold(link).replaceFirst("^(https?://)?", "").split("[/?#]")[0];
         h = h.substring(h.lastIndexOf('@') + 1);
         int port = h.indexOf(':');
         if (port >= 0) h = h.substring(0, port);
@@ -72,8 +82,11 @@ final class LinkFinder {
      */
     static boolean isShortener(String link, List<String> shorteners) {
         String host = host(link);
+        link = fold(link);
         boolean scheme = link.startsWith("http") || link.startsWith("www.");
         if (!scheme && !link.contains("/")) return false;
-        return shorteners.stream().anyMatch(s -> host.equals(s) || host.endsWith("." + s) || (scheme && link.contains(s)));
+        String folded = link;
+        return shorteners.stream()
+                .anyMatch(s -> host.equals(s) || host.endsWith("." + s) || (scheme && folded.contains(s)));
     }
 }

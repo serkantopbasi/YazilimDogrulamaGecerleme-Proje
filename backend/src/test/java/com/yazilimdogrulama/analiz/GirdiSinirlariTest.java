@@ -68,4 +68,27 @@ class GirdiSinirlariTest {
     void sondakiNoktalamaSonucuDegistirmez(String text, int score) {
         assertEquals(score, analyzer.analyze(text).score());
     }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "GARANTI-GIRIS.TOP|55",
+            "https://SIKINTILI.CLICK|25",
+            "HEMEN BIT.LY/abc123|60",
+            "WWW.TINYURL.COM/x|25",
+            "garanti\u2011giris.com|30",
+    })
+    @DisplayName("Regresyon: büyük harf ve tire benzeri karakter bağlantıyı gizlemez")
+    void buyukHarfVeFarkliTireGizlemez(String text, int score) {
+        assertEquals(score, analyzer.analyze(text).score());
+    }
+
+    @Test
+    @DisplayName("Büyük harfli bağlantı özgün yazımıyla listelenir ve işaretlenir")
+    void buyukHarfliBaglantiIsaretlenir() {
+        var result = analyzer.analyze("bak BIT.LY/AbC");
+
+        assertEquals(List.of("BIT.LY/AbC"), result.links());
+        assertEquals(4, result.highlights().get(0).start());
+        assertEquals(14, result.highlights().get(0).end());
+    }
 }

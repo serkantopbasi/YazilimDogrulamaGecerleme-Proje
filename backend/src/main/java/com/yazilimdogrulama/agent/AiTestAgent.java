@@ -2,6 +2,7 @@ package com.yazilimdogrulama.agent;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -13,8 +14,10 @@ public class AiTestAgent {
     static final String SYSTEM_PROMPT = """
             Sen bir yazilim test uzmanisin. Verilen gereksinimlere gore test senaryolari uretirsin.
             SADECE gecerli JSON dondur, baska aciklama yazma. Bicim:
-            {"scenarios":[{"name":"kisa ad","input":"analiz edilecek metin","expectedLevel":"DUSUK|ORTA|YUKSEK","expectedScore":0}]}
-            expectedScore'u gereksinimlerdeki puanlara gore dikkatlice hesapla.
+            {"scenarios":[{"name":"kisa ad","input":"analiz edilecek metin","matchedRules":["R1","R3"],"expectedLevel":"DUSUK|ORTA|YUKSEK","expectedScore":0}]}
+            matchedRules: input metninde eslesen TUM kurallar; hicbiri eslesmiyorsa []. Once input'u yaz, sonra her
+            kuralin anahtar ifadelerini metinde harfi harfine ara (ornek: "hemen" gecen her metin R3'e de uyar).
+            Ifade birebir gecmiyorsa kurali yazma. Puan ve seviye matchedRules listesinden hesaplanir.
             Normal, sinir deger, buyuk/kucuk harf, Turkce karakter, tekrar eden kelime ve zararsiz metin vakalarini kapsa.
             """;
 
@@ -29,20 +32,20 @@ public class AiTestAgent {
     public List<Scenario> generateScenarios(String requirements, int count) throws IOException, InterruptedException {
         String user = "Gereksinimler:\n" + requirements + "\n\nTam olarak " + count + " senaryo uret.";
         try {
-            return requestScenarios(user);
+            return requestScenarios(user, ScenarioParser.rulePoints(requirements));
         } catch (UnusableAnswerException e) {
             // Model ara sira yarim veya bozuk JSON donduruyor; pipeline'i kirmadan bir kez daha istenir.
             System.out.println("LLM yaniti kullanilamadi, bir kez daha denenecek: " + e.getMessage());
-            return requestScenarios(user);
+            return requestScenarios(user, ScenarioParser.rulePoints(requirements));
         }
     }
 
     /** Ag hatalari oldugu gibi firlatilir; yalnizca okunamayan veya bos yanit UnusableAnswerException olur. */
-    private List<Scenario> requestScenarios(String user) throws IOException, InterruptedException {
+    private List<Scenario> requestScenarios(String user, Map<String, Integer> rulePoints) throws IOException, InterruptedException {
         String answer = llm.complete(SYSTEM_PROMPT, user);
         List<Scenario> scenarios;
         try {
-            scenarios = ScenarioParser.parse(answer);
+            scenarios = ScenarioParser.parse(answer, rulePoints);
         } catch (IOException e) {
             throw new UnusableAnswerException(e.getMessage());
         }

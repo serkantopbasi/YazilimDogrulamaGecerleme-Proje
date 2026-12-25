@@ -38,4 +38,43 @@ class ScenarioParserTest {
     void jsonYoksaHataFirlatir() {
         assertThrows(IOException.class, () -> ScenarioParser.parse("uzgunum yapamam"));
     }
+
+    private static Scenario parseOne(String fields) throws Exception {
+        var points = ScenarioParser.rulePoints("""
+                - R1 Ödül iddiası (+30): x
+                - R3 Acele ettirme (+15): y
+                - R11 Kısaltılmış bağlantı + acele birleşimi (+20): z
+                """);
+        return ScenarioParser.parse("{\"scenarios\":[{\"input\":\"x\"," + fields + "}]}", points).get(0);
+    }
+
+    @org.junit.jupiter.api.Test
+    void puanVeSeviyeKuralListesindenHesaplanir() throws Exception {
+        Scenario s = parseOne("\"matchedRules\":[\"R1\",\"r3\",\"R3\"],\"expectedLevel\":\"DUSUK\",\"expectedScore\":30");
+        org.junit.jupiter.api.Assertions.assertEquals(45, s.expectedScore());
+        org.junit.jupiter.api.Assertions.assertEquals("ORTA", s.expectedLevel());
+    }
+
+    @org.junit.jupiter.api.Test
+    void bosKuralListesiSifirPuandir() throws Exception {
+        Scenario s = parseOne("\"matchedRules\":[],\"expectedLevel\":\"ORTA\",\"expectedScore\":40");
+        org.junit.jupiter.api.Assertions.assertEquals(0, s.expectedScore());
+        org.junit.jupiter.api.Assertions.assertEquals("DUSUK", s.expectedLevel());
+    }
+
+    @org.junit.jupiter.api.Test
+    void bilinmeyenKuralVeyaListeYoksaModelinDegeriKalir() throws Exception {
+        for (String fields : new String[] {"\"matchedRules\":[\"R99\"],", ""}) {
+            Scenario s = parseOne(fields + "\"expectedLevel\":\"ORTA\",\"expectedScore\":40");
+            org.junit.jupiter.api.Assertions.assertEquals(40, s.expectedScore());
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void gercekGereksinimlerdenOnBirKuralinPuaniOkunur() throws Exception {
+        var points = ScenarioParser.rulePoints(
+                java.nio.file.Files.readString(java.nio.file.Path.of("../docs/gereksinimler.md")));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of(30, 35, 15, 25, 30, 20, 25, 25, 30, 30, 20), java.util.List.copyOf(points.values()));
+    }
 }
