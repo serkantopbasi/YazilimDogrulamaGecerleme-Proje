@@ -34,7 +34,7 @@ jobs:
         run: cat backend/target/dogruluk-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Kapsama raporunu yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-unit
           path: backend/target/site/jacoco
@@ -55,7 +55,7 @@ jobs:
         working-directory: backend
       - name: Kapsama raporunu yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-integration
           path: backend/target/site/jacoco-it
@@ -100,7 +100,7 @@ jobs:
         working-directory: backend
       - name: Raporlari yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: quality-reports
           path: |
@@ -140,7 +140,7 @@ jobs:
         run: cat backend/target/erisilebilirlik-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Raporu yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: accessibility-${{ matrix.browser }}
           path: backend/target/erisilebilirlik-raporu.md
@@ -170,7 +170,7 @@ jobs:
         run: cat performans-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Raporu yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: performance-report
           path: performans-raporu.md
@@ -246,7 +246,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       - name: Raporu yukle
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: ai-agent-report
           path: backend/target/ai-agent-report.md
