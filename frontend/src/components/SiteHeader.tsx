@@ -68,7 +68,7 @@ export function SiteHeader() {
       </nav>
 
       <div className="hidden border-t border-white/5 px-6 py-5 lg:block">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Tema</p>
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Tema</p>
         <ThemeSwitcher />
       </div>
     </aside>

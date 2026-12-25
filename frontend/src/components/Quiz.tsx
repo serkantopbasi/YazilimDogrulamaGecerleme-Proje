@@ -25,7 +25,7 @@ export function Quiz() {
             setCorrect(0);
             setAnswer(null);
           }}
-          className="mt-5 rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+          className="mt-5 rounded-xl bg-blue-500 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-blue-400"
         >
           Baştan başla
         </button>
@@ -44,7 +44,7 @@ export function Quiz() {
 
   return (
     <section className="mt-6 rounded-2xl glass p-5">
-      <p data-testid="quiz-progress" className="text-xs uppercase tracking-widest text-slate-500">
+      <p data-testid="quiz-progress" className="text-xs uppercase tracking-widest text-slate-400">
         Soru {index + 1}/{QUESTIONS.length}
       </p>
       <p data-testid="quiz-message" className="mt-3 rounded-xl bg-white/5 px-4 py-3 font-mono text-sm break-words">
@@ -78,7 +78,7 @@ export function Quiz() {
             {answer === q.scam ? "Doğru!" : "Yanlış."} Bu mesaj {q.scam ? "dolandırıcılık" : "güvenli"}.
           </p>
           <p className="mt-2 text-sm text-slate-400">{q.explanation}</p>
-          <p data-testid="quiz-rules" className="mt-2 text-xs text-slate-500">
+          <p data-testid="quiz-rules" className="mt-2 text-xs text-slate-400">
             GüvenliNet puanı: {score}/100
             {matched.length > 0 && ` · ${matched.map((r) => `${r.id} ${r.title}`).join(", ")}`}
           </p>
@@ -89,7 +89,7 @@ export function Quiz() {
               setIndex(index + 1);
               setAnswer(null);
             }}
-            className="mt-4 rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+            className="mt-4 rounded-xl bg-blue-500 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-blue-400"
           >
             {index + 1 === QUESTIONS.length ? "Sonucu gör" : "Sonraki soru"}
           </button>

@@ -193,7 +193,7 @@ export default function HistoryPage() {
                       <p data-testid="history-summary" className="truncate font-mono text-sm text-slate-200">
                         {e.summary}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500">{formatDate(e.createdAt)}</p>
+                      <p className="mt-0.5 text-xs text-slate-400">{formatDate(e.createdAt)}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span data-testid="history-score" className={`font-mono text-sm tabular-nums ${info.text}`}>

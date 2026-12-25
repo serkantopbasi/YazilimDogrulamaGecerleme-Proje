@@ -26,7 +26,7 @@ export default function ProjectPage() {
         </header>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">CI/CD akışı</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">CI/CD akışı</h2>
           <ol data-testid="pipeline" className="relative mt-3 space-y-3 before:absolute before:bottom-6 before:left-[2.05rem] before:top-6 before:w-px before:bg-gradient-to-b before:from-blue-500/60 before:to-transparent">
             {PIPELINE.map((step, i) => (
               <li
@@ -52,7 +52,7 @@ export default function ProjectPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Teknolojiler</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Teknolojiler</h2>
           <ul data-testid="stack" className="mt-3 grid gap-3 sm:grid-cols-2">
             {STACK.map((s) => (
               <li key={s.id} className="rounded-2xl glass p-4">

@@ -9,10 +9,10 @@ ettiğini (regresyon) kanıtlamak.
 
 ## 2. Kapsam
 **Kapsamda:** kural motoru (R1-R12), HTTP API, analiz geçmişi ve H2 veritabanı, bağlantı izleme ve SSRF koruması,
-web arayüzü.
+web arayüzü; performans, güvenlik taraması, erişilebilirlik ve ikinci tarayıcı.
 
-**Şu an kapsam dışı (planlı):** performans, güvenlik taraması, erişilebilirlik, ikinci tarayıcı ve kural motorunun
-gerçek mesajlardaki doğruluk ölçümü (geçerleme). Bkz. [PLAN.md](PLAN.md), Aşama 3 ve 4.
+**Şu an kapsam dışı (planlı):** kural motorunun gerçek mesajlardaki doğruluk ölçümü (geçerleme).
+Bkz. [PLAN.md](PLAN.md), Aşama 4.
 
 **Kapsam dışı:** Render ve Groq altyapısının kendisi.
 
@@ -22,7 +22,7 @@ gerçek mesajlardaki doğruluk ölçümü (geçerleme). Bkz. [PLAN.md](PLAN.md),
 |---|---|---|---|---|---|
 | Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 329 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 85 |
-| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome headless | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 42 |
+| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 56 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 42 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
 
@@ -49,11 +49,24 @@ CI'daki "Kalite Kapıları" ve "Frontend Build" işleri; biri kırılırsa E2E, 
 CodeQL ayrı bir iş akışıdır; bulguları GitHub Security sekmesinde gösterir ve deploy'u durdurmaz.
 Durağan içerik sayfaları arayüz kapsamasına dahil değildir; E2E ile sınanır.
 
+### Fonksiyonel olmayan testler
+
+| Tür | Ne sınanır | Geçme ölçütü | Nasıl koşulur | Rapor |
+|---|---|---|---|---|
+| Performans (k6) | `POST /analyze`, geçmişe yazma dahil; 20 sanal kullanıcı, 45 sn | p95 < 300 ms, hata < %1 | `k6 run perf/analyze.js` (backend açıkken) | CI özeti, `performance-report` |
+| Güvenlik (OWASP ZAP baseline) | Yerelde açılan arayüz ve API; yalnızca pasif tarama | yüksek riskli bulgu yok | CI `security-test` | CI özeti, `zap-web`, `zap-api` |
+| Erişilebilirlik (axe-core) | 8 sayfa, analiz sonucu, dolu geçmiş, 5 renk teması | ciddi veya kritik ihlal yok | E2E içinde | `target/erisilebilirlik-raporu.md`, CI özeti |
+| İkinci tarayıcı | Tüm E2E testleri Firefox'ta | hepsi geçer | `E2E_BROWSER=firefox mvn verify -Pe2e` | CI `e2e-test (firefox)` |
+
+Sınırlar: performans CI sunucusunda ölçülür, canlı (ücretsiz Render) süresini göstermez. ZAP baseline saldırı denemesi
+yapmaz; API için yalnızca verilen adresten ulaşılanları görür. axe otomatik bulunabilen ihlalleri yakalar, elle
+klavye ve ekran okuyucu denemesinin yerini tutmaz.
+
 ## 5. Ortam
-- Java 21, Maven, Node 22, Chrome (headless). Veritabanı bellek içi H2.
+- Java 21, Maven, Node 22, Chrome ve Firefox (headless). Veritabanı bellek içi H2.
 - E2E için 8080 (backend, testin içinde başlar) ve 3000 (frontend) portları boş olmalı; önce `cd frontend && npm run build`.
   8080 doluysa frontend `NEXT_PUBLIC_API_URL` ile, testler `E2E_BACKEND_PORT` ile başka porta alınır.
-- CI: GitHub Actions, `ubuntu-latest`. Sıra: Unit → Integration, Frontend Build ve Kalite Kapıları → E2E → AI Agent → Deploy.
+- CI: GitHub Actions, `ubuntu-latest`. Sıra: Unit → Integration, Frontend Build ve Kalite Kapıları → E2E (iki tarayıcı), Performans ve Güvenlik → AI Agent → Deploy.
 - Canlı: Render. Deploy sonrası `/health` sürümü commit ile karşılaştırılır.
 
 ## 6. Giriş ve çıkış ölçütleri
@@ -64,6 +77,7 @@ Durağan içerik sayfaları arayüz kapsamasına dahil değildir; E2E ile sınan
 - AI Agent'ta en fazla 2 senaryo kalır.
 - Her gereksinimin en az bir testi vardır.
 - Kalite kapıları geçer.
+- Performans, güvenlik ve erişilebilirlik ölçütleri sağlanır.
 - Açık "yüksek" önem dereceli hata kaydı yoktur.
 
 **Askıya alma:** derleme kırılırsa veya test ortamı kurulamıyorsa sonraki seviyeler koşulmaz.

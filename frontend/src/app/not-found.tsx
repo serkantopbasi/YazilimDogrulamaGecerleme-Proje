@@ -12,7 +12,7 @@ export default function NotFound() {
         <Link
           href="/"
           data-testid="not-found-home"
-          className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+          className="mt-6 inline-block rounded-xl bg-blue-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-blue-400"
         >
           Analiz sayfasına dön
         </Link>

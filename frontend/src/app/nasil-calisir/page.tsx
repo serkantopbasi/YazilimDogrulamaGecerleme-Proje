@@ -19,7 +19,7 @@ export default function HowItWorksPage() {
         </header>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Risk seviyeleri</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Risk seviyeleri</h2>
           <ul data-testid="levels" className="mt-3 grid gap-3 sm:grid-cols-3">
             {LEVELS.map((l) => (
               <li
@@ -35,7 +35,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Kurallar</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Kurallar</h2>
           <ul data-testid="rules" className="mt-3 grid gap-3 md:grid-cols-2">
             {RULES.map((r) => (
               <li
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-slate-400">
             Tek bir kural en fazla 35 puan verir; bu yüzden tek işaret tek başına &quot;Yüksek risk&quot; üretmez.
           </p>
           <div data-testid="link-rule" className="mt-4 rounded-2xl glass p-4">

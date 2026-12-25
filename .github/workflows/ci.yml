@@ -105,9 +105,13 @@ jobs:
             backend/target/pit-reports
 
   e2e-test:
-    name: E2E Test (Selenium)
+    name: E2E Test (Selenium, ${{ matrix.browser }})
     needs: [integration-test, frontend-build, quality-gates]
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -123,13 +127,103 @@ jobs:
       - name: Frontend derle
         run: npm ci && npm run build
         working-directory: frontend
-      - name: Selenium E2E testleri (Chrome headless)
+      - name: Selenium E2E ve erisilebilirlik testleri (headless)
         run: mvn -B verify -Pe2e -DskipUnitTests=true
         working-directory: backend
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+      - name: Erisilebilirlik raporunu ozete yaz
+        if: always()
+        run: cat backend/target/erisilebilirlik-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Raporu yukle
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: accessibility-${{ matrix.browser }}
+          path: backend/target/erisilebilirlik-raporu.md
+
+  performance-test:
+    name: Performans Testi (k6)
+    needs: [integration-test, frontend-build, quality-gates]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: grafana/setup-k6-action@v1
+      - name: Backend baslat
+        run: |
+          mvn -B -q compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+            -Dexec.mainClass=com.yazilimdogrulama.Main > ../backend.log 2>&1 &
+          timeout 120 sh -c 'until curl -fsS http://localhost:8080/health; do sleep 2; done'
+        working-directory: backend
+      - name: Yuk testi (p95 < 300 ms, hata < %1)
+        run: k6 run perf/analyze.js
+      - name: Raporu ozete yaz
+        if: always()
+        run: cat performans-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Raporu yukle
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: performance-report
+          path: performans-raporu.md
+
+  security-test:
+    name: Guvenlik Taramasi (ZAP)
+    needs: [integration-test, frontend-build, quality-gates]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - hedef: web
+            url: http://localhost:3000
+          - hedef: api
+            url: http://localhost:8080/health
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend derle ve baslat
+        run: |
+          npm ci && npm run build
+          npm run start > ../frontend.log 2>&1 &
+          timeout 60 sh -c 'until curl -fsS -o /dev/null http://localhost:3000; do sleep 2; done'
+        working-directory: frontend
+      - name: Backend baslat
+        run: |
+          mvn -B -q compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+            -Dexec.mainClass=com.yazilimdogrulama.Main > ../backend.log 2>&1 &
+          timeout 120 sh -c 'until curl -fsS http://localhost:8080/health; do sleep 2; done'
+        working-directory: backend
+      - name: OWASP ZAP baseline taramasi
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ matrix.url }}
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap-${{ matrix.hedef }}
+      - name: Yuksek riskli bulgu olmamali
+        run: |
+          jq -r '.site[].alerts[] | "\(.riskdesc) | \(.name)"' report_json.json | tee bulgular.txt
+          { echo "### ZAP bulgulari (${{ matrix.hedef }})"; sed 's/^/- /' bulgular.txt; } >> "$GITHUB_STEP_SUMMARY"
+          test "$(jq '[.site[].alerts[] | select(.riskcode == "3")] | length' report_json.json)" -eq 0
 
   ai-agent-test:
     name: AI Agent Test
-    needs: e2e-test
+    needs: [e2e-test, performance-test, security-test]
     # Dependabot PR'larina GitHub repo secret'larini (GROQ_API_KEY) vermez; bu job orada atlanir.
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest

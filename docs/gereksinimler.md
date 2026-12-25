@@ -106,3 +106,7 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
   var olmayan adres 404 sayfası gösterir. Seçilen tema sayfalar arasında ve yenilemede korunur.
 - [G-41] "Nasıl çalışır" R1-R11 kurallarını puanlarıyla ve 3 risk seviyesini, "Proje" CI/CD adımlarını sırayla gösterir.
 - [G-42] Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir; sunucuya ulaşılamazsa kullanıcı uyarılır.
+
+## Erişilebilirlik ve güvenlik başlıkları
+- [G-43] Arayüz sayfalarında axe-core ile ciddi veya kritik erişilebilirlik ihlali bulunmaz.
+- [G-44] Arayüz `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy` başlıklarını gönderir; `X-Powered-By` göndermez.

@@ -15,6 +15,7 @@
     <junit.version>5.11.4</junit.version>
     <selenium.version>4.27.0</selenium.version>
     <jackson.version>2.23.1</jackson.version>
+    <axe.version>4.14.1</axe.version>
     <h2.version>2.3.232</h2.version>
     <skipUnitTests>false</skipUnitTests>
     <!-- E2E (Selenium) testleri varsayilan olarak kosmaz; 'mvn verify -Pe2e' ile kosar -->
@@ -37,6 +38,12 @@
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.deque.html.axe-core</groupId>
+      <artifactId>selenium</artifactId>
+      <version>${axe.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
