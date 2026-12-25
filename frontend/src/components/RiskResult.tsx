@@ -36,7 +36,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
       </div>
 
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">İncelenen mesaj</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">İncelenen mesaj</h2>
         <div className="mt-2 rounded-xl glass p-4">
           <HighlightedMessage text={text} highlights={result.highlights} />
         </div>
@@ -44,7 +44,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
 
       {result.links.length > 0 && (
         <div data-testid="links">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Mesajdaki bağlantılar</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Mesajdaki bağlantılar</h2>
           <ul className="mt-2 space-y-2">
             {result.links.map((link) => {
               const d = result.destinations?.find((x) => x.link === link);
@@ -79,7 +79,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
       )}
 
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Tespit edilen sinyaller</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Tespit edilen sinyaller</h2>
         {result.signals.length === 0 && (
           <p className="mt-3 text-sm text-slate-400">Hiçbir risk kuralı eşleşmedi.</p>
         )}
@@ -112,7 +112,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
       </div>
 
       <div className="rounded-xl glass p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Önerilen aksiyon</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Önerilen aksiyon</h2>
         <ul data-testid="actions" className="mt-2 space-y-1.5 text-sm text-slate-300">
           {info.actions.map((a) => (
             <li key={a} className="flex gap-2">

@@ -97,7 +97,7 @@ export default function Home() {
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {/* Girdi paneli */}
           <section className="rounded-2xl glass p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Analiz edilecek içerik</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Analiz edilecek içerik</h2>
             <label htmlFor="message" className="sr-only">
               Mesaj veya bağlantı
             </label>
@@ -108,17 +108,17 @@ export default function Home() {
               onChange={(e) => setText(e.target.value)}
               rows={9}
               placeholder="Şüpheli mesajı veya bağlantıyı buraya yapıştır..."
-              className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-black/30 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
+              className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-black/30 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
             <div
-              className={`mt-1 text-right font-mono text-xs ${tooLong ? "text-red-400" : "text-slate-500"}`}
+              className={`mt-1 text-right font-mono text-xs ${tooLong ? "text-red-400" : "text-slate-400"}`}
               data-testid="char-count"
             >
               {text.length} karakter{tooLong && ` (en fazla ${MAX_TEXT_LENGTH})`}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-500">Örnek vaka:</span>
+              <span className="text-xs text-slate-400">Örnek vaka:</span>
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex.id}
@@ -140,7 +140,7 @@ export default function Home() {
               data-testid="analyze-button"
               onClick={analyze}
               disabled={loading || tooLong}
-              className="mt-6 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 disabled:opacity-60"
+              className="mt-6 w-full rounded-xl bg-blue-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-blue-600/20 transition hover:bg-blue-400 disabled:opacity-60"
             >
               {loading ? "Analiz ediliyor..." : "Analiz et"}
             </button>
@@ -158,7 +158,7 @@ export default function Home() {
 
           {/* Değerlendirme paneli */}
           <section className="rounded-2xl glass p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Risk değerlendirmesi</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Risk değerlendirmesi</h2>
             <div className="mt-4">
               {result ? (
                 <RiskResult result={result} text={analyzed} onFollowLinks={followLinks} following={following} />
@@ -170,7 +170,7 @@ export default function Home() {
                   <p className="text-sm text-slate-400">
                     {loading ? "İçerik analiz ediliyor..." : "Henüz analiz yapılmadı."}
                   </p>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-400">
                     Soldaki alana bir mesaj yapıştır veya örnek bir vaka seç.
                   </p>
                 </div>

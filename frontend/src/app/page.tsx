@@ -50,7 +50,7 @@ export default function LandingPage() {
               <Link
                 href="/analiz"
                 data-testid="hero-cta"
-                className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+                className="rounded-xl bg-blue-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-blue-600/25 transition hover:bg-blue-400"
               >
                 Hemen analiz et
               </Link>
@@ -149,7 +149,7 @@ export default function LandingPage() {
           <Link
             href="/analiz"
             data-testid="bottom-cta"
-            className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+            className="mt-6 inline-block rounded-xl bg-blue-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-blue-600/25 transition hover:bg-blue-400"
           >
             Analiz sayfasına git
           </Link>

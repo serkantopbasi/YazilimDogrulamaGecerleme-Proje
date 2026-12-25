@@ -20,7 +20,7 @@ export function StatCard({
       <p data-testid={testId} className={`mt-2 truncate text-2xl font-bold tabular-nums xl:text-3xl ${accent ?? "text-slate-50"}`}>
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
     </div>
   );
 }

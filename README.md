@@ -6,6 +6,7 @@
 Yazılım Doğrulama ve Geçerleme dersi projesi. Eğitim amaçlıdır, kesin dolandırıcılık kararı vermez.
 
 - `backend/` Java 21, Maven, JUnit 5, Selenium
+- `perf/` k6 yük testi
 - `frontend/` Next.js
 - `.github/workflows/` CI/CD pipeline
 
@@ -30,6 +31,8 @@ mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && n
 
 ```bash
 cd backend
+E2E_BROWSER=firefox mvn verify -Pe2e -DskipUnitTests=true  # E2E Firefox'ta
+k6 run ../perf/analyze.js                              # yük testi (backend açıkken)
 mvn verify -Pquality                                   # Checkstyle, SpotBugs, birleşik kapsama eşiği
 mvn test-compile pitest:mutationCoverage -Pmutation    # mutasyon testi
 cd ../frontend && npm run test:coverage                # arayüz unit testleri
@@ -58,7 +61,7 @@ flowchart LR
 
 ## CI/CD akışı
 
-Commit → Unit → Integration + Frontend Build + Kalite Kapıları → E2E (Selenium) → AI Agent → Deploy (Render).
+Commit → Unit → Integration + Frontend Build + Kalite Kapıları → E2E (Chrome ve Firefox), Performans (k6), Güvenlik (ZAP) → AI Agent → Deploy (Render).
 Bağımlılıklar Dependabot ile haftalık güncellenir (`.github/dependabot.yml`).
 
 ## Canlıya alma (Render)

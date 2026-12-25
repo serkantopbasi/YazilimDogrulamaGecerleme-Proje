@@ -36,7 +36,7 @@ export default function GuidePage() {
         </header>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Sık görülen türler</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Sık görülen türler</h2>
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {TYPES.map((t) => (
               <li key={t.title} data-testid="scam-type" className="rounded-2xl glass p-4">
@@ -49,7 +49,7 @@ export default function GuidePage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Başıma gelirse ne yapmalıyım?</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Başıma gelirse ne yapmalıyım?</h2>
           <ol className="mt-3 space-y-3">
             {STEPS.map((s, i) => (
               <li key={s.title} data-testid="help-step" className="flex gap-4 rounded-2xl glass p-4">

@@ -15,8 +15,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -48,9 +46,7 @@ class SiteGezintiE2EIT {
 
     @BeforeEach
     void tarayiciyiAc() {
-        ChromeOptions secenekler = new ChromeOptions();
-        secenekler.addArguments("--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1280,900");
-        driver = new ChromeDriver(secenekler);
+        driver = Tarayici.ac();
     }
 
     @AfterEach

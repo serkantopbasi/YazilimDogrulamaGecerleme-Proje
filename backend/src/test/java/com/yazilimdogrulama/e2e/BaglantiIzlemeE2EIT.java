@@ -13,8 +13,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 
 /**
  * "Bağlantı nereye gidiyor?" kartı: kullanıcı bağlantıyı yapıştırır, düğmeye basar, yönlendirme zincirini görür.
@@ -40,9 +38,7 @@ class BaglantiIzlemeE2EIT {
 
     @BeforeEach
     void tarayiciyiAc() {
-        ChromeOptions secenekler = new ChromeOptions();
-        secenekler.addArguments("--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1280,900");
-        driver = new ChromeDriver(secenekler);
+        driver = Tarayici.ac();
         sayfa = new AnalizSayfasi(driver).ac();
     }
 

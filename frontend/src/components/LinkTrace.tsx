@@ -33,7 +33,7 @@ export function LinkTrace({ message }: { message: string }) {
 
   return (
     <section data-testid="trace-card" className="mt-6 rounded-2xl glass p-6">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Bağlantı nereye gidiyor?</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Bağlantı nereye gidiyor?</h2>
       <p className="mt-2 text-xs text-slate-400">
         Bağlantı senin yerine, izole bir sunucudan izlenir. Tarayıcın, hesabın ve çerezlerin hedef siteye hiç gitmez;
         sayfa açılmaz, yalnızca yönlendirme zinciri okunur.
@@ -49,13 +49,13 @@ export function LinkTrace({ message }: { message: string }) {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="bit.ly/abc123 veya https://..."
-          className="flex-1 rounded-xl border border-slate-700 bg-black/30 px-4 py-2.5 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
+          className="flex-1 rounded-xl border border-slate-700 bg-black/30 px-4 py-2.5 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
         />
         <button
           data-testid="trace-button"
           onClick={trace}
           disabled={loading || url.trim() === ""}
-          className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
+          className="rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-blue-400 disabled:opacity-60"
         >
           {loading ? "İzleniyor..." : "Nereye gidiyor?"}
         </button>
@@ -87,7 +87,7 @@ export function LinkTrace({ message }: { message: string }) {
           <ol data-testid="trace-hops" className="space-y-2">
             {result.hops.map((h, i) => (
               <li key={`${i}-${h.url}`} className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
-                <span className="font-mono text-xs text-slate-500">{i + 1}</span>
+                <span className="font-mono text-xs text-slate-400">{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span data-testid="trace-hop-host" className="block font-semibold text-slate-200">
                     {h.host}
@@ -102,7 +102,7 @@ export function LinkTrace({ message }: { message: string }) {
           </ol>
 
           <div className="rounded-xl glass p-4">
-            <p className="text-xs uppercase tracking-widest text-slate-500">Son durak</p>
+            <p className="text-xs uppercase tracking-widest text-slate-400">Son durak</p>
             <p data-testid="trace-final-host" className="mt-1 text-lg font-bold text-slate-100">
               {result.finalHost}
             </p>
@@ -121,7 +121,7 @@ export function LinkTrace({ message }: { message: string }) {
             <p data-testid="trace-message" className="mt-3 text-sm text-slate-300">
               {result.message}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Süre: {result.elapsedMs} ms</p>
+            <p className="mt-1 text-xs text-slate-400">Süre: {result.elapsedMs} ms</p>
           </div>
         </div>
       )}
