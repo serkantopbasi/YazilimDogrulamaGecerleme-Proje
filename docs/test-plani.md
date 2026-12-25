@@ -58,6 +58,10 @@ Durağan içerik sayfaları arayüz kapsamasına dahil değildir; E2E ile sınan
 | Erişilebilirlik (axe-core) | 8 sayfa, analiz sonucu, dolu geçmiş, 5 renk teması | ciddi veya kritik ihlal yok | E2E içinde | `target/erisilebilirlik-raporu.md`, CI özeti |
 | İkinci tarayıcı | Tüm E2E testleri Firefox'ta | hepsi geçer | `E2E_BROWSER=firefox mvn verify -Pe2e` | CI `e2e-test (firefox)` |
 
+Son CI ölçümü (25.12.2026): k6 7401 istek, p95 2,5 ms, hata %0; E2E Chrome 56/56 ve Firefox 56/56; axe 0 ihlal;
+ZAP yüksek riskli bulgu yok. ZAP'ın orta seviyedeki açık bulguları: `Content-Security-Policy` başlığı yok (arayüz ve API),
+CORS her adrese açık (yalnızca yerel/CI; canlıda `ALLOWED_ORIGIN` ile daraltılmıştır).
+
 Sınırlar: performans CI sunucusunda ölçülür, canlı (ücretsiz Render) süresini göstermez. ZAP baseline saldırı denemesi
 yapmaz; API için yalnızca verilen adresten ulaşılanları görür. axe otomatik bulunabilen ihlalleri yakalar, elle
 klavye ve ekran okuyucu denemesinin yerini tutmaz.
