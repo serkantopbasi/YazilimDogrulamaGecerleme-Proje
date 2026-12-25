@@ -74,10 +74,39 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - name: Frontend unit testleri ve kapsama esigi
+        run: npm run test:coverage
+        working-directory: frontend
+
+  quality-gates:
+    name: Kalite Kapilari
+    needs: unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Checkstyle, SpotBugs ve birlesik kapsama esigi (satir %80, dal %70)
+        run: mvn -B verify -Pquality
+        working-directory: backend
+      - name: Mutasyon testi (PIT, en az %80)
+        run: mvn -B test-compile pitest:mutationCoverage -Pmutation
+        working-directory: backend
+      - name: Raporlari yukle
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: quality-reports
+          path: |
+            backend/target/site/jacoco-merged
+            backend/target/pit-reports
 
   e2e-test:
     name: E2E Test (Selenium)
-    needs: [integration-test, frontend-build]
+    needs: [integration-test, frontend-build, quality-gates]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

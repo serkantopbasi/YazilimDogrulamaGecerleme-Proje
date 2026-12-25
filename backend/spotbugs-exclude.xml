@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Veritabani baslatilamazsa nesne kurulmamali. Sinif final degil: GirdiKosullariIT hata yolunu alt sinifla sinar.
+         Finalizer saldirisi bu uygulamada (guvenilmeyen kod yuklenmiyor) gecerli bir tehdit degil. -->
+    <Match>
+        <Class name="com.yazilimdogrulama.gecmis.HistoryRepository"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+</FindBugsFilter>

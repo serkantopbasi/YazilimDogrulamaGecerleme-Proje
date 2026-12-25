@@ -8,6 +8,11 @@ import java.util.List;
  */
 public record KeywordGroupRule(String id, int points, String reason, List<List<String>> groups) implements Rule {
 
+    public KeywordGroupRule {
+        groups = List.copyOf(groups);
+    }
+
+
     @Override
     public boolean matches(String text) {
         return groups.stream().allMatch(group -> group.stream().anyMatch(text::contains));

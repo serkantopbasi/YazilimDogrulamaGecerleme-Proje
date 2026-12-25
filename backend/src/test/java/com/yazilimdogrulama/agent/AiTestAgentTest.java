@@ -55,7 +55,10 @@ class AiTestAgentTest {
     @Test
     void agHatasindaYenidenDenenmez() {
         int[] calls = {0};
-        LlmClient offline = (s, u) -> { calls[0]++; throw new IOException("ag yok"); };
+        LlmClient offline = (s, u) -> {
+            calls[0]++;
+            throw new IOException("ag yok");
+        };
         assertThrows(IOException.class, () -> new AiTestAgent(offline, null).generateScenarios("g", 1));
         assertEquals(1, calls[0]);
     }
@@ -106,9 +109,12 @@ class AiTestAgentTest {
     }
 
     @Test
-    void calistirmaGunlugu_llmIstemineEklenir() throws Exception {
+    void calistirmaGunluguLlmIstemineEklenir() throws Exception {
         StringBuilder gorulen = new StringBuilder();
-        AiTestAgent agent = new AiTestAgent((s, u) -> { gorulen.append(u); return "tamam"; }, null);
+        AiTestAgent agent = new AiTestAgent((s, u) -> {
+            gorulen.append(u);
+            return "tamam";
+        }, null);
         Scenario sc = new Scenario("a", "x", "YUKSEK", 90);
         agent.analyzeFailures("g", List.of(new ScenarioResult(sc, 0, "DUSUK", List.of(), false)),
                 List.of("[a] sure=912ms"));

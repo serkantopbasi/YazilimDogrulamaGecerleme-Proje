@@ -16,14 +16,18 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 /**
- * E2E test ortamı: backend'i (8080) bu süreçte başlatır, frontend'i ise
+ * E2E test ortamı: backend'i (varsayılan 8080) bu süreçte başlatır, frontend'i ise
  * zaten çalışıyorsa kullanır, çalışmıyorsa "npm run start" ile başlatır.
  * Not: frontend'in önceden "npm run build" ile derlenmiş olması gerekir.
  */
 final class TestOrtami {
 
     static final String FRONTEND_URL = System.getenv().getOrDefault("FRONTEND_URL", "http://localhost:3000");
-    static final int BACKEND_PORT = 8080; // frontend bu adrese istek atacak şekilde derlenir
+    /**
+     * Frontend bu porta istek atacak şekilde derlenmiş olmalı. 8080 doluysa:
+     * NEXT_PUBLIC_API_URL=http://localhost:18080 npm run build; E2E_BACKEND_PORT=18080 mvn verify -Pe2e
+     */
+    static final int BACKEND_PORT = Integer.parseInt(System.getenv().getOrDefault("E2E_BACKEND_PORT", "8080"));
 
     private HttpServer backend;
     /** Bağlantı izleme senaryoları için yerel sahte hedef: /kisa -> /asil (alan adı değişir: 127.0.0.1 -> localhost). */

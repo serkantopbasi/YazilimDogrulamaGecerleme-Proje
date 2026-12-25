@@ -42,7 +42,8 @@ public class AgentMain {
             String missing;
             try {
                 String sources = TestSourceReader.read(
-                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")), 7000); // Groq 8000 TPM: gereksinimlerle birlikte sigmali
+                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")),
+                        7000); // Groq 8000 TPM: gereksinimlerle birlikte sigmali
                 missing = agent.suggestMissingTests(requirements, sources);
             } catch (Exception e) {
                 missing = "Oneri uretilemedi: " + e.getMessage();
@@ -54,7 +55,8 @@ public class AgentMain {
                 Files.writeString(Path.of(summaryFile), report, java.nio.file.StandardOpenOption.APPEND,
                         java.nio.file.StandardOpenOption.CREATE);
             }
-            Files.createDirectories(reportFile.toAbsolutePath().getParent());
+            Path reportDir = reportFile.toAbsolutePath().getParent();
+            if (reportDir != null) Files.createDirectories(reportDir);
             Files.writeString(reportFile, report);
             System.out.println(report);
 

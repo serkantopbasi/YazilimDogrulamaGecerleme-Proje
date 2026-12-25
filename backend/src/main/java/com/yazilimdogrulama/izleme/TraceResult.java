@@ -17,6 +17,11 @@ public record TraceResult(
         List<Hop> hops, String finalUrl, String finalHost, boolean hostChanged,
         String outcome, String message, long elapsedMs) {
 
+    public TraceResult {
+        hops = List.copyOf(hops);
+    }
+
+
     /** Zincirdeki tek adım: adres, alan adı ve HTTP durum kodu (bağlanılamadıysa 0). */
     public record Hop(String url, String host, int status) {}
 }

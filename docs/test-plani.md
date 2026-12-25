@@ -20,9 +20,10 @@ gerçek mesajlardaki doğruluk ölçümü (geçerleme). Bkz. [PLAN.md](PLAN.md),
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 320 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 329 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 85 |
 | Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome headless | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 42 |
+| Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 42 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
 
 Sayılar parametreli testlerin her değerini ayrı sayar.
@@ -34,10 +35,25 @@ Sayılar parametreli testlerin her değerini ayrı sayar.
 - AI Agent sonucu yardımcı kanıttır. Senaryolar her koşuda değiştiği için en fazla 2 senaryonun kalmasına izin verilir;
   deterministik testlerin yerini tutmaz.
 
+### Kalite kapıları
+CI'daki "Kalite Kapıları" ve "Frontend Build" işleri; biri kırılırsa E2E, AI Agent ve deploy çalışmaz.
+
+| Kapı | Eşik | Komut | Son ölçüm |
+|---|---|---|---|
+| Kapsama (unit + integration birleşik) | satır %80, dal %70 | `mvn verify -Pquality` | %89 / %85 |
+| Mutasyon (PIT): kural motoru, CSV, hız sınırı, SSRF denetimi | %80 | `mvn test-compile pitest:mutationCoverage -Pmutation` | %92 |
+| Checkstyle (`backend/checkstyle.xml`, projeye özel kural seti) | 0 ihlal | `mvn verify -Pquality` | 0 |
+| SpotBugs | orta ve üstü 0 bulgu (1 gerekçeli istisna) | `mvn verify -Pquality` | 0 |
+| Arayüz kapsaması (`src/lib`, `src/components`, analiz ve geçmiş sayfaları) | satır %80, dal %70 | `npm run test:coverage` | %99 / %93 |
+
+CodeQL ayrı bir iş akışıdır; bulguları GitHub Security sekmesinde gösterir ve deploy'u durdurmaz.
+Durağan içerik sayfaları arayüz kapsamasına dahil değildir; E2E ile sınanır.
+
 ## 5. Ortam
 - Java 21, Maven, Node 22, Chrome (headless). Veritabanı bellek içi H2.
 - E2E için 8080 (backend, testin içinde başlar) ve 3000 (frontend) portları boş olmalı; önce `cd frontend && npm run build`.
-- CI: GitHub Actions, `ubuntu-latest`. Sıra: Unit → Integration ve Frontend Build → E2E → AI Agent → Deploy.
+  8080 doluysa frontend `NEXT_PUBLIC_API_URL` ile, testler `E2E_BACKEND_PORT` ile başka porta alınır.
+- CI: GitHub Actions, `ubuntu-latest`. Sıra: Unit → Integration, Frontend Build ve Kalite Kapıları → E2E → AI Agent → Deploy.
 - Canlı: Render. Deploy sonrası `/health` sürümü commit ile karşılaştırılır.
 
 ## 6. Giriş ve çıkış ölçütleri
@@ -47,9 +63,8 @@ Sayılar parametreli testlerin her değerini ayrı sayar.
 - Unit, integration ve E2E testlerinin tamamı geçer.
 - AI Agent'ta en fazla 2 senaryo kalır.
 - Her gereksinimin en az bir testi vardır.
+- Kalite kapıları geçer.
 - Açık "yüksek" önem dereceli hata kaydı yoktur.
-
-Kapsama eşiği henüz çıkış ölçütü değildir (Aşama 2). Son ölçüm: unit satır %52, dal %56; integration satır %78, dal %60.
 
 **Askıya alma:** derleme kırılırsa veya test ortamı kurulamıyorsa sonraki seviyeler koşulmaz.
 

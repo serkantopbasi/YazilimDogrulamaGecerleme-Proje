@@ -46,7 +46,8 @@ class ScenarioRunnerIT {
     @Test
     void agentUcTanUcaCalisir() throws Exception {
         LlmClient fake = (s, u) -> s.contains("test uzmani")
-                ? "{\"scenarios\":[{\"name\":\"zararsiz\",\"input\":\"Merhaba\",\"expectedLevel\":\"DUSUK\",\"expectedScore\":0}]}"
+                ? "{\"scenarios\":[{\"name\":\"zararsiz\",\"input\":\"Merhaba\","
+                        + "\"expectedLevel\":\"DUSUK\",\"expectedScore\":0}]}"
                 : "analiz";
         AiTestAgent agent = new AiTestAgent(fake, runner);
         List<ScenarioResult> res = agent.execute(agent.generateScenarios("g", 1));

@@ -10,6 +10,14 @@ public record AnalysisResult(
         int score, RiskLevel level, List<String> reasons, List<Signal> signals,
         List<Highlight> highlights, List<String> links) {
 
+    public AnalysisResult {
+        reasons = List.copyOf(reasons);
+        signals = List.copyOf(signals);
+        highlights = List.copyOf(highlights);
+        links = List.copyOf(links);
+    }
+
+
     /** Puana yeni bir sinyal eklenmiş kopya (en fazla 100). */
     public AnalysisResult withSignal(Signal signal) {
         var newSignals = new java.util.ArrayList<>(signals);

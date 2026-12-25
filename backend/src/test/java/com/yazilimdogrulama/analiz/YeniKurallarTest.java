@@ -233,7 +233,8 @@ class YeniKurallarTest {
     @Test
     @DisplayName("Sahte kargo + şüpheli bağlantı + acele birleşince YÜKSEK risk (15+25+20=60, sınır)")
     void sahteKargoSinirdaYuksek() {
-        AnalysisResult r = analyzer.analyze("Kargonuz teslim edilemedi. Adres bilginizi hemen güncelleyin: http://kargo-takip.xyz/adres");
+        AnalysisResult r = analyzer.analyze(
+                "Kargonuz teslim edilemedi. Adres bilginizi hemen güncelleyin: http://kargo-takip.xyz/adres");
         assertEquals(60, r.score());
         assertEquals(RiskLevel.YUKSEK, r.level());
         assertEquals(List.of("R3", "R4", "R6"), r.signals().stream().map(Signal::id).toList());
@@ -258,14 +259,17 @@ class YeniKurallarTest {
     @Test
     @DisplayName("Mevcut örnek: paypal-giris.xyz R10 sayılmaz, puan 40 kalır")
     void eskiOrnekBozulmaz() {
-        assertEquals(40, analyzer.analyze("Hesabınız askıya alınacak, hemen giriş yapın: http://paypal-giris.xyz/dogrula").score());
+        String metin = "Hesabınız askıya alınacak, hemen giriş yapın: http://paypal-giris.xyz/dogrula";
+
+        assertEquals(40, analyzer.analyze(metin).score());
     }
 
     @Test
     @DisplayName("Tüm kurallar birlikte tetiklense de puan 100'ü aşmaz")
     @Tag("G-04")
     void tumKurallarYuzuAsmaz() {
-        AnalysisResult r = analyzer.analyze("kazandınız banka bilgi hemen http://garanti-giris.xyz iban gönder kargo teslim edilemedi "
+        AnalysisResult r = analyzer.analyze(
+                "kazandınız banka bilgi hemen http://garanti-giris.xyz iban gönder kargo teslim edilemedi "
                 + "kiralık kapora iş ilanı kayıt ücreti garantili kazanç");
         assertEquals(100, r.score());
         assertEquals(RiskLevel.YUKSEK, r.level());

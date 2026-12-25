@@ -12,7 +12,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 /** Groq (OpenAI uyumlu) chat completions istemcisi. Anahtar ortam değişkeninden okunur. */
-public class GroqClient implements LlmClient {
+public final class GroqClient implements LlmClient {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final URI ENDPOINT = URI.create("https://api.groq.com/openai/v1/chat/completions");

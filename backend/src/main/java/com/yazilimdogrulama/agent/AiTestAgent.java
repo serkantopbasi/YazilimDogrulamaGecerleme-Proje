@@ -14,7 +14,8 @@ public class AiTestAgent {
     static final String SYSTEM_PROMPT = """
             Sen bir yazilim test uzmanisin. Verilen gereksinimlere gore test senaryolari uretirsin.
             SADECE gecerli JSON dondur, baska aciklama yazma. Bicim:
-            {"scenarios":[{"name":"kisa ad","input":"analiz edilecek metin","matchedRules":["R1","R3"],"expectedLevel":"DUSUK|ORTA|YUKSEK","expectedScore":0}]}
+            {"scenarios":[{"name":"kisa ad","input":"analiz edilecek metin","matchedRules":["R1","R3"],\
+            "expectedLevel":"DUSUK|ORTA|YUKSEK","expectedScore":0}]}
             matchedRules: input metninde eslesen TUM kurallar; hicbiri eslesmiyorsa []. Once input'u yaz, sonra her
             kuralin anahtar ifadelerini metinde harfi harfine ara (ornek: "hemen" gecen her metin R3'e de uyar).
             Ifade birebir gecmiyorsa kurali yazma. Puan ve seviye matchedRules listesinden hesaplanir.
@@ -41,7 +42,8 @@ public class AiTestAgent {
     }
 
     /** Ag hatalari oldugu gibi firlatilir; yalnizca okunamayan veya bos yanit UnusableAnswerException olur. */
-    private List<Scenario> requestScenarios(String user, Map<String, Integer> rulePoints) throws IOException, InterruptedException {
+    private List<Scenario> requestScenarios(String user, Map<String, Integer> rulePoints)
+            throws IOException, InterruptedException {
         String answer = llm.complete(SYSTEM_PROMPT, user);
         List<Scenario> scenarios;
         try {

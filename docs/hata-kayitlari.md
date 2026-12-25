@@ -19,6 +19,7 @@ Geliştirme sırasında bulunan hatalar. Kaynak: commit geçmişi. Tarih, düzel
 | H-11 | API her siteden çağrılabiliyordu (CORS `*`) | Orta | 25.12.2026 | `dc73b3c` | yok (ortam ayarı, canlıda başlıkla doğrulandı) | Kapalı |
 | H-12 | `DELETE /history/<herhangi>` tüm geçmişi siliyordu | Orta | 24.12.2026 | `e155913` | `HistoryEndpointIT.gecersizAltYolGecmisiSilmez` | Kapalı |
 | H-13 | E2E yerelde bir koşuda 42 testin 24'ünde zaman aşımına düştü | Düşük | - | - | - | Açık |
+| H-14 | 8080 portunda başka bir program varken 2 E2E testi düşüyordu | Düşük | 25.12.2026 | E2E portu ayarlanabilir | (test ortamı) | Kapalı |
 
 ## Ayrıntılar
 
@@ -66,3 +67,8 @@ Geliştirme sırasında bulunan hatalar. Kaynak: commit geçmişi. Tarih, düzel
 - Makine yükü yüksekti (yük ortalaması yaklaşık 10). Frontend yeniden derlenip testler tekrar koşulunca 42/42 geçti.
 - **Kök neden belirlenmedi.** Tekrarlarsa: tarayıcı ekran görüntüsü ve frontend çıktısı kaydedilmeli
   (`TestOrtami` şu an çıktıyı atıyor).
+
+### H-14 E2E dolu porta bağlı
+- **Görülen:** 8080'de başka bir programın (Firestore emülatörü) dinlediği makinede "sunucu kapalı" testleri,
+  durdurulan backend yerine o programdan yanıt aldı.
+- **Çözüm:** `E2E_BACKEND_PORT` değişkeni.

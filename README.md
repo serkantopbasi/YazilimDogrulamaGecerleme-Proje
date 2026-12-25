@@ -28,14 +28,20 @@ mvn verify -DskipUnitTests=true   # integration testler
 mvn verify -Pe2e -DskipUnitTests=true  # Selenium E2E (once: cd ../frontend && npm run build)
 ```
 
+```bash
+cd backend
+mvn verify -Pquality                                   # Checkstyle, SpotBugs, birleşik kapsama eşiği
+mvn test-compile pitest:mutationCoverage -Pmutation    # mutasyon testi
+cd ../frontend && npm run test:coverage                # arayüz unit testleri
+```
+
 Dokümanlar: [test planı](docs/test-plani.md), [test tasarımı](docs/test-tasarimi.md),
 [izlenebilirlik matrisi](docs/izlenebilirlik.md), [hata kayıtları](docs/hata-kayitlari.md).
 Yeni test veya gereksinim ekleyince matrisi güncelle: `mvn test -Dtraceability.update=true`.
 
 Kod kapsama raporu (JaCoCo): `mvn verify` sonrası `backend/target/site/jacoco/index.html` (unit) ve
 `backend/target/site/jacoco-it/index.html` (integration). CI'da `jacoco-unit` ve `jacoco-integration` artifact'ları olarak yüklenir.
-Son yerel ölçüm: unit testlerle satır kapsama %52, dal kapsama %56 (`Main`, Groq istemcisi ve `AgentMain` unit testlerde çalışmaz;
-integration ve E2E bunları kapsar).
+Son yerel ölçüm (unit + integration birleşik): satır kapsama %89, dal kapsama %85; kural motorunda mutasyon skoru %92.
 
 ## Mimari
 
@@ -52,7 +58,7 @@ flowchart LR
 
 ## CI/CD akışı
 
-Commit → Unit → Integration + Frontend Build → E2E (Selenium) → AI Agent → Deploy (Render).
+Commit → Unit → Integration + Frontend Build + Kalite Kapıları → E2E (Selenium) → AI Agent → Deploy (Render).
 Bağımlılıklar Dependabot ile haftalık güncellenir (`.github/dependabot.yml`).
 
 ## Canlıya alma (Render)
