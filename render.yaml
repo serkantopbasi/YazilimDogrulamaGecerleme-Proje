@@ -10,6 +10,10 @@ services:
     dockerContext: ./backend
     healthCheckPath: /health
     autoDeploy: false
+    envVars:
+      # CORS: API'yi tarayicidan yalnizca canli web adresi cagirabilir
+      - key: ALLOWED_ORIGIN
+        value: https://guvenlinet-web.onrender.com
 
   - type: web
     name: guvenlinet-web
