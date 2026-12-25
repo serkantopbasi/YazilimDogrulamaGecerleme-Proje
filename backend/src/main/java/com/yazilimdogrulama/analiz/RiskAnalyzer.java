@@ -22,8 +22,8 @@ public class RiskAnalyzer {
         return new RiskAnalyzer(List.of(
                 new KeywordRule("R1", 30, "Ödül kazandığınız iddiası",
                         List.of("kazandınız", "ödül", "çekiliş", "hediye")),
-                new KeywordRule("R2", 35, "Banka veya kart bilgisi isteme",
-                        List.of("banka bilgi", "kart numara", "kart bilgi", "şifreniz", "cvv", "doğrulama kodu", "tc kimlik")),
+                new SafetyNoticeExemptRule(new KeywordRule("R2", 35, "Banka veya kart bilgisi isteme",
+                        List.of("banka bilgi", "kart numara", "kart bilgi", "şifreniz", "cvv", "doğrulama kodu", "tc kimlik"))),
                 new KeywordRule("R3", 15, "Acele ettirme",
                         List.of("hemen", "acil", "son dakika", "askıya", "24 saat")),
                 new SuspiciousLinkRule(),
@@ -44,9 +44,22 @@ public class RiskAnalyzer {
                                 "ön ödeme", "kapora"))),
                 new KeywordRule("R9", 30, "Yatırım ve kolay para vaadi",
                         List.of("garantili kazanç", "garantili getiri", "garantili kâr", "kesin kazanç",
-                                "kolay para", "hızlı para", "katlayın", "kat kazan", "risksiz", "yatırım yap")),
+                                "kolay para", "hızlı para", "katlayın", "kat kazan", "risksiz", "yatırım yap", "kazanç garanti",
+                                "kazanabilirsiniz", "katına çıkar", "aylık sabit")),
                 new BrandImpersonationRule(),
-                new ShortLinkUrgencyRule()));
+                new ShortLinkUrgencyRule(),
+                new KeywordRule("R13", 30, "Para veya ön ücret isteme",
+                        List.of("yatırmanız", "yatırmalısınız", "yatırın", "göndermen lazım", "gönderir misin",
+                                "gönderirseniz", "aktarmanız", "yollar mısın", "tl lazım", "lira lazım", "kapora atın",
+                                "dosya masrafı", "gümrük masraf", "işlem ücreti", "evrak ücreti", "başvuru ücreti",
+                                "avukatlık ücreti", "teminat")),
+                new KeywordRule("R14", 20, "Tehdit ve korkutma",
+                        List.of("icra", "haciz", "yakalama kararı", "terör", "soruşturma", "cezanız", "kesilecek",
+                                "kapanacak", "silinecek", "kilitlendi", "bloke")),
+                new KeywordGroupRule("R15", 35, "Doğrulama kodu isteme", List.of(
+                        List.of("kod", "haneli"),
+                        List.of("bize iletin", "söyler misin", "paylaşır mısın", "bana at", "söyleyin", "okuyun"))),
+                new ActionDomainRule()));
     }
 
     public AnalysisResult analyze(String text) {
@@ -81,10 +94,11 @@ public class RiskAnalyzer {
         return new AnalysisResult(score, RiskLevel.fromScore(score), reasons, signals, highlights, links);
     }
 
-    /** Bağlantının hedefi tek başına şüpheli mi (R4 veya R10)? Bağlantı izleme sonucunda kullanılır. */
+    /** Bağlantının hedefi tek başına şüpheli mi (R4, R10 veya R16)? Bağlantı izleme sonucunda kullanılır. */
     public static boolean isRiskyAddress(String url) {
         String normalized = url.toLowerCase(Locale.ROOT);
-        return new SuspiciousLinkRule().matches(normalized) || new BrandImpersonationRule().matches(normalized);
+        return new SuspiciousLinkRule().matches(normalized) || new BrandImpersonationRule().matches(normalized)
+                || new ActionDomainRule().matches(normalized);
     }
 
     private record Match(int start, int end, String ruleId) {}

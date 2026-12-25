@@ -97,13 +97,14 @@ class GuvenliNetE2EIT {
 
     @Test
     @Order(4)
-    @DisplayName("Şüpheli bağlantı + acele: Orta risk, 40/100")
-    void supheliBaglantiOrtaRisk() {
+    @DisplayName("Şüpheli bağlantı + acele: Yüksek risk, 70/100")
+    void supheliBaglantiYuksekRisk() {
         sayfa.mesajYaz("Hesabınız askıya alınacak, hemen giriş yapın: http://paypal-giris.xyz/dogrula").analizEt();
 
-        assertEquals("Orta risk", sayfa.riskSeviyesi());
-        assertEquals("40/100", sayfa.puan());
-        assertEquals(List.of("Acele ettirme", "Şüpheli bağlantı"), sayfa.gerekceler());
+        assertEquals("Yüksek risk", sayfa.riskSeviyesi());
+        assertEquals("70/100", sayfa.puan());
+        assertEquals(List.of("Acele ettirme", "Şüpheli bağlantı", "İşlem sözcüklü şüpheli alan adı"),
+                sayfa.gerekceler());
     }
 
     @Test
@@ -181,28 +182,28 @@ class GuvenliNetE2EIT {
 
     @Test
     @Order(13)
-    @DisplayName("Sahte kiralık ilan örneği: Orta risk, 50/100, R4 + R7")
+    @DisplayName("Sahte kiralık ilan örneği: Yüksek risk, 80/100, R4 + R7 + R13")
     @Tag("R7")
-    void sahteKiralikIlanOrtaRisk() {
+    void sahteKiralikIlanYuksekRisk() {
         sayfa.ornekSec("kira").analizEt();
 
-        assertEquals("Orta risk", sayfa.riskSeviyesi());
-        assertEquals("50/100", sayfa.puan());
-        assertEquals(List.of("R4", "R7"), sayfa.sinyalKimlikleri());
-        assertEquals(List.of("+25", "+25"), sayfa.sinyalPuanlari());
+        assertEquals("Yüksek risk", sayfa.riskSeviyesi());
+        assertEquals("80/100", sayfa.puan());
+        assertEquals(List.of("R4", "R7", "R13"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+25", "+25", "+30"), sayfa.sinyalPuanlari());
     }
 
     @Test
     @Order(14)
-    @DisplayName("Sahte iş ilanı örneği: Orta risk, 40/100, R3 + R8")
+    @DisplayName("Sahte iş ilanı örneği: Yüksek risk, 70/100, R3 + R8 + R13")
     @Tag("R8")
-    void sahteIsIlaniOrtaRisk() {
+    void sahteIsIlaniYuksekRisk() {
         sayfa.ornekSec("is").analizEt();
 
-        assertEquals("Orta risk", sayfa.riskSeviyesi());
-        assertEquals("40/100", sayfa.puan());
-        assertEquals(List.of("R3", "R8"), sayfa.sinyalKimlikleri());
-        assertEquals(List.of("+15", "+25"), sayfa.sinyalPuanlari());
+        assertEquals("Yüksek risk", sayfa.riskSeviyesi());
+        assertEquals("70/100", sayfa.puan());
+        assertEquals(List.of("R3", "R8", "R13"), sayfa.sinyalKimlikleri());
+        assertEquals(List.of("+15", "+25", "+30"), sayfa.sinyalPuanlari());
     }
 
     @Test
@@ -210,7 +211,7 @@ class GuvenliNetE2EIT {
     @DisplayName("Kısaltılmış bağlantı + acele: Yüksek risk, 60/100, R3 + R4 + R11")
     @Tag("R11")
     void kisaltilmisBaglantiVeAceleYuksekRisk() {
-        sayfa.mesajYaz("Hesabınız kapanacak, hemen tıklayın: https://bit.ly/abc123").analizEt();
+        sayfa.mesajYaz("Fotoğraflar için hemen tıklayın: https://bit.ly/abc123").analizEt();
 
         assertEquals("Yüksek risk", sayfa.riskSeviyesi());
         assertEquals("60/100", sayfa.puan());

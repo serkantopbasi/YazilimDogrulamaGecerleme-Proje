@@ -89,7 +89,7 @@ export default function Home() {
         </header>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <StatCard label="Aktif kural" value={RULES.length} hint="R1-R11, kural tabanlı" />
+          <StatCard label="Aktif kural" value={RULES.length} hint="R1-R16, kural tabanlı" />
           <StatCard label="Risk eşikleri" value="30 · 60" hint="Orta ve yüksek risk başlangıcı" />
           <StatCard label="Karar yöntemi" value="Deterministik" hint="Aynı metin, aynı sonuç" />
         </div>

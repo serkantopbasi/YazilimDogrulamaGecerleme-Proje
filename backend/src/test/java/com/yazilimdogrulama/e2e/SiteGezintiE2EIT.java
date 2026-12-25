@@ -116,7 +116,7 @@ class SiteGezintiE2EIT {
 
     @Test
     @Order(16)
-    @DisplayName("Ana sayfa: başlık, örnek sonuç önizlemesi, 3 adım, 6 özellik ve 11 işaret görünür")
+    @DisplayName("Ana sayfa: başlık, örnek sonuç önizlemesi, 3 adım, 6 özellik ve 15 işaret görünür")
     @Tag("G-40")
     void anaSayfaTanitimiGosterir() {
         AnaSayfasi ana = new AnaSayfasi(driver).ac();
@@ -125,7 +125,7 @@ class SiteGezintiE2EIT {
         assertTrue(ana.onizlemeGorunuyor());
         assertEquals(List.of("Yapıştır", "Analiz et", "Sonucu oku"), ana.adimBasliklari());
         assertEquals(6, ana.ozellikKartiSayisi());
-        assertEquals(11, ana.tanidigiIsaretSayisi());
+        assertEquals(15, ana.tanidigiIsaretSayisi());
     }
 
     @Test
@@ -144,14 +144,16 @@ class SiteGezintiE2EIT {
 
     @Test
     @Order(4)
-    @DisplayName("Nasıl çalışır: R1-R11 kuralları puanlarıyla ve 3 risk seviyesi listelenir")
+    @DisplayName("Nasıl çalışır: R1-R11 ve R13-R16 kuralları puanlarıyla ve 3 risk seviyesi listelenir")
     @Tag("G-41")
     void nasilCalisirKurallariListeler() {
         NasilCalisirSayfasi sayfa = new NasilCalisirSayfasi(driver).ac();
 
         assertEquals("Nasıl çalışır", sayfa.baslik());
-        assertEquals(List.of("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"), sayfa.kuralKimlikleri());
-        assertEquals(List.of("+30", "+35", "+15", "+25", "+30", "+20", "+25", "+25", "+30", "+30", "+20"),
+        assertEquals(List.of("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11",
+                "R13", "R14", "R15", "R16"), sayfa.kuralKimlikleri());
+        assertEquals(List.of("+30", "+35", "+15", "+25", "+30", "+20", "+25", "+25", "+30", "+30", "+20",
+                        "+30", "+20", "+35", "+30"),
                 sayfa.kuralPuanlari());
         assertEquals(3, sayfa.seviyeKartiSayisi());
     }

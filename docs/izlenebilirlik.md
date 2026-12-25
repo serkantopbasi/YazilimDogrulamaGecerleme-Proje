@@ -6,17 +6,21 @@ Bu dosya testlerdeki `@Tag` etiketlerinden üretilir, elle düzenlenmez: `mvn te
 |---|---|---|---|---|
 | G-05 | Sistem, kullanıcının verdiği Türkçe metni (mesaj veya bağlantı) analiz… | RiskAnalyzerTest.buyukHarfVeTurkceKarakterlerdeAyniSonuc<br>YeniKurallarTest.r5TurkceBuyukI | - | - |
 | R1 | Ödül iddiası (+30): metinde "kazandınız", "ödül", "çekiliş" veya "hedi… | AnahtarKelimeTest.r1 | - | - |
-| R2 | Banka/kart bilgisi isteme (+35): "banka bilgi", "kart numara", "kart b… | AnahtarKelimeTest.r2 | - | - |
+| R2 | istisnası: metinde "paylaşmayın", "söylemeyin", "vermeyin", "hiçbir za… | AnahtarKelimeTest.r2<br>GecerlemeKurallariTest.baglantiVarsaUyariCumlesiSusturamaz<br>GecerlemeKurallariTest.uyariMesajiKartKuraliniSusturur | - | - |
 | R3 | Acele ettirme (+15): "hemen", "acil", "son dakika", "askıya" veya "24… | AnahtarKelimeTest.r3 | - | - |
 | R4 | Şüpheli bağlantı (+25): riskli uzantılı alan adı (.xyz, .top, .click,… | AnahtarKelimeTest.r4<br>GirdiSinirlariTest.baglantiSayilmaz<br>GirdiSinirlariTest.semasizAlanAdiAyrilir<br>SuspiciousLinkRuleTest | - | - |
 | R5 | IBAN/hesap numarası isteme (+30): "iban", "hesap numara" veya "hesap n… | AnahtarKelimeTest.r5HerTalepFiili<br>YeniKurallarTest.r5Negatif<br>YeniKurallarTest.r5Pozitif<br>YeniKurallarTest.r5TurkceBuyukI | - | - |
 | R6 | Sahte kargo bildirimi (+20): üç grubun her birinden en az biri geçerse… | YeniKurallarTest.r6Negatif<br>YeniKurallarTest.r6Pozitif | - | GuvenliNetE2EIT.sahteKargoOrnegiYuksekRisk |
-| R7 | Sahte kiralık/satılık ilan (+25): "kiralık" veya "satılık" VE ("kapora… | AnahtarKelimeTest.r7HerOdemeIfadesi<br>YeniKurallarTest.r7Negatif<br>YeniKurallarTest.r7Pozitif | - | GuvenliNetE2EIT.sahteKiralikIlanOrtaRisk |
-| R8 | Sahte iş ilanı (+25): ("iş ilanı", "iş fırsatı", "evden çalış", "ek ge… | AnahtarKelimeTest.r8HerIlanIfadesi<br>AnahtarKelimeTest.r8HerUcretIfadesi<br>YeniKurallarTest.r8Negatif<br>YeniKurallarTest.r8Pozitif | - | GuvenliNetE2EIT.sahteIsIlaniOrtaRisk |
-| R9 | Yatırım ve kolay para vaadi (+30): "garantili kazanç", "garantili geti… | AnahtarKelimeTest.r9<br>YeniKurallarTest.r9Negatif<br>YeniKurallarTest.r9Pozitif | - | GuvenliNetE2EIT.yatirimOrnegiYuksekRisk |
+| R7 | Sahte kiralık/satılık ilan (+25): "kiralık" veya "satılık" VE ("kapora… | AnahtarKelimeTest.r7HerOdemeIfadesi<br>YeniKurallarTest.r7Negatif<br>YeniKurallarTest.r7Pozitif | - | GuvenliNetE2EIT.sahteKiralikIlanYuksekRisk |
+| R8 | Sahte iş ilanı (+25): ("iş ilanı", "iş fırsatı", "evden çalış", "ek ge… | AnahtarKelimeTest.r8HerIlanIfadesi<br>AnahtarKelimeTest.r8HerUcretIfadesi<br>YeniKurallarTest.r8Negatif<br>YeniKurallarTest.r8Pozitif | - | GuvenliNetE2EIT.sahteIsIlaniYuksekRisk |
+| R9 | Yatırım ve kolay para vaadi (+30): "garantili kazanç", "garantili geti… | AnahtarKelimeTest.r9<br>GecerlemeKurallariTest.genisletilmisKazancVaadi<br>YeniKurallarTest.r9Negatif<br>YeniKurallarTest.r9Pozitif | - | GuvenliNetE2EIT.yatirimOrnegiYuksekRisk |
 | R10 | Marka taklidi alan adı (+30): bağlantının alan adı (a) rakamla taklit… | BrandImpersonationRuleTest<br>YeniKurallarTest.r10Puani | - | GuvenliNetE2EIT.markaTaklidiOrnegiOrtaRisk |
 | R11 | Kısaltılmış bağlantı + acele birleşimi (+20): metinde kısaltılmış bağl… | ShortLinkUrgencyRuleTest<br>YeniKurallarTest.r11Negatif<br>YeniKurallarTest.r11Pozitif | - | GuvenliNetE2EIT.kisaltilmisBaglantiVeAceleYuksekRisk |
-| G-01 | Kurallar R1-R11 sırasıyla işlenir; signals bu sırayla döner. Tek başın… | YeniKurallarTest.varsayilanKuralSayisi | - | - |
+| R13 | Para veya ön ücret isteme (+30): "yatırmanız", "yatırmalısınız", "yatı… | GecerlemeKurallariTest.paraIsteme<br>GecerlemeKurallariTest.paraIstemeyen | - | - |
+| R14 | Tehdit ve korkutma (+20): "icra", "haciz", "yakalama kararı", "terör",… | GecerlemeKurallariTest.tehditTekBasinaDusukBaglantiylaOrta | - | - |
+| R15 | Doğrulama kodu isteme (+35): ("kod", "haneli") VE ("bize iletin", "söy… | GecerlemeKurallariTest.kodGonderenMesajKodIstemiyor<br>GecerlemeKurallariTest.kodIsteme | - | - |
+| R16 | İşlem sözcüklü alan adı (+30): bağlantının alan adı tire içerir VE "od… | GecerlemeKurallariTest.islemSozcukluAlanAdi<br>GecerlemeKurallariTest.islemSozcukluHedefSuphelidir | - | - |
+| G-01 | Kurallar R1-R11 ve R13-R16 sırasıyla işlenir; signals bu sırayla döner… | YeniKurallarTest.varsayilanKuralSayisi | - | - |
 | G-02 | yani tek bir işaret YUKSEK seviyeye ulaşmaz (YUKSEK için en az iki işa… | AnahtarKelimeTest.tekKuralEnFazla35<br>YeniKurallarTest.tekIsaretYuksekOlmaz | - | - |
 | G-03 | Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklen… | RiskAnalyzerTest.ayniKuralBirdenFazlaKezGecseBirKezSayilir | - | - |
 | G-04 | Toplam puan en fazla 100 olur. | HighlightTest.sinyalEklenincePuanYuzuGecmez<br>RiskAnalyzerTest.puanYuzuAsmaz<br>YeniKurallarTest.tumKurallarYuzuAsmaz | - | - |
@@ -29,7 +33,7 @@ Bu dosya testlerdeki `@Tag` etiketlerinden üretilir, elle düzenlenmez: `mvn te
 | G-12 | /analyze için IP başına dakikada en fazla 120 istek; aşılırsa 429. | RateLimiterTest | GereksinimKapsamIT.varsayilanIstekSinirlari<br>GirdiKosullariIT.analizSiniri429<br>GirdiKosullariIT.sinirGercekIstemciyeGoreIsler | - |
 | G-13 | Beklenmeyen sunucu hatasında 500 ve genel bir {"error"} döner; iç hata… | - | GirdiKosullariIT.beklenmeyenHata500 | - |
 | G-14 | POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: öz… | HighlightTest.ayniBaglantiBirKezListelenir<br>HighlightTest.ayniIfadeninHerGecisiIsaretlenir<br>HighlightTest.baglantilarNoktalamaOlmadanVeBuyukKucukHarfKorunarakListelenir<br>HighlightTest.cakisanAraliklarBirlesirVeKurallarToplanir<br>HighlightTest.eslesenIfadelerOzgunYazimlaIsaretlenir<br>HighlightTest.zararsizMetindeIsaretYoktur | - | BaglantiIzlemeE2EIT.riskliIfadelerIsaretlenir |
-| R12 | bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına… | HighlightTest.supheliHedefDenetimi | GereksinimKapsamIT.baglantiIzlemeliAnalizinSinirlari<br>TraceEndpointIT.baglantiIzlemeliAnalizSinirlidir<br>TraceEndpointIT.supheliHedefeGidenBaglantiR12Ekler<br>TraceEndpointIT.supheliOlmayanHedefPuaniDegistirmez | BaglantiIzlemeE2EIT.baglantiHedefiKontrolEdilir |
+| R12 | bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına… | GecerlemeKurallariTest.islemSozcukluHedefSuphelidir<br>HighlightTest.supheliHedefDenetimi | GereksinimKapsamIT.baglantiIzlemeliAnalizinSinirlari<br>TraceEndpointIT.baglantiIzlemeliAnalizSinirlidir<br>TraceEndpointIT.supheliHedefeGidenBaglantiR12Ekler<br>TraceEndpointIT.supheliOlmayanHedefPuaniDegistirmez | BaglantiIzlemeE2EIT.baglantiHedefiKontrolEdilir |
 | G-15 | followLinks verilmezse hiçbir bağlantı açılmaz; sonuç deterministiktir… | - | GereksinimKapsamIT.followLinksYoksaBaglantiAcilmaz | - |
 | G-16 | Arayüzde sonuç, işaretli mesajla birlikte yazdırılabilir / PDF olarak… | - | - | BaglantiIzlemeE2EIT.raporYazdirilir |
 | G-17 | 0-29 DUSUK, 30-59 ORTA, 60-100 YUKSEK. | RiskLevelTest | - | - |
@@ -56,7 +60,8 @@ Bu dosya testlerdeki `@Tag` etiketlerinden üretilir, elle düzenlenmez: `mvn te
 | G-38 | /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa… | - | - | SiteGezintiE2EIT.rehberTurleriVeAdimlariGosterir |
 | G-39 | /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevap… | QuizDataTest | - | SiteGezintiE2EIT.testEtSkoruSayar |
 | G-40 | Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber, Test et ve Proje say… | - | - | SiteGezintiE2EIT.anaSayfaCagrilariAnalizeGoturur<br>SiteGezintiE2EIT.anaSayfaTanitimiGosterir<br>SiteGezintiE2EIT.markaAnaSayfayaGoturur<br>SiteGezintiE2EIT.menuVeAltBilgiHerSayfadaGorunur<br>SiteGezintiE2EIT.menuyleSayfalarArasindaGezilir<br>SiteGezintiE2EIT.olmayanAdres404Gosterir<br>SiteGezintiE2EIT.temaSecimiKorunur |
-| G-41 | "Nasıl çalışır" R1-R11 kurallarını puanlarıyla ve 3 risk seviyesini, "… | - | - | SiteGezintiE2EIT.nasilCalisirKurallariListeler<br>SiteGezintiE2EIT.projeSayfasiPipelineGosterir |
+| G-41 | "Nasıl çalışır" R1-R11 ve R13-R16 kurallarını puanlarıyla ve 3 risk se… | - | - | SiteGezintiE2EIT.nasilCalisirKurallariListeler<br>SiteGezintiE2EIT.projeSayfasiPipelineGosterir |
 | G-42 | Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir… | - | - | GuvenliNetE2EIT.motorDurumuCevrimiciGosterilir<br>GuvenliNetE2EIT.sunucuKapaliykenUyariGosterir<br>SiteGezintiE2EIT.sunucuKapaliykenGecmisUyariGosterir |
 | G-43 | Arayüz sayfalarında axe-core ile ciddi veya kritik erişilebilirlik ihl… | - | - | ErisilebilirlikE2EIT.sayfadaCiddiIhlalYok<br>ErisilebilirlikE2EIT.sonucVeGecmisteCiddiIhlalYok<br>ErisilebilirlikE2EIT.temalardaCiddiIhlalYok |
 | G-44 | Arayüz `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy… | - | - | ErisilebilirlikE2EIT.guvenlikBasliklari |
+| G-45 | Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünd… | DogrulukTest.dogrulukRaporu | - | - |

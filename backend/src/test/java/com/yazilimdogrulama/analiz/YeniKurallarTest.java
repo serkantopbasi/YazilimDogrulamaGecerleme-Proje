@@ -200,7 +200,7 @@ class YeniKurallarTest {
     @Test
     @DisplayName("Kısaltılmış bağlantı + acele: R3 + R4 + R11 = 60, sınırda YÜKSEK")
     void kisaltilmisBaglantiVeAceleYuksek() {
-        AnalysisResult r = analyzer.analyze("Hesabınız kapanacak, hemen tıklayın: https://bit.ly/abc123");
+        AnalysisResult r = analyzer.analyze("Fotoğraflar için hemen tıklayın: https://bit.ly/abc123");
         assertEquals(60, r.score());
         assertEquals(RiskLevel.YUKSEK, r.level());
         assertEquals(List.of("R3", "R4", "R11"), r.signals().stream().map(Signal::id).toList());
@@ -257,11 +257,11 @@ class YeniKurallarTest {
     }
 
     @Test
-    @DisplayName("Mevcut örnek: paypal-giris.xyz R10 sayılmaz, puan 40 kalır")
+    @DisplayName("paypal-giris.xyz R10 sayılmaz; R3 + R4 + R16 = 70")
     void eskiOrnekBozulmaz() {
         String metin = "Hesabınız askıya alınacak, hemen giriş yapın: http://paypal-giris.xyz/dogrula";
 
-        assertEquals(40, analyzer.analyze(metin).score());
+        assertEquals(70, analyzer.analyze(metin).score());
     }
 
     @Test

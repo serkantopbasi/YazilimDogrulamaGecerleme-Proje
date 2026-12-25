@@ -5,7 +5,7 @@ CI yeşil olur, commit edilir. Hocanın istediği zincir: Commit → Unit → In
 
 ## Şu an hazır olanlar
 - Java 21 + Maven backend (HttpServer), `POST /analyze`, `GET /health`
-- 11 kural (R1-R11), puanlama, seviyeler, `signals` çıktısı
+- 15 kural (R1-R11, R13-R16) ve R12 yönlendirme kuralı, puanlama, seviyeler, `signals` çıktısı
 - Next.js tek sayfa: tehdit konsolu arayüzü
 - Testler: 329 unit, 85 integration, 56 Selenium E2E (Chrome ve Firefox), 42 arayüz testi; performans, güvenlik ve erişilebilirlik testleri; kalite kapıları (kapsama, mutasyon, statik analiz)
 - Java AI Agent (Groq): senaryo üretir, çalıştırır, hata analizi yapar, rapor yazar

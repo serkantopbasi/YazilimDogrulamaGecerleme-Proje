@@ -24,10 +24,22 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - R10 Marka taklidi alan adı (+30): bağlantının alan adı (a) rakamla taklit edilmiş bir marka içerirse (paypa1, g00gle, garant1, 1sbank)
   ya da (b) bir Türk banka/e-devlet marka adı (garanti, akbank, ziraat, isbank, yapikredi, e-devlet, edevlet) içerip markanın
   gerçek alan adı olmazsa (garanti-giris.com, şemasız yazılsa da eşleşir; garantibbva.com.tr ve turkiye.gov.tr eşleşmez). PayPal gibi yabancı
-  markalarda yalnızca (a) denetlenir; bu yüzden "paypal-giris.xyz" yalnızca R4 ile eşleşir.
+  markalarda yalnızca (a) denetlenir; bu yüzden "paypal-giris.xyz" R10 ile değil, R4 ve R16 ile eşleşir.
 - R11 Kısaltılmış bağlantı + acele birleşimi (+20): metinde kısaltılmış bağlantı (bit.ly, tinyurl.com, t.co, cutt.ly) VE
   R3'teki acele ifadelerinden biri varsa. R4 ve R3 ayrıca puan verdiği için bit.ly + "hemen" toplam 15+25+20 = 60 (YUKSEK) olur.
-- [G-01] Kurallar R1-R11 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
+- R13 Para veya ön ücret isteme (+30): "yatırmanız", "yatırmalısınız", "yatırın", "göndermen lazım", "gönderir misin",
+  "gönderirseniz", "aktarmanız", "yollar mısın", "tl lazım", "lira lazım", "kapora atın", "dosya masrafı", "gümrük masraf",
+  "işlem ücreti", "evrak ücreti", "başvuru ücreti", "avukatlık ücreti" veya "teminat" geçerse.
+- R14 Tehdit ve korkutma (+20): "icra", "haciz", "yakalama kararı", "terör", "soruşturma", "cezanız", "kesilecek",
+  "kapanacak", "silinecek", "kilitlendi" veya "bloke" geçerse.
+- R15 Doğrulama kodu isteme (+35): ("kod", "haneli") VE ("bize iletin", "söyler misin", "paylaşır mısın", "bana at",
+  "söyleyin", "okuyun") geçerse.
+- R16 İşlem sözcüklü alan adı (+30): bağlantının alan adı tire içerir VE "odeme", "iade", "giris", "onay", "dogrula",
+  "guncelle", "kampanya", "hediye", "destek", "sorgu", "bloke", "promosyon" veya "ceza" sözcüklerinden birini taşırsa.
+  R10 ile eşleşen bağlantı ikinci kez sayılmaz.
+- R2 istisnası: metinde "paylaşmayın", "söylemeyin", "vermeyin", "hiçbir zaman" veya "istemez" geçer VE hiç bağlantı yoksa
+  R2 eşleşmez (bankaların kendi uyarı mesajları).
+- [G-01] Kurallar R1-R11 ve R13-R16 sırasıyla işlenir; signals bu sırayla döner. Tek başına en yüksek kural puanı 35'tir,
   yani tek bir işaret YUKSEK seviyeye ulaşmaz (YUKSEK için en az iki işaret gerekir). [G-02]
 - [G-03] Aynı kural bir metinde birden çok kez eşleşse bile puanı bir kez eklenir.
 - [G-04] Toplam puan en fazla 100 olur.
@@ -46,7 +58,7 @@ risk seviyesi ve gerekçeler döner. Büyük/küçük harf ve Türkçe karakterl
 - [G-14] POST /analyze yanıtında ayrıca `highlights` ({start, end, ruleIds}: özgün metinde eşleşen ifadelerin aralıkları, çakışanlar
   birleşik) ve `links` (metindeki bağlantılar, sondaki noktalama atılmış) bulunur.
 - İstek gövdesinde `followLinks: true` verilirse en fazla 3 bağlantı izlenir ve yanıta `destinations` eklenir. Bir bağlantı başka
-  alan adına yönlendiriyor VE son adres R4 veya R10 ile eşleşiyorsa R12 (+30, "Bağlantı şüpheli bir hedefe yönlendiriyor")
+  alan adına yönlendiriyor VE son adres R4, R10 veya R16 ile eşleşiyorsa R12 (+30, "Bağlantı şüpheli bir hedefe yönlendiriyor")
   bir kez eklenir; toplam yine en fazla 100. Bu istekler izleme sınırına tabidir (429) ve geçmişe kaydedilmez. [R12]
 - [G-15] followLinks verilmezse hiçbir bağlantı açılmaz; sonuç deterministiktir.
 - [G-16] Arayüzde sonuç, işaretli mesajla birlikte yazdırılabilir / PDF olarak kaydedilebilir.
@@ -104,9 +116,13 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
 ## Site
 - [G-40] Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber, Test et ve Proje sayfaları ortak menü ve alt bilgiyle gezilir;
   var olmayan adres 404 sayfası gösterir. Seçilen tema sayfalar arasında ve yenilemede korunur.
-- [G-41] "Nasıl çalışır" R1-R11 kurallarını puanlarıyla ve 3 risk seviyesini, "Proje" CI/CD adımlarını sırayla gösterir.
+- [G-41] "Nasıl çalışır" R1-R11 ve R13-R16 kurallarını puanlarıyla ve 3 risk seviyesini, "Proje" CI/CD adımlarını sırayla gösterir.
 - [G-42] Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir; sunucuya ulaşılamazsa kullanıcı uyarılır.
 
 ## Erişilebilirlik ve güvenlik başlıkları
 - [G-43] Arayüz sayfalarında axe-core ile ciddi veya kritik erişilebilirlik ihlali bulunmaz.
 - [G-44] Arayüz `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy` başlıklarını gönderir; `X-Powered-By` göndermez.
+
+## Geçerleme
+- [G-45] Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünde en az 0,85, sınama bölümünde en az 0,65'tir
+  (ORTA ve YUKSEK seviye "uyarı" sayılır).

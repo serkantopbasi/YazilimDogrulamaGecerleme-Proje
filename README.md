@@ -46,6 +46,8 @@ Kod kapsama raporu (JaCoCo): `mvn verify` sonrası `backend/target/site/jacoco/i
 `backend/target/site/jacoco-it/index.html` (integration). CI'da `jacoco-unit` ve `jacoco-integration` artifact'ları olarak yüklenir.
 Son yerel ölçüm (unit + integration birleşik): satır kapsama %89, dal kapsama %85; kural motorunda mutasyon skoru %92.
 
+Geçerleme (kurgu veriyle, ayrıntı: [geçerleme raporu](docs/gecerleme.md)): sınama kümesinde F1 0,43 → 0,67.
+
 ## Mimari
 
 ```mermaid
@@ -54,7 +56,7 @@ flowchart LR
     F -- "POST /analyze" --> B["Java backend (HttpServer)"]
     F -- "GET/DELETE /history, /history/{id}, /history/csv" --> B
     F -- "POST /trace" --> B
-    B --> R["RiskAnalyzer<br/>kurallar R1-R12"]
+    B --> R["RiskAnalyzer<br/>kurallar R1-R16"]
     B --> H[("H2 veritabanı<br/>analyses")]
     A["AI Agent (Groq LLM)"] -- "senaryo üretir, çalıştırır" --> B
 ```

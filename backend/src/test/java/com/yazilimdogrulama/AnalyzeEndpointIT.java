@@ -112,7 +112,8 @@ class AnalyzeEndpointIT {
     @Test
     void semasizRiskliAlanAdiYakalanir() throws Exception {
         JsonNode r = JSON.readTree(post("/analyze", "{\"text\":\"paypal-giris.xyz\"}").body());
-        assertEquals(25, r.get("score").asInt());
+        assertEquals(55, r.get("score").asInt());
         assertEquals("R4", r.get("signals").get(0).get("id").asText());
+        assertEquals("R16", r.get("signals").get(1).get("id").asText());
     }
 }

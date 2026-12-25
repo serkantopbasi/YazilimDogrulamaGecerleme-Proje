@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { id: "yapistir", title: "Yapıştır", detail: "Şüpheli SMS, e-posta ya da mesajı veya bağlantıyı analiz kutusuna yapıştır." },
-  { id: "analiz", title: "Analiz et", detail: "Metin 11 kuralla taranır. Eşleşen her kural puanına katkı yapar." },
+  { id: "analiz", title: "Analiz et", detail: "Metin 15 kuralla taranır. Eşleşen her kural puanına katkı yapar." },
   { id: "oku", title: "Sonucu oku", detail: "0-100 risk puanını, hangi işaretlerin yakalandığını ve ne yapman gerektiğini gör." },
 ] as const;
 

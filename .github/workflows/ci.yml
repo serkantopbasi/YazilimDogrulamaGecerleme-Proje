@@ -29,6 +29,9 @@ jobs:
       - name: Build ve unit testler
         run: mvn -B test
         working-directory: backend
+      - name: Dogruluk raporunu ozete yaz
+        if: always()
+        run: cat backend/target/dogruluk-raporu.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Kapsama raporunu yukle
         if: always()
         uses: actions/upload-artifact@v5
