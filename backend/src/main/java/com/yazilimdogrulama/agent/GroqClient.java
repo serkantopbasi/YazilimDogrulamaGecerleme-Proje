@@ -1,6 +1,5 @@
 package com.yazilimdogrulama.agent;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -80,6 +79,26 @@ public final class GroqClient implements LlmClient {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
                 .build();
+        // Model ara sira bos yanit donduruyor; pipeline'i kirmadan bir kez daha istenir.
+        for (int answer = 1; answer <= 2; answer++) {
+            String content = content(send(req));
+            if (!content.isBlank()) return content;
+            System.out.println("LLM bos yanit dondu.");
+        }
+        throw new IOException("LLM bos yanit dondu");
+    }
+
+    private String content(HttpResponse<String> res) throws IOException {
+        if (res.statusCode() != 200) {
+            // Yanıt gövdesi anahtar içermez, ama yine de kısaltılmış yazılır.
+            String snippet = res.body().substring(0, Math.min(200, res.body().length()));
+            throw new IOException("LLM istegi basarisiz: HTTP " + res.statusCode() + " " + snippet);
+        }
+        return JSON.readTree(res.body()).path("choices").path(0).path("message").path("content").asText("");
+    }
+
+    /** İsteği gönderir; 429 gelirse bekleyip yeniden dener. */
+    private HttpResponse<String> send(HttpRequest req) throws IOException, InterruptedException {
         HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
         for (int attempt = 1; res.statusCode() == 429 && attempt < MAX_ATTEMPTS; attempt++) {
             long wait = waitMillis(res.headers().firstValue("retry-after").orElse(null));
@@ -87,15 +106,6 @@ public final class GroqClient implements LlmClient {
             sleeper.sleep(wait);
             res = http.send(req, HttpResponse.BodyHandlers.ofString());
         }
-        if (res.statusCode() != 200) {
-            // Yanıt gövdesi anahtar içermez, ama yine de kısaltılmış yazılır.
-            String snippet = res.body().substring(0, Math.min(200, res.body().length()));
-            throw new IOException("LLM istegi basarisiz: HTTP " + res.statusCode() + " " + snippet);
-        }
-        JsonNode content = JSON.readTree(res.body()).path("choices").path(0).path("message").path("content");
-        if (content.isMissingNode() || content.asText().isBlank()) {
-            throw new IOException("LLM bos yanit dondu");
-        }
-        return content.asText();
+        return res;
     }
 }

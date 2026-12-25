@@ -49,7 +49,8 @@
     "text": "Evden çalışarak ek gelir! Günlük kazanç için kayıt ücreti yatırın.",
     "scam": true,
     "rules": [
-      "R8"
+      "R8",
+      "R13"
     ],
     "explanation": "İş için senden para isteniyor."
   },
@@ -57,10 +58,8 @@
     "id": 7,
     "text": "Garanti BBVA: Ekstreniz hazır. Detaylar uygulamada. Şifrenizi kimseyle paylaşmayın.",
     "scam": false,
-    "rules": [
-      "R2"
-    ],
-    "explanation": "Bilgi istemiyor, uyarıyor. Kural \"şifreniz\" sözünü görüp puan verir: kural tabanlı analiz yanlış alarm da verebilir."
+    "rules": [],
+    "explanation": "Bilgi istemiyor, uyarıyor. Uyarı cümlesi olduğu ve bağlantı bulunmadığı için \"şifreniz\" sözü puanlanmaz."
   },
   {
     "id": 8,

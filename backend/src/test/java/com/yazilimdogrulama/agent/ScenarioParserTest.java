@@ -71,10 +71,11 @@ class ScenarioParserTest {
     }
 
     @org.junit.jupiter.api.Test
-    void gercekGereksinimlerdenOnBirKuralinPuaniOkunur() throws Exception {
+    void gercekGereksinimlerdenTumKurallarinPuaniOkunur() throws Exception {
         var points = ScenarioParser.rulePoints(
                 java.nio.file.Files.readString(java.nio.file.Path.of("../docs/gereksinimler.md")));
         org.junit.jupiter.api.Assertions.assertEquals(
-                java.util.List.of(30, 35, 15, 25, 30, 20, 25, 25, 30, 30, 20), java.util.List.copyOf(points.values()));
+                java.util.List.of(30, 35, 15, 25, 30, 20, 25, 25, 30, 30, 20,
+                        30, 20, 35, 30), java.util.List.copyOf(points.values()));
     }
 }

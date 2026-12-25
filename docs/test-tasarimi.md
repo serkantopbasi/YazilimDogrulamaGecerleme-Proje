@@ -72,7 +72,7 @@ E = var, H = yok, "-" = fark etmez.
 |---|---|---|---|---|
 | `followLinks: true` | E | E | E | H |
 | Son alan adı farklı | E | H | E | - |
-| Hedef R4 veya R10 ile şüpheli | E | - | H | - |
+| Hedef R4, R10 veya R16 ile şüpheli | E | - | H | - |
 | **R12 eklenir** | E | H | H | H |
 
 K3 (alan adı değişiyor ama hedef temiz) için ayrı bir otomatik test yoktur; `supheliHedefDenetimi` hedef denetimini tek başına sınar.
