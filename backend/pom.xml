@@ -16,7 +16,7 @@
     <selenium.version>4.27.0</selenium.version>
     <jackson.version>2.23.1</jackson.version>
     <axe.version>4.14.1</axe.version>
-    <h2.version>2.3.232</h2.version>
+    <h2.version>2.6.260</h2.version>
     <skipUnitTests>false</skipUnitTests>
     <!-- E2E (Selenium) testleri varsayilan olarak kosmaz; 'mvn verify -Pe2e' ile kosar -->
     <it.groups></it.groups>
