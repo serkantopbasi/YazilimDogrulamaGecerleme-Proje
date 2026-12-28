@@ -2,6 +2,7 @@ package com.yazilimdogrulama.e2e;
 
 import com.sun.net.httpserver.HttpServer;
 import com.yazilimdogrulama.Main;
+import com.yazilimdogrulama.aciklama.Explainer;
 import com.yazilimdogrulama.gecmis.HistoryRepository;
 import com.yazilimdogrulama.izleme.LinkTracer;
 import com.yazilimdogrulama.izleme.RateLimiter;
@@ -29,6 +30,9 @@ final class TestOrtami {
      */
     static final int BACKEND_PORT = Integer.parseInt(System.getenv().getOrDefault("E2E_BACKEND_PORT", "8080"));
 
+    /** E2E gerçek LLM'e gitmez; açıklama isteğine bu sabit yanıt döner. */
+    static final String ACIKLAMA = "Bu mesaj sizi acele ettiriyor.";
+
     private HttpServer backend;
     /** Bağlantı izleme senaryoları için yerel sahte hedef: /kisa -> /asil (alan adı değişir: 127.0.0.1 -> localhost). */
     private HttpServer hedef;
@@ -49,7 +53,8 @@ final class TestOrtami {
         hedef.start();
         // Yerel sahte hedefe izin vermek için yalnızca testte gevşek koruma kullanılır; canlıda UrlGuard.strict() var.
         backend = Main.createServer(BACKEND_PORT, HistoryRepository.inMemory(),
-                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(1000, 60_000), new RateLimiter(10_000, 60_000));
+                new LinkTracer(UrlGuard.permissiveForTests()), new RateLimiter(1000, 60_000), new RateLimiter(10_000, 60_000),
+                new Explainer((system, user) -> ACIKLAMA), null);
         backend.start();
         if (!erisilebilir(FRONTEND_URL)) {
             frontendSureci = new ProcessBuilder("npm", "run", "start")

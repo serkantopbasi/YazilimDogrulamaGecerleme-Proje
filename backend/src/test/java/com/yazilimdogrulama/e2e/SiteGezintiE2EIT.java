@@ -28,7 +28,7 @@ class SiteGezintiE2EIT {
 
     private static final TestOrtami ORTAM = new TestOrtami();
     private static final List<String> MENU =
-            List.of("Ana sayfa", "Analiz", "Geçmiş", "Nasıl çalışır", "Rehber", "Test et", "Proje");
+            List.of("Ana sayfa", "Analiz", "Geçmiş", "İstatistik", "Nasıl çalışır", "Rehber", "Test et", "Proje");
 
     private static final String ANA_BASLIK = "Dolandırıcılık mesajlarını saniyeler içinde tanı";
 

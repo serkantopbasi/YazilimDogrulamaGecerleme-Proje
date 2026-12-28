@@ -5,10 +5,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import com.yazilimdogrulama.aciklama.Explainer;
+import com.yazilimdogrulama.agent.GroqClient;
 import com.yazilimdogrulama.analiz.AnalysisResult;
 import com.yazilimdogrulama.analiz.RiskAnalyzer;
+import com.yazilimdogrulama.analiz.Signal;
+import com.yazilimdogrulama.gecmis.FeedbackRepository;
 import com.yazilimdogrulama.gecmis.HistoryCsv;
 import com.yazilimdogrulama.gecmis.HistoryRepository;
+import com.yazilimdogrulama.gecmis.Stats;
 import com.yazilimdogrulama.izleme.LinkTracer;
 import com.yazilimdogrulama.izleme.RateLimiter;
 import com.yazilimdogrulama.izleme.TraceResult;
@@ -16,8 +21,10 @@ import com.yazilimdogrulama.izleme.UrlGuard;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 public class Main {
@@ -68,8 +75,22 @@ public class Main {
 
     public static HttpServer createServer(int port, HistoryRepository history, LinkTracer tracer, RateLimiter traceLimit,
             RateLimiter analyzeLimit) throws IOException {
+        return createServer(port, history, tracer, traceLimit, analyzeLimit, defaultExplainer(),
+                System.getenv("FEEDBACK_TOKEN"));
+    }
+
+    /** explainer null ise yapay zekâ açıklaması, feedbackToken boşsa bildirim dışa aktarımı kapalıdır. */
+    public static HttpServer createServer(int port, HistoryRepository history, LinkTracer tracer, RateLimiter traceLimit,
+            RateLimiter analyzeLimit, Explainer explainer, String feedbackToken) throws IOException {
+        FeedbackRepository feedback = new FeedbackRepository(history);
+        RateLimiter feedbackLimit = new RateLimiter(20, 60_000);
+        // Açıklama ücretsiz LLM kotasını kullanır: kişi başına ve toplamda sıkı sınır
+        RateLimiter explainLimit = new RateLimiter(5, 60_000);
+        RateLimiter explainTotal = new RateLimiter(20, 60_000);
         RiskAnalyzer analyzer = RiskAnalyzer.withDefaultRules();
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        // Varsayılan tek iş parçacığında, yavaş bir istek (izleme, açıklama) diğer herkesi bekletirdi
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
 
         route(server, "/health", ex -> {
             if (exactPath(ex, "/health")) send(ex, 200, Map.of("status", "UP", "version", VERSION));
@@ -107,7 +128,10 @@ public class Main {
                     return;
                 }
                 String client = clientId(ex);
-                if (client != null) history.save(client, text, result.score(), result.level().name());
+                if (client != null) {
+                    history.save(client, text, result.score(), result.level().name(),
+                            result.signals().stream().map(Signal::id).toList());
+                }
                 send(ex, 200, result);
             } catch (IllegalArgumentException e) {
                 send(ex, 400, Map.of("error", e.getMessage()));
@@ -116,6 +140,86 @@ public class Main {
             } catch (IOException e) {
                 send(ex, 400, Map.of("error", "Gecersiz JSON"));
             }
+        });
+
+        route(server, "/feedback", ex -> {
+            if (!exactPath(ex, "/feedback") || !postOnly(ex)) return;
+            if (!feedbackLimit.allow(clientIp(ex))) {
+                send(ex, 429, Map.of("error", "Çok fazla bildirim. Biraz bekleyip tekrar dene."));
+                return;
+            }
+            handleJson(ex, body -> {
+                String text = stringField(body, "text");
+                String verdict = stringField(body, "verdict");
+                if (!"DOLANDIRICILIK".equals(verdict) && !"GUVENLI".equals(verdict)) {
+                    throw new IllegalArgumentException("verdict DOLANDIRICILIK veya GUVENLI olmali");
+                }
+                // Puan istemciden alınmaz, yeniden hesaplanır
+                int score = analyzer.analyze(text).score();
+                feedback.save(text, verdict.equals("DOLANDIRICILIK"), score);
+                send(ex, 204, null);
+            });
+        });
+
+        route(server, "/feedback/export", ex -> {
+            if (!exactPath(ex, "/feedback/export")) return;
+            if (!"GET".equals(ex.getRequestMethod())) {
+                send(ex, 405, Map.of("error", "Sadece GET desteklenir"));
+                return;
+            }
+            if (!feedbackLimit.allow(clientIp(ex))) {
+                send(ex, 429, Map.of("error", "Çok fazla istek. Biraz bekleyip tekrar dene."));
+                return;
+            }
+            // Bildirimler başkalarının mesajlarıdır: yalnızca ekip anahtarıyla okunur
+            if (!authorized(ex, feedbackToken)) {
+                send(ex, 404, Map.of("error", "Bulunamadi"));
+                return;
+            }
+            StringBuilder tsv = new StringBuilder("# etiket\tmesaj\n");
+            for (var f : feedback.all()) tsv.append(f.scam() ? 'D' : 'G').append('\t').append(f.text()).append('\n');
+            byte[] bytes = tsv.toString().getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "text/tab-separated-values; charset=utf-8");
+            ex.sendResponseHeaders(200, bytes.length);
+            ex.getResponseBody().write(bytes);
+            ex.close();
+        });
+
+        route(server, "/stats", ex -> {
+            if (!exactPath(ex, "/stats")) return;
+            if ("OPTIONS".equals(ex.getRequestMethod())) {
+                send(ex, 204, null);
+            } else if (!"GET".equals(ex.getRequestMethod())) {
+                send(ex, 405, Map.of("error", "Sadece GET desteklenir"));
+            } else {
+                String client = clientId(ex);
+                send(ex, 200, client == null ? new Stats(0, Map.of(), List.of()) : history.stats(client));
+            }
+        });
+
+        route(server, "/explain", ex -> {
+            if (!exactPath(ex, "/explain") || !postOnly(ex)) return;
+            if (explainer == null) {
+                send(ex, 503, Map.of("error", "Yapay zekâ açıklaması şu an kapalı."));
+                return;
+            }
+            if (!explainLimit.allow(clientIp(ex)) || !explainTotal.allow("toplam")) {
+                send(ex, 429, Map.of("error", "Çok fazla açıklama isteği. Biraz bekleyip tekrar dene."));
+                return;
+            }
+            handleJson(ex, body -> {
+                String text = stringField(body, "text");
+                AnalysisResult result = analyzer.analyze(text);
+                try {
+                    send(ex, 200, Map.of("explanation", explainer.explain(text, result)));
+                } catch (IOException e) {
+                    System.err.println("Aciklama alinamadi: " + e.getMessage());
+                    send(ex, 502, Map.of("error", "Açıklama şu an alınamadı. Sonuç yukarıdaki kurallara göredir."));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    send(ex, 502, Map.of("error", "Açıklama şu an alınamadı."));
+                }
+            });
         });
 
         route(server, "/trace", ex -> {
@@ -180,6 +284,43 @@ public class Main {
             }
         });
         return server;
+    }
+
+    private static Explainer defaultExplainer() {
+        String key = System.getenv("GROQ_API_KEY");
+        return key == null || key.isBlank() ? null : new Explainer(GroqClient.forWeb(key));
+    }
+
+    private static boolean authorized(HttpExchange ex, String token) {
+        String given = ex.getRequestHeaders().getFirst("X-Admin-Token");
+        return token != null && !token.isBlank() && given != null
+                && MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8), given.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** OPTIONS ön isteğini ve POST dışındaki yöntemleri yanıtlar; istek POST ise true. */
+    private static boolean postOnly(HttpExchange ex) throws IOException {
+        if ("POST".equals(ex.getRequestMethod())) return true;
+        if ("OPTIONS".equals(ex.getRequestMethod())) send(ex, 204, null);
+        else send(ex, 405, Map.of("error", "Sadece POST desteklenir"));
+        return false;
+    }
+
+    @FunctionalInterface
+    private interface JsonHandler {
+        void handle(JsonNode body) throws IOException;
+    }
+
+    /** Gövdeyi okur; girdi hataları 400, büyük gövde 413 olur. */
+    private static void handleJson(HttpExchange ex, JsonHandler handler) throws IOException {
+        try {
+            handler.handle(readJson(ex));
+        } catch (IllegalArgumentException e) {
+            send(ex, 400, Map.of("error", e.getMessage()));
+        } catch (BodyTooLargeException e) {
+            sendTooLarge(ex);
+        } catch (com.fasterxml.jackson.core.JacksonException e) {
+            send(ex, 400, Map.of("error", "Gecersiz JSON"));
+        }
     }
 
     /** Beklenmeyen bir hatada bağlantı yanıtsız kalmaz: hata günlüğe yazılır ve 500 döner. */

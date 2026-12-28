@@ -14,6 +14,12 @@ services:
       # CORS: API'yi tarayicidan yalnizca canli web adresi cagirabilir
       - key: ALLOWED_ORIGIN
         value: https://guvenlinet-web.onrender.com
+      # Istege bagli ozellikler. Degerler Render panelinden girilir, repoya yazilmaz (sync: false).
+      # GROQ_API_KEY: yapay zeka aciklamasi. FEEDBACK_TOKEN: bildirimleri disa aktarma anahtari.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FEEDBACK_TOKEN
+        sync: false
 
   - type: web
     name: guvenlinet-web

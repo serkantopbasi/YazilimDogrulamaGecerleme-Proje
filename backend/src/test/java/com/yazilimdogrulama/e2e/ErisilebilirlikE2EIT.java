@@ -75,7 +75,8 @@ class ErisilebilirlikE2EIT {
 
     @Tag("G-43")
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/analiz", "/gecmis", "/nasil-calisir", "/rehber", "/test", "/proje", "/olmayan-sayfa"})
+    @ValueSource(strings = {"/", "/analiz", "/gecmis", "/istatistik", "/nasil-calisir",
+            "/rehber", "/test", "/proje", "/olmayan-sayfa"})
     @DisplayName("Sayfada ciddi veya kritik erişilebilirlik ihlali yoktur")
     void sayfadaCiddiIhlalYok(String yol) throws IOException {
         driver.get(TestOrtami.FRONTEND_URL + yol);

@@ -1,6 +1,7 @@
 import type { AnalysisResult } from "@/lib/analyze";
 import { RISK_INFO } from "@/lib/risk";
 import { HighlightedMessage } from "./HighlightedMessage";
+import { Explanation, Feedback } from "./ResultExtras";
 import { RiskGauge } from "./RiskGauge";
 
 type Props = {
@@ -122,6 +123,10 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
           ))}
         </ul>
       </div>
+
+      {/* key: başka bir mesaj analiz edilince açıklama ve bildirim durumu sıfırlanır */}
+      <Explanation key={`explain-${text}`} text={text} />
+      <Feedback key={`feedback-${text}`} text={text} />
 
       <button
         type="button"

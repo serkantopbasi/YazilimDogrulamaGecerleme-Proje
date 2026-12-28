@@ -126,3 +126,14 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
 ## Geçerleme
 - [G-45] Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünde en az 0,85, sınama bölümünde en az 0,65'tir
   (ORTA ve YUKSEK seviye "uyarı" sayılır).
+
+## Geri bildirim, istatistik ve açıklama
+- [G-46] Sonuçtaki "Bu sonuç yanlış" ile POST /feedback {text, verdict: DOLANDIRICILIK|GUVENLI} gönderilir, 204 döner. Puan
+  sunucuda hesaplanır; en fazla 1000 bildirim tutulur; IP başına dakikada 20 istek, aşılırsa 429. Geçersiz girdi 400.
+- [G-47] GET /feedback/export bildirimleri veri kümesi biçiminde (D/G, sekme, mesaj) verir; yalnızca `X-Admin-Token` başlığı
+  `FEEDBACK_TOKEN` ortam değişkenine eşitse. Anahtar tanımlı değilse veya yanlışsa 404.
+- [G-48] GET /stats istemcinin geçmişinden {total, levels, rules:[{id, count}]} döner, en çok tetiklenen kural başta.
+  Kimlik yoksa sıfırdır; geçmiş silinince istatistik de sıfırlanır. "İstatistik" sayfası bunları gösterir.
+- [G-49] POST /explain isteğe bağlı bir yapay zekâ açıklaması verir; puanı ve seviyeyi değiştirmez. LLM anahtarı yoksa 503,
+  LLM hatasında 502, IP başına dakikada 5 ve toplamda 20 isteği aşınca 429. Arayüz metnin dış servise gideceğini söyler.
+- [G-50] Bildirimde saklanan ve LLM'e gönderilen metinde e-posta, IBAN ve 4 veya daha fazla rakamlı diziler gizlenir.

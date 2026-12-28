@@ -8,7 +8,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Analiz geçmişini H2 veritabanında JDBC ile saklar. */
@@ -36,6 +39,8 @@ public class HistoryRepository {
                 // Geçmiş tarayıcıya özeldir. Sütun sonradan eklendiği için eski kalıcı veritabanları da güncellenir;
                 // eski (sahipsiz) kayıtlar kimseye gösterilmez.
                 st.execute("ALTER TABLE analyses ADD COLUMN IF NOT EXISTS client_id VARCHAR(36)");
+                // İstatistik için eşleşen kural kimlikleri, virgülle ayrılmış
+                st.execute("ALTER TABLE analyses ADD COLUMN IF NOT EXISTS rules VARCHAR(200)");
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Veritabani baslatilamadi: " + e.getMessage(), e);
@@ -54,13 +59,18 @@ public class HistoryRepository {
     }
 
     public void save(String clientId, String text, int score, String level) {
-        String sql = "INSERT INTO analyses (summary, score, level, created_at, client_id) VALUES (?, ?, ?, ?, ?)";
+        save(clientId, text, score, level, List.of());
+    }
+
+    public void save(String clientId, String text, int score, String level, List<String> ruleIds) {
+        String sql = "INSERT INTO analyses (summary, score, level, created_at, client_id, rules) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection c = DriverManager.getConnection(url); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, summarize(text));
             ps.setInt(2, score);
             ps.setString(3, level);
             ps.setTimestamp(4, Timestamp.from(java.time.Instant.now()));
             ps.setString(5, clientId);
+            ps.setString(6, String.join(",", ruleIds));
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Kayit eklenemedi: " + e.getMessage(), e);
@@ -84,6 +94,38 @@ public class HistoryRepository {
         } catch (SQLException e) {
             throw new IllegalStateException("Gecmis okunamadi: " + e.getMessage(), e);
         }
+    }
+
+    /** İstemcinin tüm kayıtlarından seviye ve kural sayıları. */
+    public Stats stats(String clientId) {
+        String sql = "SELECT level, rules FROM analyses WHERE client_id = ?";
+        try (Connection c = DriverManager.getConnection(url); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, clientId);
+            Map<String, Integer> levels = new HashMap<>();
+            Map<String, Integer> rules = new HashMap<>();
+            int total = 0;
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    total++;
+                    levels.merge(rs.getString(1), 1, Integer::sum);
+                    String ids = rs.getString(2);
+                    if (ids == null || ids.isEmpty()) continue;
+                    for (String id : ids.split(",")) rules.merge(id, 1, Integer::sum);
+                }
+            }
+            List<Stats.RuleCount> counts = rules.entrySet().stream()
+                    .map(e -> new Stats.RuleCount(e.getKey(), e.getValue()))
+                    .sorted(Comparator.comparingInt(Stats.RuleCount::count).reversed()
+                            .thenComparingInt(r -> Integer.parseInt(r.id().substring(1))))
+                    .toList();
+            return new Stats(total, levels, counts);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Istatistik okunamadi: " + e.getMessage(), e);
+        }
+    }
+
+    String url() {
+        return url;
     }
 
     /** Yalnızca verilen istemcinin kayıtlarını siler. */
