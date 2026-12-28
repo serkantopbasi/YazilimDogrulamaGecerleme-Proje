@@ -1,6 +1,6 @@
 # GüvenliNet Test Sonuç Raporu
 
-**Sınanan sürüm:** `b21923a` (sonraki sürümler yalnızca belge değiştirir). **Tarih:** 28.12.2026.
+**Sınanan sürüm:** `b21923a` (sonrasında "Proje" sayfası kaldırıldı; sistem testi sayısı 60'tan 58'e indi). **Tarih:** 28.12.2026.
 **Kaynak:** GitHub Actions CI/CD koşusu 52252693263; arayüz kapsaması ve geçerleme sayıları aynı kodla yerelde.
 İlgili: [test planı](test-plani.md), [test tasarımı](test-tasarimi.md), [izlenebilirlik](izlenebilirlik.md),
 [hata kayıtları](hata-kayitlari.md), [geçerleme raporu](gecerleme.md).

@@ -7,14 +7,14 @@ CI yeşil olur, commit edilir. Hocanın istediği zincir: Commit → Unit → In
 - Java 21 + Maven backend (HttpServer), `POST /analyze`, `GET /health`
 - 15 kural (R1-R11, R13-R16) ve R12 yönlendirme kuralı, puanlama, seviyeler, `signals` çıktısı
 - Next.js tek sayfa: tehdit konsolu arayüzü
-- Testler: 362 unit, 93 integration, 60 Selenium E2E (Chrome ve Firefox), 53 arayüz testi; performans, güvenlik ve erişilebilirlik testleri; kalite kapıları (kapsama, mutasyon, statik analiz)
+- Testler: 362 unit, 93 integration, 58 Selenium E2E (Chrome ve Firefox), 53 arayüz testi; performans, güvenlik ve erişilebilirlik testleri; kalite kapıları (kapsama, mutasyon, statik analiz)
 - Java AI Agent (Groq): senaryo üretir, çalıştırır, hata analizi yapar, rapor yazar
 - GitHub Actions: Unit → Integration/Frontend Build → E2E → AI Agent (hepsi yeşil)
 - H2 veritabanı ve `GET/DELETE /history` (parça 3)
 - AI Agent 3 bölümlü rapor üretir (senaryolar, eksik test önerileri, hata nedeni analizi), CI Step Summary'ye yazar
 - Bağlantı izleme: `POST /trace` (sunucu tarafında yönlendirme zinciri, SSRF koruması, istek sınırı) ve arayüzde "Bağlantı nereye gidiyor?" kartı
 - Sonuçta riskli ifadelerin işaretlenmesi, mesajdaki bağlantıların isteğe bağlı kontrolü (R12) ve yazdırılabilir rapor
-- Çok sayfalı site: Ana sayfa (tanıtım), Analiz, Geçmiş, Nasıl çalışır, Proje, 404 (parça 4)
+- Çok sayfalı site: Ana sayfa (tanıtım), Analiz, Geçmiş, Nasıl çalışır, 404 (parça 4; "Proje" sayfası sonradan kaldırıldı)
 - "Bu sonuç yanlış" bildirimi, İstatistik sayfası, isteğe bağlı yapay zekâ açıklaması (G-46..G-50)
 - Geçmişte arama, seviye süzgeci, tek kayıt silme ve CSV indirme; Rehber ve "Test et" sayfaları
 

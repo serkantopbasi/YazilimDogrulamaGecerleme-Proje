@@ -61,7 +61,7 @@ Geçerleme (kurgu veriyle, ayrıntı: [geçerleme raporu](docs/gecerleme.md)): s
 
 ```mermaid
 flowchart LR
-    K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Rehber · Test et · Proje"]
+    K[Kullanıcı] --> F["Next.js frontend<br/>Analiz · Geçmiş · Nasıl çalışır · Rehber · Test et"]
     F -- "POST /analyze" --> B["Java backend (HttpServer)"]
     F -- "GET/DELETE /history, /history/{id}, /history/csv" --> B
     F -- "POST /trace" --> B
