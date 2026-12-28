@@ -28,7 +28,7 @@ class SiteGezintiE2EIT {
 
     private static final TestOrtami ORTAM = new TestOrtami();
     private static final List<String> MENU =
-            List.of("Ana sayfa", "Analiz", "Geçmiş", "İstatistik", "Nasıl çalışır", "Rehber", "Test et", "Proje");
+            List.of("Ana sayfa", "Analiz", "Geçmiş", "İstatistik", "Nasıl çalışır", "Rehber", "Test et");
 
     private static final String ANA_BASLIK = "Dolandırıcılık mesajlarını saniyeler içinde tanı";
 
@@ -70,7 +70,6 @@ class SiteGezintiE2EIT {
         menuVeAltBilgiDogrula(new NasilCalisirSayfasi(driver).ac(), "Nasıl çalışır");
         menuVeAltBilgiDogrula(new RehberSayfasi(driver).ac(), "Rehber");
         menuVeAltBilgiDogrula(new TestSayfasi(driver).ac(), "Test et");
-        menuVeAltBilgiDogrula(new ProjeSayfasi(driver).ac(), "Proje");
     }
 
     private static void menuVeAltBilgiDogrula(SiteSayfasi sayfa, String aktif) {
@@ -96,8 +95,6 @@ class SiteGezintiE2EIT {
         baslikBekle("Dolandırıcılık rehberi");
         analiz.menudenGit("test");
         baslikBekle("Bu mesaj dolandırıcılık mı?");
-        analiz.menudenGit("proje");
-        baslikBekle("Proje ve pipeline");
         analiz.menudenGit("analiz");
         baslikBekle("Tehdit analiz konsolu");
     }
@@ -107,9 +104,9 @@ class SiteGezintiE2EIT {
     @DisplayName("Marka (logo) bağlantısı ana sayfaya götürür")
     @Tag("G-40")
     void markaAnaSayfayaGoturur() {
-        ProjeSayfasi proje = new ProjeSayfasi(driver).ac();
+        RehberSayfasi rehber = new RehberSayfasi(driver).ac();
 
-        proje.markayaTikla();
+        rehber.markayaTikla();
 
         baslikBekle(ANA_BASLIK);
     }
@@ -156,18 +153,6 @@ class SiteGezintiE2EIT {
                         "+30", "+20", "+35", "+30"),
                 sayfa.kuralPuanlari());
         assertEquals(3, sayfa.seviyeKartiSayisi());
-    }
-
-    @Test
-    @Order(5)
-    @DisplayName("Proje: CI/CD akışı Commit'ten Deploy'a 7 adımı sırayla gösterir")
-    @Tag("G-41")
-    void projeSayfasiPipelineGosterir() {
-        ProjeSayfasi sayfa = new ProjeSayfasi(driver).ac();
-
-        assertEquals("Proje ve pipeline", sayfa.baslik());
-        assertEquals(List.of("Commit", "Unit Test", "Integration Test", "Frontend Build", "E2E Test", "AI Agent", "Deploy"),
-                sayfa.adimlar());
     }
 
     @Test

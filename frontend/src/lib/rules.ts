@@ -22,14 +22,3 @@ export const LEVELS = [
   { id: "ORTA", label: "Orta risk", range: "30-59", color: "text-amber-400" },
   { id: "YUKSEK", label: "Yüksek risk", range: "60-100", color: "text-red-400" },
 ] as const;
-
-/** "Proje" sayfasındaki CI/CD akışı (.github/workflows/ci.yml ile aynı sırada). */
-export const PIPELINE = [
-  { id: "commit", title: "Commit", detail: "Kod main'e push edilir veya pull request açılır." },
-  { id: "unit", title: "Unit Test", detail: "JUnit 5 ile kural ve geçmiş birim testleri." },
-  { id: "integration", title: "Integration Test", detail: "Gerçek HTTP sunucusu ve H2 veritabanıyla API testleri." },
-  { id: "build", title: "Frontend Build", detail: "Next.js için lint ve production derlemesi." },
-  { id: "e2e", title: "E2E Test", detail: "Selenium ile gerçek tarayıcıda kullanıcı senaryoları." },
-  { id: "agent", title: "AI Agent", detail: "LLM gereksinimlerden senaryo üretir, çalıştırır ve rapor yazar." },
-  { id: "deploy", title: "Deploy", detail: "Render'a yayın; /health ile yeni sürüm doğrulanır." },
-] as const;

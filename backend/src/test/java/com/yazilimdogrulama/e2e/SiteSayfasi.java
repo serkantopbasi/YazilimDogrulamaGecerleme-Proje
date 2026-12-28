@@ -44,7 +44,7 @@ abstract class SiteSayfasi {
         return driver.findElement(By.cssSelector("[data-testid=nav] a[aria-current=page]")).getText();
     }
 
-    /** Menüden bir öğeye tıklar (id: analiz, gecmis, nasil-calisir, proje). */
+    /** Menüden bir öğeye tıklar (id: analiz, gecmis, nasil-calisir). */
     void menudenGit(String id) {
         driver.findElement(By.cssSelector("[data-testid=nav-" + id + "]")).click();
     }
