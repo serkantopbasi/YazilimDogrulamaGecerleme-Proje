@@ -16,6 +16,7 @@ export const NAV_ITEMS = [
   { href: "/", label: "Ana sayfa", id: "anasayfa", icon: svg(<><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></>) },
   { href: "/analiz", label: "Analiz", id: "analiz", icon: svg(<><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>) },
   { href: "/gecmis", label: "Geçmiş", id: "gecmis", icon: svg(<><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 7v5l3 2" /></>) },
+  { href: "/istatistik", label: "İstatistik", id: "istatistik", icon: svg(<><path d="M5 20V10M12 20V4M19 20v-7" /></>) },
   { href: "/nasil-calisir", label: "Nasıl çalışır", id: "nasil-calisir", icon: svg(<><path d="M4 6h16M4 12h16M4 18h10" /></>) },
   { href: "/rehber", label: "Rehber", id: "rehber", icon: svg(<><path d="M5 4h10l4 4v12H5z" /><path d="M9 12h6M9 16h6" /></>) },
   { href: "/test", label: "Test et", id: "test", icon: svg(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" /><path d="M12 17h.01" /></>) },

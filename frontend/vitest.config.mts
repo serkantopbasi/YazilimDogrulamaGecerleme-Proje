@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       // Mantık taşıyan kod. Durağan içerik sayfaları Selenium E2E testleriyle sınanır.
-      include: ["src/lib/**", "src/components/**", "src/app/analiz/page.tsx", "src/app/gecmis/page.tsx"],
+      include: ["src/lib/**", "src/components/**", "src/app/analiz/page.tsx", "src/app/gecmis/page.tsx", "src/app/istatistik/page.tsx"],
       reporter: ["text", "html"],
       thresholds: { lines: 80, branches: 70, functions: 80, statements: 80 },
     },

@@ -28,6 +28,8 @@ public final class GroqClient implements LlmClient {
     }
 
     private final URI endpoint;
+    private final int maxAttempts;
+    private final Duration timeout;
     private final Sleeper sleeper;
     private final String apiKey;
     private final String model;
@@ -38,6 +40,10 @@ public final class GroqClient implements LlmClient {
     }
 
     GroqClient(String apiKey, String model, URI endpoint, Sleeper sleeper) {
+        this(apiKey, model, endpoint, sleeper, MAX_ATTEMPTS, Duration.ofSeconds(90));
+    }
+
+    private GroqClient(String apiKey, String model, URI endpoint, Sleeper sleeper, int maxAttempts, Duration timeout) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalArgumentException("GROQ_API_KEY tanimli degil");
         }
@@ -45,11 +51,19 @@ public final class GroqClient implements LlmClient {
         this.model = model;
         this.endpoint = endpoint;
         this.sleeper = sleeper;
+        this.maxAttempts = maxAttempts;
+        this.timeout = timeout;
     }
 
     public static GroqClient fromEnv() {
         return new GroqClient(System.getenv("GROQ_API_KEY"),
                 System.getenv().getOrDefault("GROQ_MODEL", "openai/gpt-oss-120b"));
+    }
+
+    /** Web isteği için: kullanıcı bekletilmez, sınıra takılınca yeniden denenmez ve süre kısadır. */
+    public static GroqClient forWeb(String apiKey) {
+        return new GroqClient(apiKey, System.getenv().getOrDefault("GROQ_MODEL", "openai/gpt-oss-120b"), ENDPOINT,
+                Thread::sleep, 1, Duration.ofSeconds(20));
     }
 
     /** Sunucunun retry-after (saniye) değeri; yoksa veya okunamazsa 30 sn, en fazla 90 sn. */
@@ -74,7 +88,7 @@ public final class GroqClient implements LlmClient {
         messages.addObject().put("role", "user").put("content", userPrompt);
 
         HttpRequest req = HttpRequest.newBuilder(endpoint)
-                .timeout(Duration.ofSeconds(90))
+                .timeout(timeout)
                 .header("Authorization", "Bearer " + apiKey)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
@@ -100,7 +114,7 @@ public final class GroqClient implements LlmClient {
     /** İsteği gönderir; 429 gelirse bekleyip yeniden dener. */
     private HttpResponse<String> send(HttpRequest req) throws IOException, InterruptedException {
         HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-        for (int attempt = 1; res.statusCode() == 429 && attempt < MAX_ATTEMPTS; attempt++) {
+        for (int attempt = 1; res.statusCode() == 429 && attempt < maxAttempts; attempt++) {
             long wait = waitMillis(res.headers().firstValue("retry-after").orElse(null));
             System.out.println("LLM sinirina takildi (429), " + wait / 1000 + " sn sonra tekrar denenecek.");
             sleeper.sleep(wait);

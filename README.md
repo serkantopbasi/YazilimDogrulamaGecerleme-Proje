@@ -38,6 +38,15 @@ mvn test-compile pitest:mutationCoverage -Pmutation    # mutasyon testi
 cd ../frontend && npm run test:coverage                # arayüz unit testleri
 ```
 
+İsteğe bağlı ayarlar (backend ortam değişkenleri; repoya yazılmaz):
+`GROQ_API_KEY` yapay zekâ açıklamasını açar, `FEEDBACK_TOKEN` bildirimleri dışa aktarmayı açar:
+
+```bash
+curl -H "X-Admin-Token: $FEEDBACK_TOKEN" https://guvenlinet-api.onrender.com/feedback/export
+```
+
+Bildirimler ve geçmiş, `DB_URL` verilmedikçe bellekte tutulur; sunucu yeniden başlayınca silinir.
+
 Dokümanlar: [test planı](docs/test-plani.md), [test tasarımı](docs/test-tasarimi.md),
 [izlenebilirlik matrisi](docs/izlenebilirlik.md), [hata kayıtları](docs/hata-kayitlari.md).
 Yeni test veya gereksinim ekleyince matrisi güncelle: `mvn test -Dtraceability.update=true`.

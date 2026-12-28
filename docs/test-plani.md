@@ -9,7 +9,8 @@ ettiğini (regresyon) kanıtlamak.
 
 ## 2. Kapsam
 **Kapsamda:** kural motoru (R1-R16), HTTP API, analiz geçmişi ve H2 veritabanı, bağlantı izleme ve SSRF koruması,
-web arayüzü; performans, güvenlik taraması, erişilebilirlik ve ikinci tarayıcı; kural motorunun doğruluk ölçümü
+web arayüzü; geri bildirim, istatistik ve isteğe bağlı yapay zekâ açıklaması (testlerde sahte LLM; gerçek
+modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taraması, erişilebilirlik ve ikinci tarayıcı; kural motorunun doğruluk ölçümü
 ([geçerleme raporu](gecerleme.md)).
 
 **Kapsam dışı:** Render ve Groq altyapısının kendisi.
@@ -18,10 +19,10 @@ web arayüzü; performans, güvenlik taraması, erişilebilirlik ve ikinci taray
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 350 |
-| Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 87 |
-| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 56 |
-| Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 42 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 362 |
+| Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
+| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 60 |
+| Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
 
 Sayılar parametreli testlerin her değerini ayrı sayar.
