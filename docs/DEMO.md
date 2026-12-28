@@ -1,15 +1,27 @@
 # Sunum demo senaryosu
 
-Süre: yaklaşık 5 dakika. Canlı adres: `https://guvenlinet-web.onrender.com` (ücretsiz plan ilk istekte uyanması için ~30 sn gerekebilir; sunumdan önce bir kez aç).
+Süre: yaklaşık 6 dakika. Canlı adres: `https://guvenlinet-web.onrender.com`
 
-1. **Pipeline (1 dk):** GitHub Actions sayfasında yeşil zinciri göster: Unit → Integration → E2E, performans, güvenlik → AI Agent → Deploy. AI Agent job'ının Summary sayfasında 3 bölümlü raporu aç.
-2. **Ana sayfa ve Analiz (1 dk):** Ana sayfadaki tanıtımı göster, "Hemen analiz et" ile geçiş yap. "Ödül mesajı" örneğini seç, Analiz et. Beklenen: 80/100, Yüksek risk, R1 + R2 + R3.
-3. **Kural çeşitliliği (1 dk):** "Marka taklidi" (30, Orta, R10) ve "Sahte kargo" (60, Yüksek, R3 + R4 + R6) örneklerini dene. "Zararsız mesaj" 0/100 verir.
-4. **İşaretleme ve rapor (30 sn):** Sonuçta mesajın üzerindeki işaretli ifadeleri göster. "Bağlantıların hedefini de kontrol et" düğmesini, ardından "Raporu yazdır / PDF olarak kaydet" düğmesini dene.
-4b. **Bağlantı izleme (30 sn):** Analiz sayfasının altındaki "Bağlantı nereye gidiyor?" kartına kısaltılmış bir bağlantı yapıştır, düğmeye bas. Zinciri ve gerçek hedefi göster. Vurgu: bağlantı kullanıcının hesabından bağımsız, sunucuda izlenir; iç ağ adresleri engellenir.
-5. **Geçmiş (30 sn):** Geçmiş sayfasında yapılan analizleri göster; herkesin yalnızca kendi tarayıcısındaki geçmişi gördüğünü ve mesajın yalnızca ilk 80 karakterinin saklandığını anlat. Arama, seviye süzgeci, tek kayıt silme, CSV indirme ve temizle butonunu göster.
-5b. **Rehber ve Test et (30 sn):** Rehber sayfasındaki "Başıma gelirse" adımlarını göster; Test et'te bir iki soru cevapla. 7. soru kural tabanlı analizin yanlış alarm verebildiğini gösterir.
-6. **Nasıl çalışır / Proje (30 sn):** Kural tablosunu ve CI/CD akışını göster.
-7. **Test piramidi (1 dk):** 362 unit, 93 integration, 60 E2E (Chrome ve Firefox) ve 53 arayüz testi; kapsama raporu (`backend/target/site/jacoco/index.html`).
+## Sunumdan önce
+- Siteyi aç ve bir analiz yap: ücretsiz sunucu ilk istekte ~30-60 sn'de uyanır.
+- Açıklama gösterilecekse Render'da `GROQ_API_KEY` tanımlı olmalı ve bir kez denenmeli; tanımlı değilse 5. adımı atla.
+- İnternet kesilirse diye analiz sonucu, Actions sayfası ve rapor özetlerinin ekran görüntüsünü al.
 
-Ekran görüntüleri sunumdan hemen önce canlı siteden alınmalı.
+Slaytlar: <https://claude.ai/artifact/UYqkPSrW7WP48RvLDCmCj3> (Share › Export ile PDF veya PowerPoint).
+
+## Akış
+1. **Analiz (1 dk):** "Ödül mesajı" örneği → Analiz et. Beklenen: 80/100, Yüksek risk, R1 + R2 + R3. İşaretli ifadeleri göster.
+2. **Farklı kalıplar (1 dk):** "Sahte kiralık ilan" (80, R4 + R7 + R13), "Marka taklidi" (30, R10), "Zararsız mesaj" (0).
+3. **Sistemin sınırı (30 sn):** Kutuya `Doğum günün kutlu olsun, hediyeni yarın getiriyorum` yaz → Orta risk (30).
+   Kural tabanlı analizin yanlış alarmıdır. "Bu sonuç yanlış" → "Güvenli" ile bildir.
+4. **Geçmiş ve İstatistik (45 sn):** Arama ve süzgeç; İstatistik'te tetiklenen kurallar. Geçmiş tarayıcıya özeldir.
+5. **Yapay zekâ açıklaması (30 sn, isteğe bağlı):** "Neden riskli?" düğmesi. Puanı kurallar belirler, model yalnızca anlatır.
+6. **Pipeline (1,5 dk):** GitHub Actions'ta yeşil zincir: Unit → Integration ve kalite kapıları → E2E (Chrome, Firefox),
+   performans, güvenlik → AI Agent → Deploy. AI Agent raporunu ve geçerleme tablosunu aç.
+7. **Sonuç (30 sn):** [Test sonuç raporu](test-sonuc-raporu.md): ne sınandı, ne sınanmadı.
+
+## Gelebilecek sorular
+- **"Ne kadar doğru?"** Sınama kümesinde duyarlılık 0,54, kesinlik 0,87; veri kurgu. 0,87 F1 geliştirme kümesidir, onu söyleme.
+- **"Doğrulama ile geçerleme farkı?"** Birincisi gereksinime uygunluk (testler), ikincisi işe yararlık (F1, deneme).
+- **"Kapsama yüksek, o halde hatasız mı?"** Hayır. H-02 tüm testler geçerken canlıda vardı.
+- **"Neden LLM puan vermiyor?"** Aynı girdi aynı sonucu vermeli ve sınanabilmeli.

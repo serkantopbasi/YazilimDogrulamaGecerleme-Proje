@@ -1,7 +1,7 @@
 # GüvenliNet Test Planı
 
 Sürüm 1.0, 25.12.2026. İlgili dokümanlar: [gereksinimler](gereksinimler.md), [test tasarımı](test-tasarimi.md),
-[izlenebilirlik matrisi](izlenebilirlik.md), [hata kayıtları](hata-kayitlari.md).
+[izlenebilirlik matrisi](izlenebilirlik.md), [hata kayıtları](hata-kayitlari.md), [sonuç raporu](test-sonuc-raporu.md).
 
 ## 1. Amaç
 Uygulamanın gereksinimlerde yazılan davranışı gösterdiğini (doğrulama) ve her değişiklikten sonra göstermeye devam
