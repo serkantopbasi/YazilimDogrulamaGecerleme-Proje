@@ -38,12 +38,18 @@ public class AgentMain {
             AiTestAgent agent = new AiTestAgent(GroqClient.fromEnv(), agentRunner);
             List<Scenario> scenarios = agent.generateScenarios(requirements, count);
             List<ScenarioResult> results = agent.execute(scenarios);
-            String analysis = agent.analyzeFailures(requirements, results, runnerLog(agentRunner));
+            String analysis;
+            try {
+                analysis = agent.analyzeFailures(requirements, results, runnerLog(agentRunner));
+            } catch (Exception e) {
+                // Analiz bilgi amaçlıdır; işin sonucunu yalnızca kalan senaryo sayısı belirler.
+                analysis = "Analiz uretilemedi: " + e.getMessage();
+            }
             String missing;
             try {
                 String sources = TestSourceReader.read(
                         Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")),
-                        7000); // Groq 8000 TPM: gereksinimlerle birlikte sigmali
+                        7000); // Groq 8000 TPM: kurallarla birlikte sigmali
                 missing = agent.suggestMissingTests(requirements, sources);
             } catch (Exception e) {
                 missing = "Oneri uretilemedi: " + e.getMessage();

@@ -140,4 +140,33 @@ class AiTestAgentTest {
         assertTrue(!s.contains("int a = 1"));
         assertEquals("", TestSourceReader.read(dir.resolve("yok"), 1000));
     }
+
+    @Test
+    void llmeYalnizcaKuralVeSeviyeBolumleriGider() {
+        String doc = "# Baslik\ngiris\n## Kurallar ve puanlar\n- R1 Odul (+30)\n## API\nuc nokta\n"
+                + "## Seviyeler\n0-29 DUSUK\n## Site\nmenu\n";
+        String picked = AiTestAgent.ruleSections(doc);
+        assertTrue(picked.contains("- R1 Odul (+30)") && picked.contains("0-29 DUSUK"));
+        assertTrue(!picked.contains("uc nokta") && !picked.contains("menu") && !picked.contains("giris"));
+        assertEquals("basliksiz metin", AiTestAgent.ruleSections("basliksiz metin"));
+    }
+
+    @Test
+    void gercekGereksinimDosyasiylaHataAnaliziIstegiSiniraSigar() throws Exception {
+        String requirements = java.nio.file.Files.readString(java.nio.file.Path.of("../docs/gereksinimler.md"));
+        assertEquals(ScenarioParser.rulePoints(requirements).keySet().size(),
+                ScenarioParser.rulePoints(AiTestAgent.ruleSections(requirements)).size());
+        StringBuilder gorulen = new StringBuilder();
+        AiTestAgent agent = new AiTestAgent((s, u) -> {
+            gorulen.append(u);
+            return "tamam";
+        }, null);
+        Scenario sc = new Scenario("a", "x".repeat(500), "YUKSEK", 90);
+        List<ScenarioResult> kalanlar = java.util.Collections.nCopies(12,
+                new ScenarioResult(sc, 0, "DUSUK", List.of(), false));
+        agent.analyzeFailures(requirements, kalanlar, java.util.Collections.nCopies(12, "y".repeat(300)));
+        // Turkce metinde kabaca 2 karakter = 1 token sayilir; 8000 sinirinda yanita da pay kalmali.
+        assertTrue(gorulen.length() < 12_000, "istem " + gorulen.length() + " karakter");
+        assertTrue(gorulen.toString().contains("(kisaltildi)"));
+    }
 }
