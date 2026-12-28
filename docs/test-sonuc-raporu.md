@@ -1,6 +1,6 @@
 # GüvenliNet Test Sonuç Raporu
 
-**Sınanan sürüm:** `b21923a` (canlıdaki sürüm). **Tarih:** 28.12.2026.
+**Sınanan sürüm:** `b21923a` (sonraki sürümler yalnızca belge değiştirir). **Tarih:** 28.12.2026.
 **Kaynak:** GitHub Actions CI/CD koşusu 52252693263; arayüz kapsaması ve geçerleme sayıları aynı kodla yerelde.
 İlgili: [test planı](test-plani.md), [test tasarımı](test-tasarimi.md), [izlenebilirlik](izlenebilirlik.md),
 [hata kayıtları](hata-kayitlari.md), [geçerleme raporu](gecerleme.md).
@@ -61,7 +61,8 @@ belirlenemedi. Öne çıkanlar:
 - **H-05:** büyük harfle yazılan bağlantı tespitten kaçıyordu (Türkçe küçük harf dönüşümü).
 
 ## 7. Sınanmayanlar ve kalan riskler
-- Yapay zekâ açıklaması yalnızca sahte modelle sınandı; canlıda anahtar tanımlı olmadığı için kapalıdır.
+- Yapay zekâ açıklaması otomatik testlerde sahte modelle sınanır. Canlıda gerçek modelle bir kez elle denendi
+  (28.12.2026, Türkçe açıklama döndü); açıklamaların doğruluğu sistematik olarak ölçülmedi.
 - AI Agent sonucu koşudan koşuya değişir; model beklenen puanı bazen yanlış hesaplar.
 - Canlı ortamda yük testi yapılmadı. Geçmiş ve bildirimler sunucu yeniden başlayınca silinir.
 - `main` dalı korumalı değildir: kapılar canlıya çıkışı durdurur, birleştirmeyi durdurmaz.
