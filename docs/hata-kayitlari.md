@@ -74,3 +74,10 @@ Geliştirme sırasında bulunan hatalar. Kaynak: commit geçmişi. Tarih, düzel
 - **Görülen:** 8080'de başka bir programın (Firestore emülatörü) dinlediği makinede "sunucu kapalı" testleri,
   durdurulan backend yerine o programdan yanıt aldı.
 - **Çözüm:** `E2E_BACKEND_PORT` değişkeni.
+
+### H-17 AI Agent istekleri token sınırını aşıyor
+- **Görülen:** 28.12.2026, `main` pipeline'ı: senaryo kalınca hata analizi isteği HTTP 413 (8000 sınır, 8111 istenen) verip
+  işi düşürdü ve deploy atlandı; eksik test önerisi isteği de 413 alıyordu (9315).
+- **Kök neden:** Gereksinim dosyasının tamamı gönderiliyordu; dosya büyüdükçe H-07'deki küçültme yetmedi.
+- **Çözüm:** Yalnızca kural ve seviye bölümleri gönderilir, hata ayrıntısı ve günlük kısaltılır, analiz hatası işi düşürmez.
+  Gerçek gereksinim dosyasıyla istem boyutu testi eklendi.

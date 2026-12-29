@@ -1,6 +1,7 @@
 package com.yazilimdogrulama.agent;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -22,6 +23,9 @@ public class AiTestAgent {
             Normal, sinir deger, buyuk/kucuk harf, Turkce karakter, tekrar eden kelime ve zararsiz metin vakalarini kapsa.
             """;
 
+    /** Hata analizinde ayrıntı ve günlüğün en fazla uzunluğu (karakter). */
+    static final int MAX_SECTION_CHARS = 2500;
+
     private final LlmClient llm;
     private final ScenarioRunner runner;
 
@@ -31,7 +35,7 @@ public class AiTestAgent {
     }
 
     public List<Scenario> generateScenarios(String requirements, int count) throws IOException, InterruptedException {
-        String user = "Gereksinimler:\n" + requirements + "\n\nTam olarak " + count + " senaryo uret.";
+        String user = "Gereksinimler:\n" + ruleSections(requirements) + "\n\nTam olarak " + count + " senaryo uret.";
         try {
             return requestScenarios(user, ScenarioParser.rulePoints(requirements));
         } catch (UnusableAnswerException e) {
@@ -63,6 +67,21 @@ public class AiTestAgent {
         }
     }
 
+    /**
+     * LLM'e yalnızca analiz motorunun kuralları ve seviye eşikleri gönderilir: dosyanın tamamı tek istekte Groq'un
+     * dakikalık token sınırını aşıyor. Bu başlıklar yoksa metin olduğu gibi kullanılır.
+     */
+    static String ruleSections(String requirements) {
+        String picked = Arrays.stream(requirements.split("(?m)^(?=## )"))
+                .filter(part -> part.startsWith("## Kurallar") || part.startsWith("## Seviyeler"))
+                .collect(Collectors.joining());
+        return picked.isEmpty() ? requirements : picked.strip();
+    }
+
+    private static String clip(String text) {
+        return text.length() <= MAX_SECTION_CHARS ? text : text.substring(0, MAX_SECTION_CHARS) + "\n(kisaltildi)";
+    }
+
     public List<ScenarioResult> execute(List<Scenario> scenarios) throws IOException, InterruptedException {
         List<ScenarioResult> results = new java.util.ArrayList<>();
         for (Scenario s : scenarios) {
@@ -88,8 +107,10 @@ public class AiTestAgent {
                 + r.scenario().expectedLevel() + "/" + r.scenario().expectedScore() + " gerceklesen: "
                 + r.actualLevel() + "/" + r.actualScore() + " gerekceler: " + r.actualReasons())
                 .collect(Collectors.joining("\n"));
-        String logText = executionLog.isEmpty() ? "" : "\n\nCalistirma gunlugu:\n" + String.join("\n", executionLog);
-        String user = "Gereksinimler:\n" + requirements + "\n\nBasarisiz senaryolar:\n" + details + logText
+        String logText = executionLog.isEmpty() ? ""
+                : "\n\nCalistirma gunlugu:\n" + clip(String.join("\n", executionLog));
+        String user = "Gereksinimler:\n" + ruleSections(requirements) + "\n\nBasarisiz senaryolar:\n"
+                + clip(details) + logText
                 + "\n\nHer biri icin kisaca belirt: hata uygulamada mi, yoksa beklentinin yanlis uretilmesinde mi? "
                 + "Turkce, kisa maddelerle yaz.";
         return llm.complete("Sen deneyimli bir yazilim test analistisin.", user);
@@ -103,7 +124,7 @@ public class AiTestAgent {
         if (testSources == null || testSources.isBlank()) {
             return "Test kaynagi bulunamadi, oneri uretilmedi.";
         }
-        String user = "Gereksinimler:\n" + requirements + "\n\nMevcut test kodu:\n" + testSources
+        String user = "Gereksinimler:\n" + ruleSections(requirements) + "\n\nMevcut test kodu:\n" + testSources
                 + "\n\nGereksinimlerde olup bu testlerde kapsanmayan durumlari bul. En fazla 8 madde yaz; her madde "
                 + "icin kural kimligini, ornek girdiyi ve neden eksik oldugunu belirt. Turkce, kisa maddelerle yaz.";
         return llm.complete("Sen deneyimli bir yazilim test danismanisin.", user);
