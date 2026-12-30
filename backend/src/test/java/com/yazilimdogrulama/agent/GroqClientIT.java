@@ -82,13 +82,13 @@ class GroqClientIT {
     }
 
     @Test
-    void ikinciYanitDaBossaHataVerir() {
+    void surekliBosYanittaSonundaHataVerir() {
         bosYanitSayisi = 100;
 
         IOException e = assertThrows(IOException.class, () -> client().complete("s", "u"));
 
         assertEquals("LLM bos yanit dondu", e.getMessage());
-        assertEquals(2, istek.get());
+        assertEquals(GroqClient.ANSWER_ATTEMPTS, istek.get());
     }
 
     @Test
