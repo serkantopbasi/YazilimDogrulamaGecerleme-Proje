@@ -26,6 +26,9 @@ public class AiTestAgent {
     /** Hata analizinde ayrıntı ve günlüğün en fazla uzunluğu (karakter). */
     static final int MAX_SECTION_CHARS = 2500;
 
+    /** Okunamayan veya boş senaryo yanıtı için toplam deneme sayısı. */
+    static final int SCENARIO_ATTEMPTS = 4;
+
     private final LlmClient llm;
     private final ScenarioRunner runner;
 
@@ -36,13 +39,16 @@ public class AiTestAgent {
 
     public List<Scenario> generateScenarios(String requirements, int count) throws IOException, InterruptedException {
         String user = "Gereksinimler:\n" + ruleSections(requirements) + "\n\nTam olarak " + count + " senaryo uret.";
-        try {
-            return requestScenarios(user, ScenarioParser.rulePoints(requirements));
-        } catch (UnusableAnswerException e) {
-            // Model ara sira yarim veya bozuk JSON donduruyor; pipeline'i kirmadan bir kez daha istenir.
-            System.out.println("LLM yaniti kullanilamadi, bir kez daha denenecek: " + e.getMessage());
-            return requestScenarios(user, ScenarioParser.rulePoints(requirements));
+        Map<String, Integer> rulePoints = ScenarioParser.rulePoints(requirements);
+        // Model ara sira yarim veya bozuk JSON donduruyor; pipeline'i kirmadan yeniden istenir.
+        for (int attempt = 1; attempt < SCENARIO_ATTEMPTS; attempt++) {
+            try {
+                return requestScenarios(user, rulePoints);
+            } catch (UnusableAnswerException e) {
+                System.out.println("LLM yaniti kullanilamadi, yeniden denenecek: " + e.getMessage());
+            }
         }
+        return requestScenarios(user, rulePoints);
     }
 
     /** Ag hatalari oldugu gibi firlatilir; yalnizca okunamayan veya bos yanit UnusableAnswerException olur. */

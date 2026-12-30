@@ -45,11 +45,11 @@ class AiTestAgentTest {
     }
 
     @Test
-    void ikiKezBozukYanitGelirseHataFirlatir() {
+    void surekliBozukYanitGelirseHataFirlatir() {
         int[] calls = {0};
         AiTestAgent agent = new AiTestAgent(sequence(calls, "bozuk"), null);
         assertThrows(IOException.class, () -> agent.generateScenarios("g", 1));
-        assertEquals(2, calls[0]);
+        assertEquals(AiTestAgent.SCENARIO_ATTEMPTS, calls[0]);
     }
 
     @Test

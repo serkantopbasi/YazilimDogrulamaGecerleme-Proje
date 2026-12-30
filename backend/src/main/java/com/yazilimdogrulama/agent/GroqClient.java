@@ -18,6 +18,9 @@ public final class GroqClient implements LlmClient {
 
     /** 429 (dakikalık token sınırı) için toplam deneme sayısı ve tek seferde en fazla bekleme. */
     static final int MAX_ATTEMPTS = 4;
+    /** Boş yanıt için toplam deneme sayısı; web isteğinde kullanıcı bekletilmediği için daha az. */
+    static final int ANSWER_ATTEMPTS = 4;
+    private static final int WEB_ANSWER_ATTEMPTS = 2;
     private static final long MAX_WAIT_MS = 90_000;
     private static final long DEFAULT_WAIT_MS = 30_000;
 
@@ -93,8 +96,9 @@ public final class GroqClient implements LlmClient {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
                 .build();
-        // Model ara sira bos yanit donduruyor; pipeline'i kirmadan bir kez daha istenir.
-        for (int answer = 1; answer <= 2; answer++) {
+        // Model ara sira bos yanit donduruyor; pipeline'i kirmadan yeniden istenir.
+        int answerAttempts = maxAttempts > 1 ? ANSWER_ATTEMPTS : WEB_ANSWER_ATTEMPTS;
+        for (int answer = 1; answer <= answerAttempts; answer++) {
             String content = content(send(req));
             if (!content.isBlank()) return content;
             System.out.println("LLM bos yanit dondu.");

@@ -55,7 +55,7 @@ Geliştirme sırasında bulunan hatalar. Kaynak: commit geçmişi. Tarih, düzel
 
 ### H-07, H-09, H-10 AI Agent
 - H-07: HTTP 429 ve 413. Çözüm: bekleyip yeniden deneme, gönderilen test kaynağını küçültme.
-- H-09: Yanıt okunamazsa senaryolar bir kez daha istenir.
+- H-09: Yanıt okunamazsa senaryolar yeniden istenir (30.12.2026 itibarıyla toplam 4 deneme; boş yanıtta da 4).
 - H-10: Puan artık modelin bildirdiği kurallardan kodla hesaplanır.
 
 ### H-11 CORS
