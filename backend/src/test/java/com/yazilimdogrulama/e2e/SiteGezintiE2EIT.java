@@ -168,6 +168,16 @@ class SiteGezintiE2EIT {
     }
 
     @Test
+    @Order(5)
+    @DisplayName("Nasıl çalışır: kurallar ve yapay zekâ aynı tabloda karşılaştırılır")
+    @Tag("G-52")
+    void nasilCalisirYapayZekaKarsilastirmasi() {
+        NasilCalisirSayfasi sayfa = new NasilCalisirSayfasi(driver).ac();
+
+        assertEquals(3, sayfa.karsilastirmaSatiriSayisi());
+    }
+
+    @Test
     @Order(6)
     @DisplayName("Var olmayan adres: 404 sayfası görünür ve ana sayfaya dönülebilir")
     @Tag("G-40")

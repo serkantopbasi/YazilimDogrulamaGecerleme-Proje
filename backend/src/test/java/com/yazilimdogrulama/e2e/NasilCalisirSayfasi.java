@@ -47,6 +47,10 @@ class NasilCalisirSayfasi extends SiteSayfasi {
         return driver.findElements(By.cssSelector("[data-testid=limits] li")).size();
     }
 
+    int karsilastirmaSatiriSayisi() {
+        return driver.findElements(By.cssSelector("[data-testid=method]")).size();
+    }
+
     int seviyeKartiSayisi() {
         return driver.findElements(By.cssSelector("[data-testid=level-card]")).size();
     }

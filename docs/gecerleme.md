@@ -36,6 +36,25 @@ DP: yakalanan dolandırıcılık, YP: yanlış alarm, YN: kaçan dolandırıcıl
   yakın olan sınama sayısıdır: dolandırıcılık mesajlarının yaklaşık yarısı hâlâ kaçıyor.
 - Sabit ifade listesi, aynı şeyi başka sözlerle söyleyen mesajı yakalayamaz. Bu, yaklaşımın temel sınırıdır.
 
+## Kurallar ve dil modeli karşılaştırması (01.01.2027)
+Aynı 100 sınama mesajı, kurallar gösterilmeden `openai/gpt-oss-120b` modeline iki kez sınıflandırtıldı
+(20'şerli gruplar, sıcaklık 0,2). Ham etiketler `veri/yz-etiketleri.tsv` dosyasındadır.
+
+| Yöntem | DP | YP | YN | DN | Kesinlik | Duyarlılık | F1 |
+|---|---|---|---|---|---|---|---|
+| Kurallar | 27 | 4 | 23 | 46 | 0,87 | 0,54 | 0,67 |
+| Model, 1. koşu | 49 | 4 | 1 | 46 | 0,92 | 0,98 | 0,95 |
+| Model, 2. koşu | 49 | 5 | 1 | 45 | 0,91 | 0,98 | 0,94 |
+
+- Model bu kümede belirgin biçimde daha başarılı; fark esas olarak kaçan mesajlarda (23'e karşı 1).
+- İki koşu arasında 100 mesajın 3'ünde karar değişti. Kural motoru aynı girdiye her zaman aynı sonucu verir.
+- Kurallar gerekçe gösterir, mesajı dış servise göndermez ve dış bağımlılığı yoktur.
+- Mesajlar kurgudur ve bir yapay zekâ yardımcısı tarafından yazılmıştır; model onları gerçek mesajlardan kolay tanımış
+  olabilir. İki koşu aynı modelledir, başka modeller denenmemiştir.
+
+Yeniden ölçmek için (`backend/` içinde, `GROQ_API_KEY` tanımlıyken):
+`mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=com.yazilimdogrulama.karsilastirma.CompareMain`
+
 ## Geçerliliğe yönelik tehditler
 - **Veri kurgudur.** Gerçek mesaj toplanmadı.
 - **Yazar bağımsız değildir.** İki bölümü de kuralları bilen kişi (AI asistanı) yazdı. Sınama sayıları gerçek hayata
