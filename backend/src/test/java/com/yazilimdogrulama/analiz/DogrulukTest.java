@@ -1,6 +1,10 @@
 package com.yazilimdogrulama.analiz;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -9,6 +13,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -73,6 +78,20 @@ class DogrulukTest {
     private static String satir(String ad, Sonuc s) {
         return String.format(Locale.ROOT, "| %s | %d | %d | %d | %d | %.3f | %.3f | %.3f |%n", ad, s.dogruPozitif(),
                 s.yanlisPozitif(), s.yanlisNegatif(), s.dogruNegatif(), s.kesinlik(), s.duyarlilik(), s.f1());
+    }
+
+    @Test
+    @Tag("G-51")
+    @DisplayName("Sitede yayımlanan sınama sayıları güncel ölçümle aynıdır")
+    void sitedekiSayilarOlcumleAyni() throws IOException {
+        Sonuc s = olc("sinama.tsv");
+        JsonNode yayimlanan = new ObjectMapper()
+                .readTree(Path.of("..", "frontend", "src", "data", "accuracy.json").toFile()).path("sonrasi");
+
+        assertEquals(s.dogruPozitif(), yayimlanan.path("yakalanan").asInt());
+        assertEquals(s.yanlisPozitif(), yayimlanan.path("yanlisAlarm").asInt());
+        assertEquals(s.yanlisNegatif(), yayimlanan.path("kacan").asInt());
+        assertEquals(s.dogruNegatif(), yayimlanan.path("dogruGecen").asInt());
     }
 
     @Test
