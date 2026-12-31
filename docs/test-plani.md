@@ -19,9 +19,9 @@ modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taramas�
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 362 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 365 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
-| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 58 |
+| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 59 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
 

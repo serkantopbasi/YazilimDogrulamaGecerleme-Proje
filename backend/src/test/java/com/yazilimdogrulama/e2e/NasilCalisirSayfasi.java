@@ -35,6 +35,18 @@ class NasilCalisirSayfasi extends SiteSayfasi {
         return metinler("rule-points");
     }
 
+    List<String> sinamaSayilari() {
+        return List.of(metinler("caught").get(0), metinler("missed").get(0), metinler("false-alarm").get(0));
+    }
+
+    int olcumSatiriSayisi() {
+        return driver.findElements(By.cssSelector("[data-testid=measurement]")).size();
+    }
+
+    int sinirSayisi() {
+        return driver.findElements(By.cssSelector("[data-testid=limits] li")).size();
+    }
+
     int seviyeKartiSayisi() {
         return driver.findElements(By.cssSelector("[data-testid=level-card]")).size();
     }

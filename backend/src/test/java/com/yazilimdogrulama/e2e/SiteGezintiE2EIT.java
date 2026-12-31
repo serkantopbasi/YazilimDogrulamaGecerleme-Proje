@@ -156,6 +156,18 @@ class SiteGezintiE2EIT {
     }
 
     @Test
+    @Order(5)
+    @DisplayName("Nasıl çalışır: sınama sonuçları ve sınırlar gösterilir")
+    @Tag("G-51")
+    void nasilCalisirDogruluguVeSinirlariGosterir() {
+        NasilCalisirSayfasi sayfa = new NasilCalisirSayfasi(driver).ac();
+
+        assertEquals(List.of("27 / 50", "23 / 50", "4 / 50"), sayfa.sinamaSayilari());
+        assertEquals(2, sayfa.olcumSatiriSayisi());
+        assertEquals(4, sayfa.sinirSayisi());
+    }
+
+    @Test
     @Order(6)
     @DisplayName("Var olmayan adres: 404 sayfası görünür ve ana sayfaya dönülebilir")
     @Tag("G-40")

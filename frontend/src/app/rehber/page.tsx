@@ -13,7 +13,7 @@ const TYPES = [
   { title: "Sahte iş ilanı", example: "Evden çalışıp günlük kazanç elde edin, kayıt ücreti yatırın.", tip: "Gerçek işveren işe almak için senden para istemez." },
   { title: "Sahte kiralık veya satılık ilan", example: "Daireyi görmeden ayırtmak için kapora gönderin.", tip: "Görmediğin, sahibini doğrulamadığın bir ilana kapora gönderme." },
   { title: "Yatırım ve kolay para vaadi", example: "Garantili kazanç: paranızı bir haftada katlayın.", tip: "Getiri garantisi veren yatırım teklifine güvenme." },
-  { title: "Yakın taklidi", example: "Anne telefonum bozuldu, bu yeni numaram. Para gönderir misin?", tip: "Bilinen eski numarasından arayıp sesini duymadan para gönderme. Kural tabanlı analiz bu türü yakalayamayabilir." },
+  { title: "Yakın taklidi", example: "Anne telefonum bozuldu, bu yeni numaram. Bana biraz para gönderebilir misin?", tip: "Bilinen eski numarasından arayıp sesini duymadan para gönderme. Kural tabanlı analiz bu türü yakalayamayabilir." },
 ];
 
 const STEPS = [

@@ -126,6 +126,8 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
 ## Geçerleme
 - [G-45] Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünde en az 0,85, sınama bölümünde en az 0,65'tir
   (ORTA ve YUKSEK seviye "uyarı" sayılır).
+- [G-51] "Nasıl çalışır" sayfası sınama kümesindeki sonucu (yakalanan, kaçan, yanlış alarm, kesinlik, duyarlılık, F1) ve aracın
+  sınırlarını gösterir; yayımlanan sayılar güncel ölçümle aynıdır.
 
 ## Geri bildirim, istatistik ve açıklama
 - [G-46] Sonuçtaki "Bu sonuç yanlış" ile POST /feedback {text, verdict: DOLANDIRICILIK|GUVENLI} gönderilir, 204 döner. Puan
