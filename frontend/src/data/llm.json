@@ -1,0 +1,17 @@
+{
+  "model" : "openai/gpt-oss-120b",
+  "tarih" : "2027-01-01",
+  "kosu1" : {
+    "yakalanan" : 49,
+    "yanlisAlarm" : 4,
+    "kacan" : 1,
+    "dogruGecen" : 46
+  },
+  "kosu2" : {
+    "yakalanan" : 49,
+    "yanlisAlarm" : 5,
+    "kacan" : 1,
+    "dogruGecen" : 45
+  },
+  "farkliCevap" : 3
+}

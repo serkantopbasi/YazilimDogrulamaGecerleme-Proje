@@ -66,6 +66,7 @@ Bu dosya testlerdeki `@Tag` etiketlerinden üretilir, elle düzenlenmez: `mvn te
 | G-44 | Arayüz `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy… | - | - | ErisilebilirlikE2EIT.guvenlikBasliklari |
 | G-45 | Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünd… | DogrulukTest.dogrulukRaporu | - | - |
 | G-51 | "Nasıl çalışır" sayfası sınama kümesindeki sonucu (yakalanan, kaçan, y… | DogrulukTest.sitedekiSayilarOlcumleAyni | - | SiteGezintiE2EIT.nasilCalisirDogruluguVeSinirlariGosterir |
+| G-52 | "Nasıl çalışır" sayfası aynı sınama kümesinde bir dil modelinin iki ko… | KarsilastirmaVerisiTest.yayimlananSayilarEtiketlerleAyni | - | SiteGezintiE2EIT.nasilCalisirYapayZekaKarsilastirmasi |
 | G-46 | Sonuçtaki "Bu sonuç yanlış" ile POST /feedback {text, verdict: DOLANDI… | GeriBildirimVeIstatistikTest.cokUzunMetinKesilir<br>GeriBildirimVeIstatistikTest.sinirAsilincaEnEskiBildirimSilinir | OzellikEndpointIT.bildirimKaydedilirVeAnahtarlaDisaAktarilir<br>OzellikEndpointIT.gecersizBildirimlerReddedilirVeSinirVardir | OzellikE2EIT.yanlisSonucBildirilir |
 | G-47 | GET /feedback/export bildirimleri veri kümesi biçiminde (D/G, sekme, m… | - | OzellikEndpointIT.anahtarsizVeyaYanlisAnahtarlaDisaAktarimYok<br>OzellikEndpointIT.bildirimKaydedilirVeAnahtarlaDisaAktarilir | - |
 | G-48 | GET /stats istemcinin geçmişinden {total, levels, rules:[{id, count}]}… | GeriBildirimVeIstatistikTest.istatistikKurallariSayarVeSiralar | OzellikEndpointIT.istatistikGecmistenHesaplanirVeSilinincesifirlanir | OzellikE2EIT.istatistikSayfasiAnalizleriSayar |

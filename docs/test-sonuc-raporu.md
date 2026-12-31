@@ -53,6 +53,8 @@ ZAP'ın orta seviyedeki açık bulguları: `Content-Security-Policy` başlığı
 
 Veri kurgudur ve kuralları bilen biri tarafından yazılmıştır; gerçek başarı bundan düşük olabilir.
 
+Aynı kümede bir dil modeli (iki koşu) F1 0,95 ve 0,94 aldı; ayrıntı ve sınırlar [geçerleme raporunda](gecerleme.md).
+
 ## 6. Bulunan hatalar
 16 kayıt: 15 kapalı, 1 açık. Açık olan H-13 (düşük önem): yerelde bir kez görülen E2E zaman aşımı, kök neden
 belirlenemedi. Öne çıkanlar:

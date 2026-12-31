@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import accuracy from "@/data/accuracy.json";
+import llm from "@/data/llm.json";
 import { LEVELS, RULES } from "@/lib/rules";
 
 export const metadata: Metadata = {
@@ -16,6 +17,22 @@ const f1 = (c: Count) =>
 const MEASUREMENTS = [
   { label: "İlk kurallar", count: accuracy.oncesi },
   { label: "Bugünkü kurallar", count: accuracy.sonrasi },
+];
+
+const precision = (c: Count) => percent(c.yakalanan, c.yakalanan + c.yanlisAlarm);
+const recall = (c: Count) => percent(c.yakalanan, c.yakalanan + c.kacan);
+
+const COMPARISON = [
+  { label: "Kurallar (GüvenliNet)", count: accuracy.sonrasi },
+  { label: "Yapay zekâ, 1. koşu", count: llm.kosu1 },
+  { label: "Yapay zekâ, 2. koşu", count: llm.kosu2 },
+];
+
+const TRADE_OFFS = [
+  { topic: "Aynı mesaja aynı cevap", rules: "Her zaman", model: `İki koşuda ${llm.farkliCevap} mesajda cevap değişti` },
+  { topic: "Gerekçe", rules: "Eşleşen kurallar tek tek görünür", model: "Bu ölçümde yalnızca karar istendi" },
+  { topic: "Mesaj nereye gider", rules: "Kendi sunucumuzda kalır", model: "Dış bir servise gönderilir" },
+  { topic: "Bağımlılık", rules: "Yok", model: "Anahtar, kullanım sınırı ve dış servis" },
 ];
 
 const LIMITS = [
@@ -136,8 +153,8 @@ export default function HowItWorksPage() {
                 {MEASUREMENTS.map(({ label, count }) => (
                   <tr key={label} data-testid="measurement">
                     <td className="py-1">{label}</td>
-                    <td className="py-1 font-mono">{percent(count.yakalanan, count.yakalanan + count.yanlisAlarm)}</td>
-                    <td className="py-1 font-mono">{percent(count.yakalanan, count.yakalanan + count.kacan)}</td>
+                    <td className="py-1 font-mono">{precision(count)}</td>
+                    <td className="py-1 font-mono">{recall(count)}</td>
                     <td className="py-1 font-mono">{f1(count)}</td>
                   </tr>
                 ))}
@@ -146,6 +163,59 @@ export default function HowItWorksPage() {
             <p className="mt-2 text-xs text-slate-400">
               Kesinlik: uyarılanların kaçı gerçekten dolandırıcılıktı. Duyarlılık: dolandırıcılıkların kaçı yakalandı.
               F1 ikisinin ortak ölçüsüdür (1 en iyi).
+            </p>
+          </div>
+          <div data-testid="comparison">
+            <h3 className="mt-5 font-medium text-slate-200">Yapay zekâ aynı mesajlarda ne yaptı?</h3>
+            <p className="mt-2 max-w-2xl text-sm text-slate-400">
+              Aynı {scams + safe} mesaj, kurallar gösterilmeden bir dil modeline ({llm.model}) iki kez soruldu. Model
+              bu ölçümde kurallardan belirgin biçimde daha başarılıydı.
+            </p>
+            <div className="mt-3 overflow-x-auto rounded-2xl glass p-4">
+              <table className="w-full text-left text-sm">
+                <thead className="text-slate-400">
+                  <tr>
+                    <th className="py-1 font-medium">Yöntem</th>
+                    <th className="py-1 font-medium">Kaçan</th>
+                    <th className="py-1 font-medium">Yanlış alarm</th>
+                    <th className="py-1 font-medium">F1</th>
+                  </tr>
+                </thead>
+                <tbody className="text-slate-200">
+                  {COMPARISON.map(({ label, count }) => (
+                    <tr key={label} data-testid="method">
+                      <td className="py-1">{label}</td>
+                      <td className="py-1 font-mono">{count.kacan}</td>
+                      <td className="py-1 font-mono">{count.yanlisAlarm}</td>
+                      <td className="py-1 font-mono">{f1(count)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-3 overflow-x-auto rounded-2xl glass p-4">
+              <table className="w-full text-left text-sm">
+                <thead className="text-slate-400">
+                  <tr>
+                    <th className="py-1 pr-3 font-medium">Neden yine de kurallar?</th>
+                    <th className="py-1 pr-3 font-medium">Kurallar</th>
+                    <th className="py-1 font-medium">Yapay zekâ</th>
+                  </tr>
+                </thead>
+                <tbody className="text-slate-200">
+                  {TRADE_OFFS.map((row) => (
+                    <tr key={row.topic} className="align-top">
+                      <td className="py-1 pr-3 text-slate-400">{row.topic}</td>
+                      <td className="py-1 pr-3">{row.rules}</td>
+                      <td className="py-1">{row.model}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-slate-400">
+              Ölçüm tarihi {llm.tarih}. Kurgu mesajları bir yapay zekâ yardımcısı yazdığı için başka bir model onları
+              gerçek hayattaki mesajlardan daha kolay tanımış olabilir.
             </p>
           </div>
           <h3 className="mt-5 font-medium text-slate-200">Sınırlar</h3>
