@@ -41,7 +41,7 @@ export function Quiz() {
             type="button"
             data-testid={`quiz-level-${l.id}`}
             onClick={() => start(l.id)}
-            className="glass lift rounded-2xl p-6 text-left"
+            className="glass lift flex flex-col items-start rounded-2xl p-6 text-left"
           >
             <span className="block text-lg font-bold">{l.title}</span>
             <span className="mt-2 block text-sm text-slate-600">{l.detail}</span>
