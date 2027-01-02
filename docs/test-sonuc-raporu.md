@@ -1,7 +1,7 @@
 # GüvenliNet Test Sonuç Raporu
 
-**Sınanan sürüm:** `b21923a` (sonrasında "Proje" sayfası kaldırıldı; sistem testi sayısı 60'tan 58'e indi). **Tarih:** 28.12.2026.
-**Kaynak:** GitHub Actions CI/CD koşusu 52252693263; arayüz kapsaması ve geçerleme sayıları aynı kodla yerelde.
+**Sınanan sürüm:** açık tema, üç seviyeli yarışma ve AI Agent davranış taraması dahil. **Tarih:** 02.01.2027.
+**Kaynak:** yerel ölçüm; Firefox sonuçları PR #30 CI koşusundan, performans ve güvenlik sayıları CI koşusu 52252693263'ten (28.12.2026).
 İlgili: [test planı](test-plani.md), [test tasarımı](test-tasarimi.md), [izlenebilirlik](izlenebilirlik.md),
 [hata kayıtları](hata-kayitlari.md), [geçerleme raporu](gecerleme.md).
 
@@ -14,21 +14,22 @@ Test planındaki çıkış ölçütleri sağlandı: tüm testler geçti, kalite 
 
 | Seviye | Koşulan | Geçen | Kalan |
 |---|---|---|---|
-| Unit (JUnit 5) | 362 | 362 | 0 |
-| Integration (HTTP + H2) | 93 | 93 | 0 |
-| Sistem, Chrome (Selenium) | 60 | 60 | 0 |
-| Sistem, Firefox (Selenium) | 60 | 60 | 0 |
-| Arayüz (Vitest) | 53 | 53 | 0 |
+| Unit (JUnit 5) | 374 | 374 | 0 |
+| Integration (HTTP + H2) | 95 | 95 | 0 |
+| Sistem, Chrome (Selenium) | 55 | 55 | 0 |
+| Sistem, Firefox (Selenium) | 55 | 55 | 0 |
+| Arayüz (Vitest) | 54 | 54 | 0 |
 | AI Agent (LLM senaryoları) | 12 | 12 | 0 |
+| AI Agent (beklenmedik davranış denetimi) | 77 | 77 | 0 |
 
 ## 3. Kalite ölçümleri
 
 | Ölçüm | Eşik | Sonuç |
 |---|---|---|
-| Satır kapsaması (unit + integration) | %80 | %90,2 (937/1039) |
-| Dal kapsaması (unit + integration) | %70 | %85,2 (468/549) |
-| Arayüz kapsaması, satır / dal | %80 / %70 | %99,7 / %94,1 |
-| Mutasyon skoru (PIT) | %80 | %92 (211/230) |
+| Satır kapsaması (unit + integration) | %80 | %88,5 (1066/1204) |
+| Dal kapsaması (unit + integration) | %70 | %83,8 (539/643) |
+| Arayüz kapsaması, satır / dal | %80 / %70 | %99,7 / %93,8 |
+| Mutasyon skoru (PIT) | %80 | %92 (212/231) |
 | Checkstyle, SpotBugs | 0 | 0 |
 | CodeQL açık uyarı | - | 0 |
 
@@ -65,7 +66,8 @@ belirlenemedi. Öne çıkanlar:
 ## 7. Sınanmayanlar ve kalan riskler
 - Yapay zekâ açıklaması otomatik testlerde sahte modelle sınanır. Canlıda gerçek modelle bir kez elle denendi
   (28.12.2026, Türkçe açıklama döndü); açıklamaların doğruluğu sistematik olarak ölçülmedi.
-- AI Agent sonucu koşudan koşuya değişir; model beklenen puanı bazen yanlış hesaplar.
+- AI Agent sonucu koşudan koşuya değişir; model beklenen puanı bazen yanlış hesaplar. Beklenmedik davranış taraması
+  modelden bağımsızdır; eksik test önerileri ise doğrulanmamış bilgi amaçlıdır.
 - Canlı ortamda yük testi yapılmadı. Geçmiş ve bildirimler sunucu yeniden başlayınca silinir.
 - `main` dalı korumalı değildir: kapılar canlıya çıkışı durdurur, birleştirmeyi durdurmaz.
 - Kullanılabilirlik denemesi henüz yapılmadı ([deneme formu](kullanilabilirlik.md)).

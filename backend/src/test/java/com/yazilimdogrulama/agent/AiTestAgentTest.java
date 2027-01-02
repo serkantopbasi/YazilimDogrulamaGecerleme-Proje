@@ -132,13 +132,21 @@ class AiTestAgentTest {
     }
 
     @Test
-    void testKaynakOkuyucuYontemAdlariniAlir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+    void testEnvanteriKuralBasinaGirdileriSayar(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
         java.nio.file.Files.writeString(dir.resolve("OrnekTest.java"),
-                "import x;\nclass OrnekTest {\n  @DisplayName(\"ozel ad\")\n  void bir() {\n    int a = 1;\n  }\n}\n");
-        String s = TestSourceReader.read(dir, 1000);
-        assertTrue(s.contains("OrnekTest.java") && s.contains("ozel ad") && s.contains("void bir()"));
-        assertTrue(!s.contains("int a = 1"));
-        assertEquals("", TestSourceReader.read(dir.resolve("yok"), 1000));
+                "class OrnekTest { String a = \"hemen gel\"; String b = \"acil durum\"; String c = \"merhaba\"; }");
+        String s = TestInventory.summarize(dir);
+        assertTrue(s.contains("R3: 2 test girdisi | hemen gel | acil durum"), s);
+        assertTrue(s.contains("R1: 0 test girdisi"), s);
+        assertEquals("", TestInventory.summarize(dir.resolve("yok")));
+    }
+
+    @Test
+    void testEnvanteriGercekTestlerdeHerKuraliGorur() throws Exception {
+        String s = TestInventory.summarize(java.nio.file.Path.of("src/test/java"));
+        assertTrue(!s.contains(": 0 test girdisi"), s);
+        assertTrue(s.length() < 6000, "envanter " + s.length() + " karakter");
     }
 
     @Test
@@ -168,5 +176,25 @@ class AiTestAgentTest {
         // Turkce metinde kabaca 2 karakter = 1 token sayilir; 8000 sinirinda yanita da pay kalmali.
         assertTrue(gorulen.length() < 12_000, "istem " + gorulen.length() + " karakter");
         assertTrue(gorulen.toString().contains("(kisaltildi)"));
+    }
+
+    @Test
+    void ikinciHesapUygulamaylaUyusursaBeklentiYanlisSayilir() throws Exception {
+        String requirements = "## Kurallar\n- R1 Odul (+30)\n- R3 Acele (+15)\n";
+        ScenarioResult wrongGuess = new ScenarioResult(new Scenario("a", "kazandiniz hemen", "ORTA", 30), 45, "ORTA",
+                java.util.List.of(), false);
+        ScenarioResult realBug = new ScenarioResult(new Scenario("b", "hemen", "DUSUK", 15), 0, "DUSUK",
+                java.util.List.of(), false);
+        AiTestAgent agent = new AiTestAgent((system, user) -> "{\"reviews\":["
+                + "{\"index\":1,\"matchedRules\":[\"R1\",\"R3\"]},"
+                + "{\"index\":2,\"matchedRules\":[\"R3\"]}]}", null);
+
+        java.util.List<ScenarioResult> reviewed = agent.reviewFailures(requirements,
+                java.util.List.of(wrongGuess, realBug));
+
+        assertTrue(reviewed.get(0).wrongExpectation());
+        assertTrue(!reviewed.get(0).failed());
+        assertTrue(reviewed.get(1).failed(), "uygulama puani ikinci hesapla da uyusmuyorsa hata sayilmali");
+        assertTrue(ReportWriter.toMarkdown(reviewed, null).contains("Kalan: 1 | Yanlis beklenti: 1"));
     }
 }
