@@ -45,17 +45,19 @@ public class AgentMain {
                 // Analiz bilgi amaçlıdır; işin sonucunu yalnızca kalan senaryo sayısı belirler.
                 analysis = "Analiz uretilemedi: " + e.getMessage();
             }
+            // Beklenmedik davranış taraması LLM'den bağımsızdır; girdiler senaryo girdileridir.
+            AnomalyProbe.Report probe = new AnomalyProbe(baseUrl)
+                    .probe(scenarios.stream().map(Scenario::input).toList());
             String missing;
             try {
-                String sources = TestSourceReader.read(
-                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")),
-                        7000); // Groq 8000 TPM: kurallarla birlikte sigmali
-                missing = agent.suggestMissingTests(requirements, sources);
+                String inventory = TestInventory.summarize(
+                        Path.of(System.getenv().getOrDefault("AGENT_TEST_DIR", "src/test/java")));
+                missing = agent.suggestMissingTests(requirements, inventory);
             } catch (Exception e) {
                 missing = "Oneri uretilemedi: " + e.getMessage();
             }
 
-            String report = ReportWriter.toMarkdown(results, analysis, missing);
+            String report = ReportWriter.toMarkdown(results, analysis, missing, probe);
             String summaryFile = System.getenv("GITHUB_STEP_SUMMARY");
             if (summaryFile != null && !summaryFile.isBlank()) {
                 Files.writeString(Path.of(summaryFile), report, java.nio.file.StandardOpenOption.APPEND,
@@ -69,6 +71,10 @@ public class AgentMain {
             long failed = results.stream().filter(r -> !r.passed()).count();
             if (failed > maxFailures) {
                 System.err.println("AI Agent testi BASARISIZ: " + failed + " senaryo kaldi (izin: " + maxFailures + ")");
+                System.exit(1);
+            }
+            if (!probe.findings().isEmpty()) {
+                System.err.println("AI Agent testi BASARISIZ: " + probe.findings().size() + " beklenmedik davranis");
                 System.exit(1);
             }
             System.out.println("AI Agent testi basarili.");

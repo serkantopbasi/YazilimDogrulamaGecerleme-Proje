@@ -19,7 +19,7 @@ modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taramas�
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 372 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 373 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
 | Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 55 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |
@@ -77,7 +77,7 @@ klavye ve ekran okuyucu denemesinin yerini tutmaz.
 
 **Çıkış (canlıya alma):**
 - Unit, integration ve E2E testlerinin tamamı geçer.
-- AI Agent'ta en fazla 2 senaryo kalır.
+- AI Agent'ta en fazla 2 senaryo kalır ve beklenmedik davranış taramasında aykırılık bulunmaz.
 - Her gereksinimin en az bir testi vardır.
 - Kalite kapıları geçer.
 - Performans, güvenlik ve erişilebilirlik ölçütleri sağlanır.

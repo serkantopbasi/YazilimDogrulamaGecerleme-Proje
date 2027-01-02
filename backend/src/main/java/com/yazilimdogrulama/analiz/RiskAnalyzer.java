@@ -62,6 +62,11 @@ public class RiskAnalyzer {
                 new ActionDomainRule()));
     }
 
+    /** Tanımlı kuralların kimlikleri, işlendikleri sırayla. */
+    public List<String> ruleIds() {
+        return rules.stream().map(Rule::id).toList();
+    }
+
     public AnalysisResult analyze(String text) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Metin bos olamaz");

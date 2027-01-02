@@ -123,16 +123,19 @@ public class AiTestAgent {
     }
 
     /**
-     * Mevcut test kodunu gereksinimlerle karşılaştırıp eksik test durumlarını önerir.
+     * Test envanterini (kural başına test girdileri) gereksinimlerle karşılaştırıp eksik durumları önerir.
      * Öneriler rapora yazılır; çıktıyı doğrulamaz, bu yüzden yalnızca bilgi amaçlıdır.
      */
-    public String suggestMissingTests(String requirements, String testSources) throws IOException, InterruptedException {
-        if (testSources == null || testSources.isBlank()) {
+    public String suggestMissingTests(String requirements, String inventory) throws IOException, InterruptedException {
+        if (inventory == null || inventory.isBlank()) {
             return "Test kaynagi bulunamadi, oneri uretilmedi.";
         }
-        String user = "Gereksinimler:\n" + ruleSections(requirements) + "\n\nMevcut test kodu:\n" + testSources
-                + "\n\nGereksinimlerde olup bu testlerde kapsanmayan durumlari bul. En fazla 8 madde yaz; her madde "
-                + "icin kural kimligini, ornek girdiyi ve neden eksik oldugunu belirt. Turkce, kisa maddelerle yaz.";
+        String user = "Gereksinimler:\n" + ruleSections(requirements)
+                + "\n\nMevcut testlerin envanteri (kural basina tum test girdisi sayisi ve birkac ornek):\n" + inventory
+                + "\nGereksinimlerde olup bu envantere gore sinanmamis durumlari bul (sinir deger, istisna, anahtar ifade "
+                + "bileseni, yanlis alarm riski). Envanterde sayisi sifirdan buyuk bir kurala \"test yok\" deme; ornekler "
+                + "yalnizca bir kismidir. Emin olmadigin maddeyi yazma. En fazla 6 madde; her madde icin kural kimligi, "
+                + "ornek girdi ve beklenen sonuc. Turkce, kisa maddeler.";
         return llm.complete("Sen deneyimli bir yazilim test danismanisin.", user);
     }
 }

@@ -132,13 +132,21 @@ class AiTestAgentTest {
     }
 
     @Test
-    void testKaynakOkuyucuYontemAdlariniAlir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+    void testEnvanteriKuralBasinaGirdileriSayar(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
         java.nio.file.Files.writeString(dir.resolve("OrnekTest.java"),
-                "import x;\nclass OrnekTest {\n  @DisplayName(\"ozel ad\")\n  void bir() {\n    int a = 1;\n  }\n}\n");
-        String s = TestSourceReader.read(dir, 1000);
-        assertTrue(s.contains("OrnekTest.java") && s.contains("ozel ad") && s.contains("void bir()"));
-        assertTrue(!s.contains("int a = 1"));
-        assertEquals("", TestSourceReader.read(dir.resolve("yok"), 1000));
+                "class OrnekTest { String a = \"hemen gel\"; String b = \"acil durum\"; String c = \"merhaba\"; }");
+        String s = TestInventory.summarize(dir);
+        assertTrue(s.contains("R3: 2 test girdisi | hemen gel | acil durum"), s);
+        assertTrue(s.contains("R1: 0 test girdisi"), s);
+        assertEquals("", TestInventory.summarize(dir.resolve("yok")));
+    }
+
+    @Test
+    void testEnvanteriGercekTestlerdeHerKuraliGorur() throws Exception {
+        String s = TestInventory.summarize(java.nio.file.Path.of("src/test/java"));
+        assertTrue(!s.contains(": 0 test girdisi"), s);
+        assertTrue(s.length() < 6000, "envanter " + s.length() + " karakter");
     }
 
     @Test
