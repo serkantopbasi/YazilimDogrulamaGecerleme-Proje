@@ -11,7 +11,7 @@ export function HighlightedMessage({ text, highlights }: { text: string; highlig
         key={h.start}
         data-testid="highlight"
         title={h.ruleIds.join(", ")}
-        className="rounded bg-amber-400/25 px-0.5 text-amber-100 underline decoration-amber-400 decoration-2 underline-offset-4"
+        className="rounded bg-amber-400/25 px-0.5 text-amber-900 underline decoration-amber-400 decoration-2 underline-offset-4"
       >
         {text.slice(h.start, h.end)}
       </mark>,
@@ -20,7 +20,7 @@ export function HighlightedMessage({ text, highlights }: { text: string; highlig
   }
   parts.push(text.slice(at));
   return (
-    <p data-testid="highlighted-message" className="whitespace-pre-wrap break-words font-mono text-sm text-slate-300">
+    <p data-testid="highlighted-message" className="whitespace-pre-wrap break-words font-mono text-sm text-slate-700">
       {parts}
     </p>
   );

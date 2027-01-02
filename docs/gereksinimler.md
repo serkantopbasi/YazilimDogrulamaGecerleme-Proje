@@ -115,7 +115,7 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
 
 ## Site
 - [G-40] Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber ve Test et sayfaları ortak menü ve alt bilgiyle gezilir;
-  var olmayan adres 404 sayfası gösterir. Seçilen tema sayfalar arasında ve yenilemede korunur.
+  var olmayan adres 404 sayfası gösterir.
 - [G-41] "Nasıl çalışır" R1-R11 ve R13-R16 kurallarını puanlarıyla ve 3 risk seviyesini gösterir.
 - [G-42] Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir; sunucuya ulaşılamazsa kullanıcı uyarılır.
 

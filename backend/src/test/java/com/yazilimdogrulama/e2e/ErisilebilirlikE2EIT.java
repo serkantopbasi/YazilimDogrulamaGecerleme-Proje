@@ -99,19 +99,6 @@ class ErisilebilirlikE2EIT {
         assertEquals(List.of(), ciddiIhlaller("/gecmis (kayıtlı)"));
     }
 
-    @Tag("G-43")
-    @ParameterizedTest
-    @ValueSource(strings = {"okyanus", "gunbatimi", "orman", "menekse"})
-    @DisplayName("Diğer renk temalarında da ciddi ihlal yoktur")
-    void temalardaCiddiIhlalYok(String tema) throws IOException {
-        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
-        analiz.temaSec(tema);
-        analiz.ornekSec("kargo").analizEt();
-        analiz.puan();
-
-        assertEquals(List.of(), ciddiIhlaller("/analiz (" + tema + ")"));
-    }
-
     @Tag("G-44")
     @Test
     @DisplayName("Arayüz temel güvenlik başlıklarını gönderir")

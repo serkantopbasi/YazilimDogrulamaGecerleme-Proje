@@ -9,7 +9,6 @@ import { Quiz } from "@/components/Quiz";
 import { RiskResult } from "@/components/RiskResult";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import QUESTIONS from "@/data/quiz.json";
 import type { AnalysisResult } from "@/lib/analyze";
 import { fakeFetch, json } from "./helpers";
@@ -148,13 +147,6 @@ describe("site çerçevesi", () => {
     );
     expect(container.querySelector('[aria-current="page"]')?.textContent).toContain("Analiz");
     expect(container.querySelector("footer")).toBeTruthy();
-  });
-
-  it("tema seçimi uygulanır ve saklanır", () => {
-    render(<ThemeSwitcher />);
-    fireEvent.click(byId("theme-orman"));
-    expect(document.documentElement.dataset.theme).toBe("orman");
-    expect(localStorage.getItem("guvenlinet-tema")).toBe("orman");
   });
 });
 

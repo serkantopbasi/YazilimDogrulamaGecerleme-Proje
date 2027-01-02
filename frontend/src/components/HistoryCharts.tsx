@@ -18,17 +18,17 @@ export function HistoryCharts({ entries }: { entries: HistoryEntry[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <section className="glass rounded-2xl p-5" data-testid="chart-levels">
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Risk dağılımı</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Risk dağılımı</h2>
         <ul className="mt-4 space-y-3">
           {LEVELS.map((l) => (
             <li key={l}>
               <div className="flex justify-between text-sm">
                 <span className={RISK_INFO[l].text}>{RISK_INFO[l].label}</span>
-                <span data-testid={`count-${l}`} className="font-mono text-slate-300">
+                <span data-testid={`count-${l}`} className="font-mono text-slate-700">
                   {counts[l]}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/5">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-900/5">
                 <div
                   className="h-full rounded-full transition-[width] duration-700"
                   style={{ width: `${(counts[l] / max) * 100}%`, background: RISK_INFO[l].color }}
@@ -40,10 +40,10 @@ export function HistoryCharts({ entries }: { entries: HistoryEntry[] }) {
       </section>
 
       <section className="glass rounded-2xl p-5" data-testid="chart-trend">
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Son analizlerin puanı</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Son analizlerin puanı</h2>
         <svg viewBox="0 0 320 110" className="mt-4 w-full" role="img" aria-label="Son analizlerin puan grafiği">
           {[0, 50, 100].map((v) => (
-            <line key={v} x1="0" x2="320" y1={100 - v} y2={100 - v} stroke="rgba(255,255,255,0.07)" strokeDasharray="3 4" />
+            <line key={v} x1="0" x2="320" y1={100 - v} y2={100 - v} stroke="rgba(15,23,42,0.1)" strokeDasharray="3 4" />
           ))}
           {recent.map((e, i) => {
             const w = 320 / SLOTS;

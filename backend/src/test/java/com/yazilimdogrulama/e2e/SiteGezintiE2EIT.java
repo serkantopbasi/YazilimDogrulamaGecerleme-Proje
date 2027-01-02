@@ -227,21 +227,6 @@ class SiteGezintiE2EIT {
     }
 
     @Test
-    @Order(9)
-    @DisplayName("Tema seçilince uygulanır ve sayfa yenilenip başka sayfaya geçilince korunur")
-    @Tag("G-40")
-    void temaSecimiKorunur() {
-        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
-        analiz.temaSec("orman");
-        new WebDriverWait(driver, java.time.Duration.ofSeconds(5)).until(d -> "orman".equals(analiz.aktifTema()));
-
-        driver.navigate().refresh();
-        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac();
-
-        assertEquals("orman", gecmis.aktifTema());
-    }
-
-    @Test
     @Order(10)
     @DisplayName("Geçmiş sayfası özet kutularını gösterir: toplam, ortalama ve yüksek riskli sayısı")
     void gecmisOzetKutulariniGosterir() {

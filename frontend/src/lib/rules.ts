@@ -18,7 +18,7 @@ export const RULES = [
 ] as const;
 
 export const LEVELS = [
-  { id: "DUSUK", label: "Düşük risk", range: "0-29", color: "text-emerald-400" },
-  { id: "ORTA", label: "Orta risk", range: "30-59", color: "text-amber-400" },
-  { id: "YUKSEK", label: "Yüksek risk", range: "60-100", color: "text-red-400" },
+  { id: "DUSUK", label: "Düşük risk", range: "0-29", color: "text-emerald-700" },
+  { id: "ORTA", label: "Orta risk", range: "30-59", color: "text-amber-700" },
+  { id: "YUKSEK", label: "Yüksek risk", range: "60-100", color: "text-red-700" },
 ] as const;
