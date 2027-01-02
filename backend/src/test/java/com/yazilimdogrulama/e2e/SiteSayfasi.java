@@ -3,6 +3,7 @@ package com.yazilimdogrulama.e2e;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -27,7 +28,17 @@ abstract class SiteSayfasi {
     SiteSayfasi ac() {
         driver.get(TestOrtami.FRONTEND_URL + yol());
         bekleyici.until(ExpectedConditions.visibilityOfElementLocated(yuklenmeGostergesi()));
+        animasyonlariBekle(driver);
         return this;
+    }
+
+    /**
+     * Giriş animasyonu veya geçiş sürerken öğeler yarı saydamdır: Selenium metni boş okur, axe ise renk karşıtlığını
+     * yanlış ölçer.
+     */
+    static void animasyonlariBekle(WebDriver driver) {
+        new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> (Boolean) ((JavascriptExecutor) d)
+                .executeScript("return document.getAnimations().every(a => a.playState !== 'running')"));
     }
 
     String baslik() {

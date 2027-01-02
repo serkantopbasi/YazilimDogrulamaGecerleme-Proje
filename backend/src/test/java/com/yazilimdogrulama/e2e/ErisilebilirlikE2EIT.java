@@ -59,6 +59,7 @@ class ErisilebilirlikE2EIT {
 
     /** Bulguların tamamını rapora yazar; ciddi ve kritik olanları döner. */
     private List<String> ciddiIhlaller(String sayfa) throws IOException {
+        SiteSayfasi.animasyonlariBekle(driver);
         List<Rule> ihlaller = new AxeBuilder().analyze(driver).getViolations();
         StringBuilder satirlar = new StringBuilder();
         for (Rule r : ihlaller) {
