@@ -17,11 +17,13 @@ public class ReportWriter {
     public static String toMarkdown(List<ScenarioResult> results, String analysis, String missingTests,
             AnomalyProbe.Report probe) {
         long passed = results.stream().filter(ScenarioResult::passed).count();
+        long wrong = results.stream().filter(ScenarioResult::wrongExpectation).count();
         StringBuilder sb = new StringBuilder();
         sb.append("# AI Agent Test Raporu\n\n");
         sb.append("## Senaryo Sonuclari\n\n");
         sb.append("Toplam: ").append(results.size()).append(" | Gecen: ").append(passed)
-                .append(" | Kalan: ").append(results.size() - passed).append("\n\n");
+                .append(" | Kalan: ").append(results.size() - passed - wrong)
+                .append(" | Yanlis beklenti: ").append(wrong).append("\n\n");
         sb.append("| # | Senaryo | Girdi | Beklenen | Gerceklesen | Sonuc |\n|---|---|---|---|---|---|\n");
         int i = 1;
         for (ScenarioResult r : results) {
@@ -30,7 +32,7 @@ public class ReportWriter {
             sb.append("| ").append(i++).append(" | ").append(escape(r.scenario().name())).append(" | ")
                     .append(escape(r.scenario().input())).append(" | ")
                     .append(expected).append(" | ").append(r.actualLevel()).append(" (").append(r.actualScore())
-                    .append(") | ").append(r.passed() ? "GECTI" : "KALDI").append(" |\n");
+                    .append(") | ").append(outcome(r)).append(" |\n");
         }
         if (probe != null) {
             sb.append("\n## Beklenmedik Davranis Taramasi\n\n").append(probe.checks()).append(" denetim, ")
@@ -44,6 +46,11 @@ public class ReportWriter {
             sb.append("\n## Hata Nedeni Analizi\n\n").append(analysis.trim()).append("\n");
         }
         return sb.toString();
+    }
+
+    private static String outcome(ScenarioResult r) {
+        if (r.passed()) return "GECTI";
+        return r.wrongExpectation() ? "BEKLENTI YANLIS" : "KALDI";
     }
 
     private static String escape(String s) {

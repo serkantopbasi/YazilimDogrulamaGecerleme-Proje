@@ -96,6 +96,41 @@ public class AiTestAgent {
         return results;
     }
 
+    static final String REVIEW_PROMPT = """
+            Sen titiz bir test denetcisisin. Her girdi icin gereksinimlerdeki hangi kurallarin eslestigini bastan bul.
+            Anahtar ifadeleri metinde harfi harfine ara; benzer sozcuk veya ayni anlam eslesme degildir.
+            SADECE gecerli JSON dondur: {"reviews":[{"index":1,"matchedRules":["R1"]}]}
+            """;
+
+    /**
+     * Kalan her senaryonun beklentisi modele ikinci kez, uygulamanın ne döndürdüğü gösterilmeden hesaplatılır.
+     * İkinci hesap uygulamanın puanıyla aynıysa ilk beklenti yanlış üretilmiştir; değilse senaryo kalmış sayılır.
+     * Yanıt alınamaz veya okunamazsa sonuçlar değişmez.
+     */
+    public List<ScenarioResult> reviewFailures(String requirements, List<ScenarioResult> results)
+            throws IOException, InterruptedException {
+        Map<String, Integer> rulePoints = ScenarioParser.rulePoints(requirements);
+        if (rulePoints.isEmpty() || results.stream().allMatch(ScenarioResult::passed)) return results;
+        StringBuilder inputs = new StringBuilder();
+        for (int i = 0; i < results.size(); i++) {
+            if (!results.get(i).passed()) {
+                inputs.append(i + 1).append(": \"").append(results.get(i).scenario().input()).append("\"\n");
+            }
+        }
+        Map<Integer, Integer> scores = ScenarioParser.parseReviews(llm.complete(REVIEW_PROMPT,
+                "Gereksinimler:\n" + ruleSections(requirements) + "\n\nGirdiler:\n" + clip(inputs.toString())),
+                rulePoints);
+        List<ScenarioResult> reviewed = new java.util.ArrayList<>(results);
+        for (int i = 0; i < reviewed.size(); i++) {
+            ScenarioResult r = reviewed.get(i);
+            Integer second = scores.get(i + 1);
+            if (!r.passed() && second != null && second == r.actualScore()) {
+                reviewed.set(i, r.asWrongExpectation());
+            }
+        }
+        return reviewed;
+    }
+
     /** Başarısız senaryolar için olası neden analizi ister. Hepsi geçtiyse LLM çağrılmaz. */
     public String analyzeFailures(String requirements, List<ScenarioResult> results)
             throws IOException, InterruptedException {
@@ -105,7 +140,7 @@ public class AiTestAgent {
     /** Aynı analiz; çalıştırma günlüğü (istek/yanıt/süre satırları) de LLM'e bağlam olarak verilir. */
     public String analyzeFailures(String requirements, List<ScenarioResult> results, List<String> executionLog)
             throws IOException, InterruptedException {
-        List<ScenarioResult> failed = results.stream().filter(r -> !r.passed()).toList();
+        List<ScenarioResult> failed = results.stream().filter(ScenarioResult::failed).toList();
         if (failed.isEmpty()) {
             return "Tum senaryolar gecti.";
         }

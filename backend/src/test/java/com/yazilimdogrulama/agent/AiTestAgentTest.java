@@ -177,4 +177,24 @@ class AiTestAgentTest {
         assertTrue(gorulen.length() < 12_000, "istem " + gorulen.length() + " karakter");
         assertTrue(gorulen.toString().contains("(kisaltildi)"));
     }
+
+    @Test
+    void ikinciHesapUygulamaylaUyusursaBeklentiYanlisSayilir() throws Exception {
+        String requirements = "## Kurallar\n- R1 Odul (+30)\n- R3 Acele (+15)\n";
+        ScenarioResult wrongGuess = new ScenarioResult(new Scenario("a", "kazandiniz hemen", "ORTA", 30), 45, "ORTA",
+                java.util.List.of(), false);
+        ScenarioResult realBug = new ScenarioResult(new Scenario("b", "hemen", "DUSUK", 15), 0, "DUSUK",
+                java.util.List.of(), false);
+        AiTestAgent agent = new AiTestAgent((system, user) -> "{\"reviews\":["
+                + "{\"index\":1,\"matchedRules\":[\"R1\",\"R3\"]},"
+                + "{\"index\":2,\"matchedRules\":[\"R3\"]}]}", null);
+
+        java.util.List<ScenarioResult> reviewed = agent.reviewFailures(requirements,
+                java.util.List.of(wrongGuess, realBug));
+
+        assertTrue(reviewed.get(0).wrongExpectation());
+        assertTrue(!reviewed.get(0).failed());
+        assertTrue(reviewed.get(1).failed(), "uygulama puani ikinci hesapla da uyusmuyorsa hata sayilmali");
+        assertTrue(ReportWriter.toMarkdown(reviewed, null).contains("Kalan: 1 | Yanlis beklenti: 1"));
+    }
 }

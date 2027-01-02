@@ -14,7 +14,7 @@ Test planındaki çıkış ölçütleri sağlandı: tüm testler geçti, kalite 
 
 | Seviye | Koşulan | Geçen | Kalan |
 |---|---|---|---|
-| Unit (JUnit 5) | 373 | 373 | 0 |
+| Unit (JUnit 5) | 374 | 374 | 0 |
 | Integration (HTTP + H2) | 95 | 95 | 0 |
 | Sistem, Chrome (Selenium) | 55 | 55 | 0 |
 | Sistem, Firefox (Selenium) | 55 | 55 | 0 |

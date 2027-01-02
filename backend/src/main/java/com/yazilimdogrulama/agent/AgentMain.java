@@ -38,6 +38,12 @@ public class AgentMain {
             AiTestAgent agent = new AiTestAgent(GroqClient.fromEnv(), agentRunner);
             List<Scenario> scenarios = agent.generateScenarios(requirements, count);
             List<ScenarioResult> results = agent.execute(scenarios);
+            try {
+                results = agent.reviewFailures(requirements, results);
+            } catch (Exception e) {
+                // Denetim yapılamazsa ilk sonuçlar geçerlidir.
+                System.out.println("Ikinci hesap yapilamadi: " + e.getMessage());
+            }
             String analysis;
             try {
                 analysis = agent.analyzeFailures(requirements, results, runnerLog(agentRunner));
@@ -68,7 +74,7 @@ public class AgentMain {
             Files.writeString(reportFile, report);
             System.out.println(report);
 
-            long failed = results.stream().filter(r -> !r.passed()).count();
+            long failed = results.stream().filter(ScenarioResult::failed).count();
             if (failed > maxFailures) {
                 System.err.println("AI Agent testi BASARISIZ: " + failed + " senaryo kaldi (izin: " + maxFailures + ")");
                 System.exit(1);

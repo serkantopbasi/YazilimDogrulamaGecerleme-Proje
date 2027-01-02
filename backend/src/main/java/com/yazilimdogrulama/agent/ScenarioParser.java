@@ -62,6 +62,16 @@ public class ScenarioParser {
         return out;
     }
 
+    /** İkinci hesap yanıtı: senaryo sırası -> puan. Bilinmeyen kural içeren kayıt atlanır. */
+    static Map<Integer, Integer> parseReviews(String llmOutput, Map<String, Integer> rulePoints) throws IOException {
+        Map<Integer, Integer> scores = new LinkedHashMap<>();
+        for (JsonNode n : JSON.readTree(extractJson(llmOutput)).path("reviews")) {
+            Integer score = computedScore(n.path("matchedRules"), rulePoints);
+            if (score != null && n.path("index").canConvertToInt()) scores.put(n.path("index").asInt(), score);
+        }
+        return scores;
+    }
+
     private static Integer computedScore(JsonNode matchedRules, Map<String, Integer> rulePoints) {
         if (!matchedRules.isArray() || rulePoints.isEmpty()) return null;
         Set<String> ids = new HashSet<>();

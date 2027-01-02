@@ -19,7 +19,7 @@ modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taramas�
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 373 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 374 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
 | Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 55 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |
@@ -31,6 +31,8 @@ Sayılar parametreli testlerin her değerini ayrı sayar.
 - Test tasarım teknikleri: eşdeğerlik sınıfları, sınır değer analizi, karar tablosu, durum geçişi. Bkz. [test tasarımı](test-tasarimi.md).
 - İzlenebilirlik otomatik denetlenir: testsiz gereksinim veya tanımsız etiket `mvn test`'i kırar (`IzlenebilirlikTest`).
 - Regresyon: bulunan hata için önce onu gösteren test yazılır, sonra düzeltilir. Tüm testler her push'ta koşar.
+- AI Agent'ta kalan bir senaryonun beklentisi modele sonuç gösterilmeden ikinci kez hesaplatılır; ikinci hesap uygulamayla
+  uyuşursa "beklenti yanlış" sayılır ve raporda ayrıca gösterilir.
 - AI Agent sonucu yardımcı kanıttır. Senaryolar her koşuda değiştiği için en fazla 2 senaryonun kalmasına izin verilir;
   deterministik testlerin yerini tutmaz.
 
