@@ -19,7 +19,7 @@ modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taramas�
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 371 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 372 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
 | Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 55 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |

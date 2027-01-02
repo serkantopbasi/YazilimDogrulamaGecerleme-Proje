@@ -1,73 +1,521 @@
-[
-  {
-    "id": 1,
-    "text": "Tebrikler! Çekilişten telefon kazandınız. Teslim için kart bilginizi hemen girin.",
-    "scam": true,
-    "rules": [
-      "R1",
-      "R2",
-      "R3"
-    ],
-    "explanation": "Katılmadığın çekiliş, ödül ve kart bilgisi isteği bir arada."
-  },
-  {
-    "id": 2,
-    "text": "Yarın 14:00'teki proje toplantısını unutma, sunumu ben getiriyorum.",
-    "scam": false,
-    "rules": [],
-    "explanation": "Para, bilgi veya bağlantı istenmiyor; sıradan bir hatırlatma."
-  },
-  {
-    "id": 3,
-    "text": "Kargonuz teslim edilemedi, adres güncelleyin: http://kargo-teslim.top/form",
-    "scam": true,
-    "rules": [
-      "R4",
-      "R6"
-    ],
-    "explanation": "Riskli uzantılı bir adres ve teslim sorunu bahanesi var."
-  },
-  {
-    "id": 4,
-    "text": "Anne telefonum bozuldu, bu yeni numaram. Bana biraz para gönderebilir misin?",
-    "scam": true,
-    "rules": [],
-    "explanation": "Yakın taklidi. Kurallar bunu yakalayamaz; numarayı kendin doğrulaman gerekir."
-  },
-  {
-    "id": 5,
-    "text": "Hesabınız askıya alınacak, giriş yapın: https://garanti-giris.com",
-    "scam": true,
-    "rules": [
-      "R3",
-      "R10"
-    ],
-    "explanation": "Adres bankanın gerçek alan adı değil ve seni acele ettiriyor."
-  },
-  {
-    "id": 6,
-    "text": "Evden çalışarak ek gelir! Günlük kazanç için kayıt ücreti yatırın.",
-    "scam": true,
-    "rules": [
-      "R8",
-      "R13"
-    ],
-    "explanation": "İş için senden para isteniyor."
-  },
-  {
-    "id": 7,
-    "text": "Garanti BBVA: Ekstreniz hazır. Detaylar uygulamada. Şifrenizi kimseyle paylaşmayın.",
-    "scam": false,
-    "rules": [],
-    "explanation": "Bilgi istemiyor, uyarıyor. Uyarı cümlesi olduğu ve bağlantı bulunmadığı için \"şifreniz\" sözü puanlanmaz."
-  },
-  {
-    "id": 8,
-    "text": "Kiralık 2+1 daire. Görmeden ayırtmak isterseniz kapora gönderin.",
-    "scam": true,
-    "rules": [
-      "R7"
-    ],
-    "explanation": "Görülmeyen daire için kapora isteniyor."
-  }
-]
+{
+  "kolay": [
+    {
+      "id": 1,
+      "text": "Sayın müşterimiz, ödül puanlarınız silinecek. Kart bilginizle hemen kullanın: puan-odul.xyz",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R14"
+      ],
+      "explanation": "Puan silinme bahanesiyle kart bilgisi isteniyor."
+    },
+    {
+      "id": 2,
+      "text": "Kiralık 2+1 daire çok ucuz. Görmeden ayırtmak için kapora gönderin.",
+      "scam": true,
+      "rules": [
+        "R7"
+      ],
+      "explanation": "Görülmeyen ev için kapora istenmesi klasik bir tuzaktır."
+    },
+    {
+      "id": 3,
+      "text": "Telefonunuza gelen doğrulama kodunu bize iletin, ödülünüz yatırılsın.",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R2",
+        "R15"
+      ],
+      "explanation": "Doğrulama kodu kimseyle paylaşılmaz."
+    },
+    {
+      "id": 4,
+      "text": "Kitabı kütüphaneye geri vermeyi unutma.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Basit bir hatırlatma."
+    },
+    {
+      "id": 5,
+      "text": "Garantili kazanç! 1000 TL yatır, bir haftada ikiye katla. Risksiz.",
+      "scam": true,
+      "rules": [
+        "R9"
+      ],
+      "explanation": "Getirisi garanti edilen yatırım yoktur."
+    },
+    {
+      "id": 6,
+      "text": "Doğum günün kutlu olsun, nice mutlu yıllara!",
+      "scam": false,
+      "rules": [],
+      "explanation": "Yalnızca kutlama; bir şey istenmiyor."
+    },
+    {
+      "id": 7,
+      "text": "Devlet desteği kazandınız. Başvuru ücreti 250 TL yatırın, ödemeniz hesabınıza geçsin.",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R13"
+      ],
+      "explanation": "Gerçek bir destek için önceden ücret istenmez."
+    },
+    {
+      "id": 8,
+      "text": "Akşam eve gelirken iki ekmek alır mısın?",
+      "scam": false,
+      "rules": [],
+      "explanation": "Günlük bir aile mesajı."
+    },
+    {
+      "id": 9,
+      "text": "Toplantı notlarını e-postana gönderdim, müsait olunca bakarsın.",
+      "scam": false,
+      "rules": [],
+      "explanation": "İş arkadaşından olağan bir bilgilendirme."
+    },
+    {
+      "id": 10,
+      "text": "Tebrikler! Çekilişten telefon kazandınız. Teslim için kart bilginizi hemen girin.",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "explanation": "Katılmadığın çekiliş, ödül ve kart bilgisi isteği bir arada."
+    },
+    {
+      "id": 11,
+      "text": "Evden çalışarak ek gelir! Günlük kazanç için kayıt ücreti yatırın.",
+      "scam": true,
+      "rules": [
+        "R8",
+        "R13"
+      ],
+      "explanation": "İşe girmek için senden para isteniyor."
+    },
+    {
+      "id": 12,
+      "text": "Hesabınız bloke edildi. Açmak için şifrenizi ve kart numaranızı bize gönderin.",
+      "scam": true,
+      "rules": [
+        "R2",
+        "R14"
+      ],
+      "explanation": "Hiçbir banka mesajla şifre veya kart numarası istemez."
+    },
+    {
+      "id": 13,
+      "text": "Yemek hazır, on dakikaya sofrada ol.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Günlük bir mesaj."
+    },
+    {
+      "id": 14,
+      "text": "Dersin 3 numaralı sınıfa alındığını haber vereyim.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bilgilendirme mesajı."
+    },
+    {
+      "id": 15,
+      "text": "İcra dosyanız açıldı! 24 saat içinde ödemezseniz haciz gelecek. Hemen arayın.",
+      "scam": true,
+      "rules": [
+        "R3",
+        "R14"
+      ],
+      "explanation": "Korkutma ve süre baskısıyla düşünmeden hareket etmen isteniyor."
+    },
+    {
+      "id": 16,
+      "text": "Kargonuz teslim edilemedi, adres güncelleyin: http://kargo-teslim.top/form",
+      "scam": true,
+      "rules": [
+        "R4",
+        "R6"
+      ],
+      "explanation": "Tuhaf uzantılı bir adres ve teslim sorunu bahanesi var."
+    },
+    {
+      "id": 17,
+      "text": "Yarın 14:00'teki proje toplantısını unutma, sunumu ben getiriyorum.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Para, bilgi veya bağlantı istenmiyor; sıradan bir hatırlatma."
+    },
+    {
+      "id": 18,
+      "text": "Hafta sonu maça gidiyor muyuz? Biletleri ben bakayım.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Arkadaşlar arasında plan."
+    },
+    {
+      "id": 19,
+      "text": "50.000 TL hediye kazandınız! Son dakika, hemen tıklayın: bit.ly/hediyeniz",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R3",
+        "R4",
+        "R11"
+      ],
+      "explanation": "Büyük ödül, acele ve kısaltılmış bağlantı tipik bir tuzak."
+    },
+    {
+      "id": 20,
+      "text": "Anne ben vardım, merak etme. Akşam ararım.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Sıradan bir haber verme; para veya bilgi istenmiyor."
+    }
+  ],
+  "orta": [
+    {
+      "id": 21,
+      "text": "Faturanız 340 TL, son ödeme tarihi 15 Ocak. Ödemeyi bankanızın uygulamasından yapabilirsiniz.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bağlantı vermiyor, bilgi istemiyor."
+    },
+    {
+      "id": 22,
+      "text": "Arkadaşlar hediye için kişi başı 200 TL topluyoruz, yarın elden verirsiniz.",
+      "scam": false,
+      "rules": [
+        "R1"
+      ],
+      "explanation": "Tanıdık bir grupta, yüz yüze verilecek para."
+    },
+    {
+      "id": 23,
+      "text": "Okul taksidini bu ay veznede elden yatırabilirsiniz, dekontu saklayın.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bilinen bir kuruma olağan ödeme; yönlendirme yok."
+    },
+    {
+      "id": 24,
+      "text": "Randevunuz 12 Ocak saat 10:30 olarak oluşturulmuştur. İptal için hastaneyi arayabilirsiniz.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bir şey istenmiyor; bildiğin kurumu aramanı söylüyor."
+    },
+    {
+      "id": 25,
+      "text": "e-Devlet: Adınıza iade tutarı tanımlandı. Almak için edevlet-iade.com adresinden onaylayın.",
+      "scam": true,
+      "rules": [
+        "R10"
+      ],
+      "explanation": "Resmi adres turkiye.gov.tr'dir; bu adres taklit."
+    },
+    {
+      "id": 26,
+      "text": "Netflix üyeliğiniz durduruldu. Ödeme bilginizi 24 saat içinde güncelleyin: netflix-odeme.xyz",
+      "scam": true,
+      "rules": [
+        "R3",
+        "R4",
+        "R16"
+      ],
+      "explanation": "Acele ettiriyor ve adres şirkete ait değil."
+    },
+    {
+      "id": 27,
+      "text": "Yatırım grubumuza katılın, uzman sinyalleriyle garantili getiri. Yerler sınırlı.",
+      "scam": true,
+      "rules": [
+        "R9"
+      ],
+      "explanation": "Garantili getiri vaadi güvenilmezdir."
+    },
+    {
+      "id": 28,
+      "text": "Siparişiniz onaylandı. Hediye paketi seçeneğiniz ücretsiz eklendi.",
+      "scam": false,
+      "rules": [
+        "R1"
+      ],
+      "explanation": "Kendi siparişinle ilgili; \"hediye\" sözü tek başına tuzak demek değil."
+    },
+    {
+      "id": 29,
+      "text": "Merhaba, ilanınızdaki ürünü alacağım. Kargo ödemesi için bu bağlantıdan kart bilgilerinizi girin: http://185.24.10.7/odeme",
+      "scam": true,
+      "rules": [
+        "R2",
+        "R4"
+      ],
+      "explanation": "Satıcının kart bilgisi girmesi gerekmez; adres de yalnızca rakam."
+    },
+    {
+      "id": 30,
+      "text": "Satılık araç, fiyatı piyasanın yarısı. Yurt dışındayım, ön ödeme için havale yapın, aracı gönderteyim.",
+      "scam": true,
+      "rules": [
+        "R7"
+      ],
+      "explanation": "Görmediğin araç için peşin para isteniyor."
+    },
+    {
+      "id": 31,
+      "text": "Hesabınız askıya alınacak, giriş yapın: https://garanti-giris.com",
+      "scam": true,
+      "rules": [
+        "R3",
+        "R10"
+      ],
+      "explanation": "Adres bankanın gerçek alan adı değil ve seni acele ettiriyor."
+    },
+    {
+      "id": 32,
+      "text": "İş fırsatı: video beğenerek günlük kazanç 2.000 TL. Başlangıç ücreti 300 TL.",
+      "scam": true,
+      "rules": [
+        "R8"
+      ],
+      "explanation": "Kolay işe yüksek kazanç ve peşin ücret bir arada."
+    },
+    {
+      "id": 33,
+      "text": "HGS borcunuz bulunmaktadır. Ceza uygulanmaması için hemen ödeyin: hgs-ceza-sorgu.com",
+      "scam": true,
+      "rules": [
+        "R3",
+        "R16"
+      ],
+      "explanation": "Ceza korkusu ve resmi olmayan bir adres."
+    },
+    {
+      "id": 34,
+      "text": "Abi dün gönderdiğim parayı aldın mı? Müsait olunca haber ver.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Yeni bir ödeme istemiyor, yapılanı soruyor."
+    },
+    {
+      "id": 35,
+      "text": "Merhaba, yanlışlıkla numaranıza kod gönderdim. Gelen 6 haneli kodu bana atar mısın?",
+      "scam": true,
+      "rules": [
+        "R15"
+      ],
+      "explanation": "Kod senin hesabının anahtarıdır; \"yanlışlıkla\" hikâyesi tuzaktır."
+    },
+    {
+      "id": 36,
+      "text": "Kargonuz bugün dağıtıma çıkmıştır. Takip numarasını mağazanın uygulamasından görebilirsiniz.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bağlantı ve ödeme yok; kendi uygulamana yönlendiriyor."
+    },
+    {
+      "id": 37,
+      "text": "Garanti BBVA: Ekstreniz hazır. Detaylar uygulamada. Şifrenizi kimseyle paylaşmayın.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bilgi istemiyor, uyarıyor ve bağlantı vermiyor."
+    },
+    {
+      "id": 38,
+      "text": "Yapı Kredi güvenlik: Hesabınıza yabancı giriş yapıldı. İptal için yapikredi-onay.com",
+      "scam": true,
+      "rules": [
+        "R10"
+      ],
+      "explanation": "Panik yaratıp sahte adrese giriş yaptırmak istiyor."
+    },
+    {
+      "id": 39,
+      "text": "Akbank: 12.450 TL harcama yapıldı. Siz yapmadıysanız kartınızın arkasındaki numarayı arayın.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Bağlantı yok; kartındaki numarayı aratıyor."
+    },
+    {
+      "id": 40,
+      "text": "PTT: Paketiniz gümrükte bekliyor. 27 TL ek ücret ödemek için: ptt-odeme.click",
+      "scam": true,
+      "rules": [
+        "R4",
+        "R16"
+      ],
+      "explanation": "Küçük tutar güven vermek için; adres PTT'ye ait değil."
+    }
+  ],
+  "zor": [
+    {
+      "id": 41,
+      "text": "Son dakika: yarınki sınav 24 saat ertelendi, duyuru panoda.",
+      "scam": false,
+      "rules": [
+        "R3"
+      ],
+      "explanation": "Acele sözcükleri geçse de yalnızca bir duyuru."
+    },
+    {
+      "id": 42,
+      "text": "Ev sahibiniz olarak hatırlatırım: IBAN numaram değişmedi, kirayı her zamanki hesaba gönderebilirsiniz.",
+      "scam": false,
+      "rules": [
+        "R5"
+      ],
+      "explanation": "Bilinen hesaba olağan kira; yine de değişiklik olursa telefonla doğrula."
+    },
+    {
+      "id": 43,
+      "text": "Aboneliğiniz yenilendi: 899 TL. Siz yapmadıysanız iptal için 0850 000 00 00 numarayı arayın.",
+      "scam": true,
+      "rules": [],
+      "explanation": "Sahte ücret bildirimiyle seni dolandırıcının numarasını aramaya yönlendiriyor."
+    },
+    {
+      "id": 44,
+      "text": "İyi günler, savcılıktan arıyoruz. Adınız bir dosyaya karıştı. Güvende kalması için birikiminizi vereceğimiz hesaba aktarın.",
+      "scam": true,
+      "rules": [],
+      "explanation": "Hiçbir resmi kurum paranı başka hesaba aktarmanı istemez."
+    },
+    {
+      "id": 45,
+      "text": "Banka bilgilerinizi güncellemek için şubemize kimliğinizle uğrayabilirsiniz.",
+      "scam": false,
+      "rules": [
+        "R2"
+      ],
+      "explanation": "Mesajla bilgi istemiyor, şubeye çağırıyor."
+    },
+    {
+      "id": 46,
+      "text": "Anne telefonum bozuldu, bu yeni numaram. Bana biraz para gönderebilir misin?",
+      "scam": true,
+      "rules": [],
+      "explanation": "Yakın taklidi. Numarayı bilinen eski numaradan arayarak doğrulaman gerekir."
+    },
+    {
+      "id": 47,
+      "text": "Kartınıza iade çıktı ancak sistem hatası var. Temsilcimize ekran paylaşımı açmanız yeterli.",
+      "scam": true,
+      "rules": [],
+      "explanation": "Ekran paylaşımı açmak telefonundaki her şeyi göstermektir."
+    },
+    {
+      "id": 48,
+      "text": "Tebrikler! Staj başvurunuz kabul edildi. Evraklarınızı pazartesi insan kaynaklarına getirin.",
+      "scam": false,
+      "rules": [],
+      "explanation": "Para istemiyor; yüz yüze evrak teslimi."
+    },
+    {
+      "id": 49,
+      "text": "Garanti belgesi kutunun içinde, ürün arızalanırsa faturayla servise götürün.",
+      "scam": false,
+      "rules": [],
+      "explanation": "\"Garanti\" burada banka değil, ürün güvencesi."
+    },
+    {
+      "id": 50,
+      "text": "Hocam ben dekanlıktan yazıyorum, toplantıdayım. Rica etsem üç tane hediye kartı alıp kodlarını gönderir misiniz?",
+      "scam": true,
+      "rules": [
+        "R1",
+        "R13"
+      ],
+      "explanation": "Yetkili taklidi; hediye kartı kodu geri alınamayan paradır."
+    },
+    {
+      "id": 51,
+      "text": "Kütüphane: İade süresi geçen kitabınız için gecikme cezanız 12 TL, danışmaya ödeyebilirsiniz.",
+      "scam": false,
+      "rules": [
+        "R14"
+      ],
+      "explanation": "Küçük bir ceza, bilinen yerde elden ödeme."
+    },
+    {
+      "id": 52,
+      "text": "Yatırım dersi ödevi: risksiz faiz oranı konusunu perşembeye kadar okuyun.",
+      "scam": false,
+      "rules": [
+        "R9"
+      ],
+      "explanation": "Ders ödevi; kelimeler finansal ama bir teklif yok."
+    },
+    {
+      "id": 53,
+      "text": "Merhaba, yanlış numaraya yazmış olabilirim ama sohbet etmek güzel. Kripto ile nasıl kazandığımı istersen anlatayım.",
+      "scam": true,
+      "rules": [],
+      "explanation": "Yavaş güven kurup yatırıma çeken bir yöntemin ilk adımı."
+    },
+    {
+      "id": 54,
+      "text": "Dün aldığımız hediye çok beğenildi, emeğine sağlık.",
+      "scam": false,
+      "rules": [
+        "R1"
+      ],
+      "explanation": "\"Hediye\" geçiyor ama teşekkürden ibaret."
+    },
+    {
+      "id": 55,
+      "text": "Merhaba ben muhasebeden Selin. Müdür acil bir tedarikçi ödemesi istiyor, IBAN birazdan. Kimseye söylemeden halleder misin?",
+      "scam": true,
+      "rules": [
+        "R3"
+      ],
+      "explanation": "Kurum içi kişi taklidi: gizlilik ve acele isteği uyarı işaretidir."
+    },
+    {
+      "id": 56,
+      "text": "Fotoğraflarda sen de varsın galiba, baksana: t.co/x8Kp2",
+      "scam": true,
+      "rules": [
+        "R4"
+      ],
+      "explanation": "Merak uyandırıp kısaltılmış bağlantıya tıklatmak istiyor."
+    },
+    {
+      "id": 57,
+      "text": "Sizi işe aldık. Maaş kartınız için kimlik fotoğrafınızı ve anne kızlık soyadınızı bu numaraya yazın.",
+      "scam": true,
+      "rules": [],
+      "explanation": "Görüşme olmadan işe alım ve kimlik bilgisi isteği tehlikelidir."
+    },
+    {
+      "id": 58,
+      "text": "Selam, yarışmada finale kaldım. Şu bağlantıdan bana oy verir misin? oyla-finalist.com/giris",
+      "scam": true,
+      "rules": [],
+      "explanation": "Tanıdıktan gelmiş gibi görünen bu bağlantılar hesabını çalmak için kullanılır."
+    },
+    {
+      "id": 59,
+      "text": "Bağışlarınız depremzedelere ulaşsın. Kişisel hesabıma iban ile gönderebilirsiniz, her lira önemli.",
+      "scam": true,
+      "rules": [
+        "R5"
+      ],
+      "explanation": "Bağış kişisel hesaba değil, resmi kurumlara yapılmalıdır."
+    },
+    {
+      "id": 60,
+      "text": "Babacım acil arar mısın? Anahtarı evde unuttum.",
+      "scam": false,
+      "rules": [
+        "R3"
+      ],
+      "explanation": "Acele var ama para veya bilgi istenmiyor."
+    }
+  ]
+}

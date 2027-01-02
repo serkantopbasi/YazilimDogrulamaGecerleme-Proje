@@ -109,9 +109,10 @@ hedef siteye hiç gitmez. Sayfa içeriği indirilmez veya çalıştırılmaz, ya
 
 ## Rehber ve "Test et"
 - [G-38] /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa gelirse yapılacak 5 adım.
-- [G-39] /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevaptan sonra açıklama ve GüvenliNet'in eşleştirdiği
+- [G-39] /test: kolay, orta ve zor seviyelerinde 20'şer soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevaptan sonra açıklama ve GüvenliNet'in eşleştirdiği
   kurallar gösterilir, sonda doğru sayısı verilir. Sorulardaki kural kimlikleri gerçek analiz motoruyla testte karşılaştırılır.
-  İki soru bilerek motorun sınırını gösterir (yakalanamayan yakın taklidi ve yanlış alarm).
+  Kuralların yanıldığı sorularda (kaçan tuzak veya yanlış alarm) bu açıkça belirtilir; sonda seviye sonucu
+  yorumlanır ve başka seviye seçilebilir.
 
 ## Site
 - [G-40] Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber ve Test et sayfaları ortak menü ve alt bilgiyle gezilir;

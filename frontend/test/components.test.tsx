@@ -9,7 +9,7 @@ import { Quiz } from "@/components/Quiz";
 import { RiskResult } from "@/components/RiskResult";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import QUESTIONS from "@/data/quiz.json";
+import QUIZ from "@/data/quiz.json";
 import type { AnalysisResult } from "@/lib/analyze";
 import { fakeFetch, json } from "./helpers";
 
@@ -118,22 +118,32 @@ describe("LinkTrace", () => {
 });
 
 describe("Quiz", () => {
-  it("doğru cevapları sayar ve baştan başlatır", () => {
+  it.each(["kolay", "orta", "zor"] as const)("%s seviyede doğru cevapları sayar ve baştan başlatır", (level) => {
     render(<Quiz />);
-    for (const question of QUESTIONS) {
+    fireEvent.click(byId(`quiz-level-${level}`));
+    for (const question of QUIZ[level]) {
       fireEvent.click(byId(question.scam ? "quiz-scam" : "quiz-safe"));
       expect(byId("quiz-feedback").textContent).toContain("Doğru!");
       fireEvent.click(byId("quiz-next"));
     }
-    expect(byId("quiz-score").textContent).toBe(`${QUESTIONS.length}/${QUESTIONS.length}`);
+    expect(byId("quiz-score").textContent).toBe(`${QUIZ[level].length}/${QUIZ[level].length}`);
+    expect(byId("quiz-verdict").textContent).toContain("Çok iyi");
     fireEvent.click(byId("quiz-restart"));
-    expect(byId("quiz-progress").textContent).toContain("1/");
+    expect(byId("quiz-progress").textContent).toContain("1/20");
   });
 
-  it("yanlış cevabı bildirir ve puana eklemez", () => {
+  it("yanlış cevapları puana eklemez, sonda başka seviyeye dönülür", () => {
     render(<Quiz />);
-    fireEvent.click(byId(QUESTIONS[0].scam ? "quiz-safe" : "quiz-scam"));
-    expect(byId("quiz-feedback").textContent).toContain("Yanlış.");
+    fireEvent.click(byId("quiz-level-kolay"));
+    for (const question of QUIZ.kolay) {
+      fireEvent.click(byId(question.scam ? "quiz-safe" : "quiz-scam"));
+      expect(byId("quiz-feedback").textContent).toContain("Yanlış.");
+      fireEvent.click(byId("quiz-next"));
+    }
+    expect(byId("quiz-score").textContent).toBe("0/20");
+    expect(byId("quiz-verdict").textContent).toContain("Dikkatli ol");
+    fireEvent.click(byId("quiz-change-level"));
+    expect(byId("quiz-level-zor")).toBeTruthy();
   });
 });
 
