@@ -84,7 +84,7 @@ export default function HistoryPage() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Analiz geçmişi</h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Bu tarayıcıdaki son 50 analizin. Başkaları göremez; mesajın yalnızca ilk 80 karakteri saklanır.
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function HistoryPage() {
             data-testid="history-clear"
             onClick={clearAll}
             disabled={entries.length === 0}
-            className="rounded-xl border border-red-500/40 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-red-500/40 px-4 py-2 text-sm text-red-700 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Geçmişi temizle
           </button>
@@ -107,7 +107,7 @@ export default function HistoryPage() {
             value={high}
             hint="60 puan ve üzeri"
             testId="stat-high"
-            accent={high > 0 ? "text-red-400" : undefined}
+            accent={high > 0 ? "text-red-700" : undefined}
           />
         </div>
 
@@ -126,14 +126,14 @@ export default function HistoryPage() {
               placeholder="Mesaj içinde ara..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="min-w-48 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-blue-500/60"
+              className="min-w-48 flex-1 rounded-xl border border-slate-900/10 bg-slate-900/5 px-4 py-2 text-sm outline-none focus:border-blue-500/60"
             />
             <select
               data-testid="history-filter"
               aria-label="Risk seviyesine göre süz"
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm"
+              className="rounded-xl border border-slate-900/10 bg-white px-3 py-2 text-sm"
             >
               <option value="">Tüm seviyeler</option>
               {LEVELS.map((l) => (
@@ -146,7 +146,7 @@ export default function HistoryPage() {
               type="button"
               data-testid="history-csv"
               onClick={() => run(downloadCsv)}
-              className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/5"
+              className="rounded-xl border border-slate-900/10 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-900/5"
             >
               Tümünü CSV indir
             </button>
@@ -157,7 +157,7 @@ export default function HistoryPage() {
           <p
             data-testid="error"
             role="alert"
-            className="mt-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+            className="mt-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-700"
           >
             {error}
           </p>
@@ -165,22 +165,22 @@ export default function HistoryPage() {
 
         <section className="mt-6 rounded-2xl glass p-2 sm:p-4">
           {status === "loading" && (
-            <p data-testid="history-loading" className="p-6 text-center text-sm text-slate-400">
+            <p data-testid="history-loading" className="p-6 text-center text-sm text-slate-600">
               Geçmiş yükleniyor...
             </p>
           )}
           {status === "ready" && entries.length === 0 && (
-            <p data-testid="history-empty" className="p-6 text-center text-sm text-slate-400">
+            <p data-testid="history-empty" className="p-6 text-center text-sm text-slate-600">
               Henüz kayıtlı analiz yok. Analiz sayfasında bir mesaj analiz ettiğinde burada görünür.
             </p>
           )}
           {entries.length > 0 && visible.length === 0 && (
-            <p data-testid="history-no-match" className="p-6 text-center text-sm text-slate-400">
+            <p data-testid="history-no-match" className="p-6 text-center text-sm text-slate-600">
               Aramana uyan kayıt yok.
             </p>
           )}
           {visible.length > 0 && (
-            <ul data-testid="history-list" className="divide-y divide-slate-800">
+            <ul data-testid="history-list" className="divide-y divide-slate-900/10">
               {visible.map((e) => {
                 const info = RISK_INFO[e.level];
                 return (
@@ -190,10 +190,10 @@ export default function HistoryPage() {
                     className="flex flex-wrap items-center justify-between gap-3 px-3 py-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p data-testid="history-summary" className="truncate font-mono text-sm text-slate-200">
+                      <p data-testid="history-summary" className="truncate font-mono text-sm text-slate-800">
                         {e.summary}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">{formatDate(e.createdAt)}</p>
+                      <p className="mt-0.5 text-xs text-slate-600">{formatDate(e.createdAt)}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span data-testid="history-score" className={`font-mono text-sm tabular-nums ${info.text}`}>
@@ -210,7 +210,7 @@ export default function HistoryPage() {
                         data-testid="history-delete"
                         aria-label={`Kaydı sil: ${e.summary}`}
                         onClick={() => removeOne(e.id)}
-                        className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-400 transition hover:border-red-500/40 hover:text-red-300"
+                        className="rounded-lg border border-slate-900/10 px-2.5 py-1 text-xs text-slate-600 transition hover:border-red-500/40 hover:text-red-800"
                       >
                         Sil
                       </button>

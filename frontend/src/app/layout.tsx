@@ -23,20 +23,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* Kayıtlı temayı ilk boyamadan önce uygular (renk titremesini önler) */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("guvenlinet-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}`,
-          }}
-        />
-      </head>
       <body className="min-h-full">
         <SiteHeader />
-        <div className="flex min-h-screen flex-col lg:pl-64">
+        <div className="flex min-h-[calc(100vh-4rem)] flex-col">
           <div className="flex flex-1 flex-col">{children}</div>
           <SiteFooter />
         </div>

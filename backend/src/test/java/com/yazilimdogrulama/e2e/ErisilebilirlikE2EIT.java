@@ -59,6 +59,7 @@ class ErisilebilirlikE2EIT {
 
     /** Bulguların tamamını rapora yazar; ciddi ve kritik olanları döner. */
     private List<String> ciddiIhlaller(String sayfa) throws IOException {
+        SiteSayfasi.animasyonlariBekle(driver);
         List<Rule> ihlaller = new AxeBuilder().analyze(driver).getViolations();
         StringBuilder satirlar = new StringBuilder();
         for (Rule r : ihlaller) {
@@ -97,19 +98,6 @@ class ErisilebilirlikE2EIT {
 
         new GecmisSayfasi(driver).ac().yuklenmeyiBekle();
         assertEquals(List.of(), ciddiIhlaller("/gecmis (kayıtlı)"));
-    }
-
-    @Tag("G-43")
-    @ParameterizedTest
-    @ValueSource(strings = {"okyanus", "gunbatimi", "orman", "menekse"})
-    @DisplayName("Diğer renk temalarında da ciddi ihlal yoktur")
-    void temalardaCiddiIhlalYok(String tema) throws IOException {
-        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
-        analiz.temaSec(tema);
-        analiz.ornekSec("kargo").analizEt();
-        analiz.puan();
-
-        assertEquals(List.of(), ciddiIhlaller("/analiz (" + tema + ")"));
     }
 
     @Tag("G-44")

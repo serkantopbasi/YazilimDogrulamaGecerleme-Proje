@@ -227,21 +227,6 @@ class SiteGezintiE2EIT {
     }
 
     @Test
-    @Order(9)
-    @DisplayName("Tema seçilince uygulanır ve sayfa yenilenip başka sayfaya geçilince korunur")
-    @Tag("G-40")
-    void temaSecimiKorunur() {
-        AnalizSayfasi analiz = new AnalizSayfasi(driver).ac();
-        analiz.temaSec("orman");
-        new WebDriverWait(driver, java.time.Duration.ofSeconds(5)).until(d -> "orman".equals(analiz.aktifTema()));
-
-        driver.navigate().refresh();
-        GecmisSayfasi gecmis = new GecmisSayfasi(driver).ac();
-
-        assertEquals("orman", gecmis.aktifTema());
-    }
-
-    @Test
     @Order(10)
     @DisplayName("Geçmiş sayfası özet kutularını gösterir: toplam, ortalama ve yüksek riskli sayısı")
     void gecmisOzetKutulariniGosterir() {
@@ -340,22 +325,27 @@ class SiteGezintiE2EIT {
 
     @Test
     @Order(15)
-    @DisplayName("Test et: 8 soru cevaplanır, doğru cevaplar sayılır ve test baştan başlatılabilir")
+    @DisplayName("Test et: kolay seviyede 20 soru cevaplanır, doğru cevaplar sayılır; baştan başlanır ve seviye değiştirilir")
     @Tag("G-39")
     void testEtSkoruSayar() {
         TestSayfasi test = new TestSayfasi(driver).ac();
+        test.seviyeSec("kolay");
 
-        // Hep "Dolandırıcılık" denirse 8 sorunun 6'sı doğrudur (2. ve 7. soru güvenli).
-        for (int soru = 1; soru <= 8; soru++) {
-            assertEquals("SORU " + soru + "/8", test.ilerleme().toUpperCase(java.util.Locale.ROOT));
+        // Hep "Dolandırıcılık" denirse kolay seviyedeki 20 sorunun 11'i doğrudur (9'u güvenli).
+        int dogru = 0;
+        for (int soru = 1; soru <= 20; soru++) {
+            assertTrue(test.ilerleme().endsWith(soru + "/20"), test.ilerleme());
             test.dolandiricilikDe();
-            assertTrue(test.geriBildirim().startsWith(soru == 2 || soru == 7 ? "Yanlış." : "Doğru!"));
+            if (test.geriBildirim().startsWith("Doğru!")) dogru++;
             test.sonraki();
         }
 
-        assertEquals("6/8", test.skor());
+        assertEquals(11, dogru);
+        assertEquals("11/20", test.skor());
         test.bastanBasla();
-        assertEquals("SORU 1/8", test.ilerleme().toUpperCase(java.util.Locale.ROOT));
+        assertTrue(test.ilerleme().endsWith("1/20"));
+        test.ac().seviyeSec("zor");
+        assertTrue(test.ilerleme().endsWith("1/20"));
     }
 
     /** Diğer testleri bozmaması için en sonda çalışır: backend'i kapatır. */

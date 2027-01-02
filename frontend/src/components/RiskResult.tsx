@@ -33,11 +33,11 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
         >
           {info.label}
         </span>
-        <p className="mt-2 text-sm text-slate-400">{info.hint}</p>
+        <p className="mt-2 text-sm text-slate-600">{info.hint}</p>
       </div>
 
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">İncelenen mesaj</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">İncelenen mesaj</h2>
         <div className="mt-2 rounded-xl glass p-4">
           <HighlightedMessage text={text} highlights={result.highlights} />
         </div>
@@ -45,15 +45,15 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
 
       {result.links.length > 0 && (
         <div data-testid="links">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Mesajdaki bağlantılar</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Mesajdaki bağlantılar</h2>
           <ul className="mt-2 space-y-2">
             {result.links.map((link) => {
               const d = result.destinations?.find((x) => x.link === link);
               return (
                 <li key={link} data-testid="link-item" className="rounded-xl glass p-3 text-sm">
-                  <span className="block break-all font-mono text-slate-200">{link}</span>
+                  <span className="block break-all font-mono text-slate-800">{link}</span>
                   {d && (
-                    <span data-testid="link-destination" className="mt-1 block break-all text-xs text-slate-400">
+                    <span data-testid="link-destination" className="mt-1 block break-all text-xs text-slate-600">
                       {d.outcome === "GUVENSIZ"
                         ? "Güvenlik nedeniyle izlenmedi."
                         : d.outcome === "ULASILAMADI" || d.outcome === "ZAMAN_ASIMI"
@@ -71,7 +71,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
               data-testid="follow-links"
               onClick={onFollowLinks}
               disabled={following}
-              className="mt-2 rounded-xl border border-blue-500/50 px-4 py-2 text-sm text-blue-200 transition hover:bg-blue-500/10 disabled:opacity-60 print:hidden"
+              className="mt-2 rounded-xl border border-blue-500/50 px-4 py-2 text-sm text-blue-700 transition hover:bg-blue-500/10 disabled:opacity-60 print:hidden"
             >
               {following ? "Hedefler kontrol ediliyor..." : "Bağlantıların hedefini de kontrol et"}
             </button>
@@ -80,9 +80,9 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
       )}
 
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Tespit edilen sinyaller</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Tespit edilen sinyaller</h2>
         {result.signals.length === 0 && (
-          <p className="mt-3 text-sm text-slate-400">Hiçbir risk kuralı eşleşmedi.</p>
+          <p className="mt-3 text-sm text-slate-600">Hiçbir risk kuralı eşleşmedi.</p>
         )}
         <ul data-testid="reasons" className="mt-3 space-y-3">
           {result.signals.map((s) => (
@@ -91,7 +91,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
                 <span className="flex items-center gap-2">
                   <span
                     data-testid="signal-id"
-                    className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-slate-400"
+                    className="rounded border border-slate-900/10 bg-slate-900/5 px-1.5 py-0.5 font-mono text-[10px] text-slate-600"
                   >
                     {s.id}
                   </span>
@@ -101,7 +101,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
                   +{s.points}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200">
                 <div
                   className="h-full rounded-full"
                   style={{ width: `${Math.min(100, s.points)}%`, background: info.color }}
@@ -113,8 +113,8 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
       </div>
 
       <div className="rounded-xl glass p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Önerilen aksiyon</h2>
-        <ul data-testid="actions" className="mt-2 space-y-1.5 text-sm text-slate-300">
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Önerilen aksiyon</h2>
+        <ul data-testid="actions" className="mt-2 space-y-1.5 text-sm text-slate-700">
           {info.actions.map((a) => (
             <li key={a} className="flex gap-2">
               <span aria-hidden className={info.text}>›</span>
@@ -132,7 +132,7 @@ export function RiskResult({ result, text, onFollowLinks, following }: Props) {
         type="button"
         data-testid="print-report"
         onClick={() => window.print()}
-        className="w-full rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-blue-500 print:hidden"
+        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-blue-500 print:hidden"
       >
         Raporu yazdır / PDF olarak kaydet
       </button>

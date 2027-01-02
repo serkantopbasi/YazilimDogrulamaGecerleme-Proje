@@ -58,11 +58,11 @@ Bu dosya testlerdeki `@Tag` etiketlerinden üretilir, elle düzenlenmez: `mvn te
 | G-36 | IP başına dakikada en fazla 10 istek; aşılırsa 429. | RateLimiterTest | GereksinimKapsamIT.varsayilanIstekSinirlari<br>TraceEndpointIT.istekSiniriAsilinca429Doner | - |
 | G-37 | GET /health -> 200 {"status":"UP"}. | - | AnalyzeEndpointIT.healthEndpointCalisir | - |
 | G-38 | /rehber: sık görülen 7 dolandırıcılık türü (kurgu örneklerle) ve başa… | - | - | SiteGezintiE2EIT.rehberTurleriVeAdimlariGosterir |
-| G-39 | /test: 8 soruluk "dolandırıcılık mı, güvenli mi?" yarışması. Her cevap… | QuizDataTest | - | SiteGezintiE2EIT.testEtSkoruSayar |
-| G-40 | Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber ve Test et sayfaları… | - | - | SiteGezintiE2EIT.anaSayfaCagrilariAnalizeGoturur<br>SiteGezintiE2EIT.anaSayfaTanitimiGosterir<br>SiteGezintiE2EIT.markaAnaSayfayaGoturur<br>SiteGezintiE2EIT.menuVeAltBilgiHerSayfadaGorunur<br>SiteGezintiE2EIT.menuyleSayfalarArasindaGezilir<br>SiteGezintiE2EIT.olmayanAdres404Gosterir<br>SiteGezintiE2EIT.temaSecimiKorunur |
+| G-39 | /test: kolay, orta ve zor seviyelerinde 20'şer soruluk "dolandırıcılık… | QuizDataTest | - | SiteGezintiE2EIT.testEtSkoruSayar |
+| G-40 | Ana sayfa, Analiz, Geçmiş, Nasıl çalışır, Rehber ve Test et sayfaları… | - | - | SiteGezintiE2EIT.anaSayfaCagrilariAnalizeGoturur<br>SiteGezintiE2EIT.anaSayfaTanitimiGosterir<br>SiteGezintiE2EIT.markaAnaSayfayaGoturur<br>SiteGezintiE2EIT.menuVeAltBilgiHerSayfadaGorunur<br>SiteGezintiE2EIT.menuyleSayfalarArasindaGezilir<br>SiteGezintiE2EIT.olmayanAdres404Gosterir |
 | G-41 | "Nasıl çalışır" R1-R11 ve R13-R16 kurallarını puanlarıyla ve 3 risk se… | - | - | SiteGezintiE2EIT.nasilCalisirKurallariListeler |
 | G-42 | Analiz sayfası analiz motorunun çevrimiçi/çevrimdışı durumunu gösterir… | - | - | GuvenliNetE2EIT.motorDurumuCevrimiciGosterilir<br>GuvenliNetE2EIT.sunucuKapaliykenUyariGosterir<br>SiteGezintiE2EIT.sunucuKapaliykenGecmisUyariGosterir |
-| G-43 | Arayüz sayfalarında axe-core ile ciddi veya kritik erişilebilirlik ihl… | - | - | ErisilebilirlikE2EIT.sayfadaCiddiIhlalYok<br>ErisilebilirlikE2EIT.sonucVeGecmisteCiddiIhlalYok<br>ErisilebilirlikE2EIT.temalardaCiddiIhlalYok |
+| G-43 | Arayüz sayfalarında axe-core ile ciddi veya kritik erişilebilirlik ihl… | - | - | ErisilebilirlikE2EIT.sayfadaCiddiIhlalYok<br>ErisilebilirlikE2EIT.sonucVeGecmisteCiddiIhlalYok |
 | G-44 | Arayüz `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy… | - | - | ErisilebilirlikE2EIT.guvenlikBasliklari |
 | G-45 | Etiketli mesaj kümesinde kural motorunun F1 değeri geliştirme bölümünd… | DogrulukTest.dogrulukRaporu | - | - |
 | G-51 | "Nasıl çalışır" sayfası sınama kümesindeki sonucu (yakalanan, kaçan, y… | DogrulukTest.sitedekiSayilarOlcumleAyni | - | SiteGezintiE2EIT.nasilCalisirDogruluguVeSinirlariGosterir |

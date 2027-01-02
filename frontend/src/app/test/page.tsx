@@ -12,7 +12,7 @@ export default function QuizPage() {
       <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:py-12">
         <header>
           <h1 className="text-xl font-bold tracking-tight">Bu mesaj dolandırıcılık mı?</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-600">
             Mesajı oku, kararını ver. Cevabından sonra GüvenliNet kurallarının ne gördüğünü de gösteririz.
           </p>
         </header>

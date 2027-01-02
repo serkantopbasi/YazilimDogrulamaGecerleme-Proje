@@ -37,6 +37,10 @@ class TestSayfasi extends SiteSayfasi {
                 By.cssSelector("[data-testid=" + testId + "]"))).click();
     }
 
+    void seviyeSec(String seviye) {
+        tikla("quiz-level-" + seviye);
+    }
+
     String ilerleme() {
         return metin("quiz-progress");
     }

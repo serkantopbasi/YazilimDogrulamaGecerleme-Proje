@@ -7,9 +7,9 @@ export const RISK_INFO: Record<
   DUSUK: {
     label: "Düşük risk",
     hint: "Belirgin bir dolandırıcılık işareti bulunamadı.",
-    color: "#34d399",
-    text: "text-emerald-400",
-    badge: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+    color: "#059669",
+    text: "text-emerald-700",
+    badge: "border-emerald-500/40 bg-emerald-500/10 text-emerald-800",
     actions: [
       "Göndereni tanıyorsan mesaj büyük olasılıkla güvenli.",
       "Beklenmedik bağlantılara yine de dikkat et.",
@@ -18,9 +18,9 @@ export const RISK_INFO: Record<
   ORTA: {
     label: "Orta risk",
     hint: "Bazı şüpheli işaretler tespit edildi.",
-    color: "#fbbf24",
-    text: "text-amber-400",
-    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    color: "#d97706",
+    text: "text-amber-700",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-800",
     actions: [
       "Bağlantıya tıklamadan önce göndereni başka bir kanaldan doğrula.",
       "Kişisel bilgi ve ödeme bilgisi paylaşma.",
@@ -29,9 +29,9 @@ export const RISK_INFO: Record<
   YUKSEK: {
     label: "Yüksek risk",
     hint: "Dolandırıcılık olma ihtimali yüksek.",
-    color: "#f87171",
-    text: "text-red-400",
-    badge: "border-red-500/40 bg-red-500/10 text-red-300",
+    color: "#dc2626",
+    text: "text-red-700",
+    badge: "border-red-500/40 bg-red-500/10 text-red-700",
     actions: [
       "Bağlantıya tıklama ve mesaja yanıt verme.",
       "Banka bilgisi, şifre veya doğrulama kodu paylaşma.",

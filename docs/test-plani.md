@@ -19,9 +19,9 @@ modelin açıklamasının doğruluğu sınanmaz); performans, güvenlik taramas�
 
 | Seviye | Ne sınanır | Araç | Dosya adı | Komut (`backend/` içinde) | Sayı |
 |---|---|---|---|---|---|
-| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 371 |
+| Unit | Tek sınıf: kurallar, sınırlar, CSV, hız sınırı, SSRF denetimi, AI Agent mantığı (sahte LLM) | JUnit 5 | `*Test.java` | `mvn test` | 372 |
 | Integration | Gerçek HTTP sunucusu, gerçek H2, yerel sahte hedef sunucular | JUnit 5, `HttpClient` | `*IT.java` | `mvn verify -DskipUnitTests=true` | 93 |
-| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 60 |
+| Sistem (E2E) | Gerçek tarayıcıda kullanıcı senaryoları, Page Object | Selenium, Chrome ve Firefox (headless), axe-core | `e2e/*E2EIT.java` | `mvn verify -Pe2e -DskipUnitTests=true` | 55 |
 | Arayüz unit | İstemci kodu, bileşenler, analiz ve geçmiş sayfaları | Vitest, Testing Library | `frontend/test/` | `npm test` (`frontend/`) | 53 |
 | AI Agent | LLM'in ürettiği 12 senaryo çalışan API'de | Java, Groq | `agent/AgentMain` | CI `ai-agent-test` | 12 senaryo |
 
@@ -54,7 +54,7 @@ Durağan içerik sayfaları arayüz kapsamasına dahil değildir; E2E ile sınan
 |---|---|---|---|---|
 | Performans (k6) | `POST /analyze`, geçmişe yazma dahil; 20 sanal kullanıcı, 45 sn | p95 < 300 ms, hata < %1 | `k6 run perf/analyze.js` (backend açıkken) | CI özeti, `performance-report` |
 | Güvenlik (OWASP ZAP baseline) | Yerelde açılan arayüz ve API; yalnızca pasif tarama | yüksek riskli bulgu yok | CI `security-test` | CI özeti, `zap-web`, `zap-api` |
-| Erişilebilirlik (axe-core) | 8 sayfa, analiz sonucu, dolu geçmiş, 5 renk teması | ciddi veya kritik ihlal yok | E2E içinde | `target/erisilebilirlik-raporu.md`, CI özeti |
+| Erişilebilirlik (axe-core) | 8 sayfa, analiz sonucu, dolu geçmiş | ciddi veya kritik ihlal yok | E2E içinde | `target/erisilebilirlik-raporu.md`, CI özeti |
 | İkinci tarayıcı | Tüm E2E testleri Firefox'ta | hepsi geçer | `E2E_BROWSER=firefox mvn verify -Pe2e` | CI `e2e-test (firefox)` |
 
 Son CI ölçümü (25.12.2026): k6 7401 istek, p95 2,5 ms, hata %0; E2E Chrome 56/56 ve Firefox 56/56; axe 0 ihlal;

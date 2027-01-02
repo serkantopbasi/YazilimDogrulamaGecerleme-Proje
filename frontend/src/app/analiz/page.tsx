@@ -18,8 +18,8 @@ const ENGINE_LABEL: Record<Engine, string> = {
 };
 const ENGINE_DOT: Record<Engine, string> = {
   checking: "bg-slate-500",
-  online: "bg-emerald-400 shadow-[0_0_8px_#34d399]",
-  offline: "bg-red-400 shadow-[0_0_8px_#f87171]",
+  online: "bg-emerald-500 shadow-[0_0_8px_#059669]",
+  offline: "bg-red-500 shadow-[0_0_8px_#dc2626]",
 };
 
 export default function Home() {
@@ -77,11 +77,11 @@ export default function Home() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Tehdit analiz konsolu</h1>
-            <p className="text-xs text-slate-400">Şüpheli mesajı veya bağlantıyı yapıştır, risk puanını gör</p>
+            <p className="text-xs text-slate-600">Şüpheli mesajı veya bağlantıyı yapıştır, risk puanını gör</p>
           </div>
           <div
             data-testid="engine-status"
-            className="flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs text-slate-300"
+            className="flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs text-slate-700"
           >
             <span aria-hidden className={`h-2 w-2 rounded-full ${ENGINE_DOT[engine]}`} />
             {ENGINE_LABEL[engine]}
@@ -97,7 +97,7 @@ export default function Home() {
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {/* Girdi paneli */}
           <section className="rounded-2xl glass p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Analiz edilecek içerik</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Analiz edilecek içerik</h2>
             <label htmlFor="message" className="sr-only">
               Mesaj veya bağlantı
             </label>
@@ -108,17 +108,17 @@ export default function Home() {
               onChange={(e) => setText(e.target.value)}
               rows={9}
               placeholder="Şüpheli mesajı veya bağlantıyı buraya yapıştır..."
-              className="mt-3 w-full resize-y rounded-xl border border-slate-700 bg-black/30 p-4 font-mono text-sm text-slate-200 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
+              className="mt-3 w-full resize-y rounded-xl border border-slate-300 bg-white/60 p-4 font-mono text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
             <div
-              className={`mt-1 text-right font-mono text-xs ${tooLong ? "text-red-400" : "text-slate-400"}`}
+              className={`mt-1 text-right font-mono text-xs ${tooLong ? "text-red-700" : "text-slate-600"}`}
               data-testid="char-count"
             >
               {text.length} karakter{tooLong && ` (en fazla ${MAX_TEXT_LENGTH})`}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-400">Örnek vaka:</span>
+              <span className="text-xs text-slate-600">Örnek vaka:</span>
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex.id}
@@ -129,7 +129,7 @@ export default function Home() {
                     setResult(null);
                     setError("");
                   }}
-                  className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-blue-500 hover:text-blue-300"
+                  className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700 transition hover:border-blue-500 hover:text-blue-800"
                 >
                   {ex.title}
                 </button>
@@ -140,7 +140,7 @@ export default function Home() {
               data-testid="analyze-button"
               onClick={analyze}
               disabled={loading || tooLong}
-              className="mt-6 w-full rounded-xl bg-blue-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-blue-600/20 transition hover:bg-blue-400 disabled:opacity-60"
+              className="mt-6 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:opacity-60"
             >
               {loading ? "Analiz ediliyor..." : "Analiz et"}
             </button>
@@ -149,7 +149,7 @@ export default function Home() {
               <p
                 data-testid="error"
                 role="alert"
-                className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-700"
               >
                 {error}
               </p>
@@ -158,19 +158,19 @@ export default function Home() {
 
           {/* Değerlendirme paneli */}
           <section className="rounded-2xl glass p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400">Risk değerlendirmesi</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-600">Risk değerlendirmesi</h2>
             <div className="mt-4">
               {result ? (
                 <RiskResult result={result} text={analyzed} onFollowLinks={followLinks} following={following} />
               ) : (
                 <div data-testid="placeholder" className="space-y-4 py-6 text-center">
                   <div className="mx-auto w-full max-w-xs opacity-60">
-                    <RiskGauge score={null} color="#475569" />
+                    <RiskGauge score={null} color="#cbd5e1" />
                   </div>
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm text-slate-600">
                     {loading ? "İçerik analiz ediliyor..." : "Henüz analiz yapılmadı."}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Soldaki alana bir mesaj yapıştır veya örnek bir vaka seç.
                   </p>
                 </div>
